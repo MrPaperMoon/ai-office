@@ -1,4 +1,9 @@
 const shapes = {
+  minus:'<path d="M5 12h14"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>',
+  fit:'<path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/>',
+  expand:'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/>',
+  arrange:'<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="9" width="6" height="6" rx="1.5"/><path d="M9 6h3v12H9m3-6h3"/>',
   answer:'<path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/><path d="M10 9a2 2 0 1 1 3.2 1.6C12.4 11.2 12 11 12 12M12 15h.01"/>',
   run:'<circle cx="12" cy="12" r="8.6" stroke-dasharray="31 5 5 5 4 4" transform="rotate(-75 12 12)"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
   stop:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6" stroke-width="2.4"/>',

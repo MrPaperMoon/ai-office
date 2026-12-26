@@ -1,4 +1,5 @@
 import { avatar, ico, icon, phone } from "./art.js";
+import { types } from "./task-map.js";
 
 export const pages = {
   answers: "Решения", people: "Команда", board: "Доска", flow: "Зависимости", time: "Хронология",
@@ -231,25 +232,38 @@ export class Dashboard {
         button("nav", "board", "На доску" + icon("next"), "soft-action"));
     }
     const ids = new Set(links.flatMap(link => [link.from, link.to]));
-    // Layer each connected path from the upstream job to the dependent one.
-    // Other relationships can be cyclic. Render those once, without imposing an order.
-    const layers = [];
-    while (ids.size) {
-      const targets = new Set(links.filter(l => ids.has(l.from)).map(l => l.to));
-      let row = [...ids].filter(id => !targets.has(id));
-      if (!row.length) row = [[...ids][0]];
-      layers.push(row);
-      row.forEach(id => ids.delete(id));
-    }
-    const groups = layers.map(group => `<div class="wire-row">${group.map(id => {
+    const cards = [...ids].map(id => {
       const task = this.tasks.get(id);
-      const owners = this.agentsFor(task).map(a => a.name).join(", ");
-      return button("task", id, `<span class="line">${ref(task)}<span class="caption truncate">${text(owners)}</span></span>
-        <span class="clamp">${text(task.title)}</span>${phase(this.status(task))}`,
-        "unit selectable " + this.status(task), pressed(this.selected === task));
-    }).join("")}</div>`).join("");
-    return head("Связи задач", badge(links.length)) +
-      `<div class="wires"><svg aria-hidden="true" class="edges"></svg>${groups}</div>`;
+      const owners = this.agentsFor(task);
+      const names = owners.map(a => a.name).join(", ");
+      return button("task", id, `<span class="line">${ref(task)}
+        ${owners.length ? `<span class="map-owner" title="${text(names)}">${avatar(owners[0].index)}<span class="truncate">${text(names)}</span></span>` : ""}
+        </span><b>${text(task.title)}</b>${phase(this.status(task))}`,
+        "unit", pressed(this.selected === task) + ` title="${text(task.title)}"`);
+    }).join("");
+    const tool = (action, name, title) =>
+      `<button type="button" data-map="${action}" title="${title}" aria-label="${title}">${ico(name)}</button>`;
+    const legend = [...new Set(links.map(l => l.type))].map(kind =>
+      `<span><i class="${types[kind]}"></i>${kind === "связана с" ? "Связь" : text(kind[0].toUpperCase()+kind.slice(1))}</span>`).join("");
+    const count = plural(ids.size, ["задача","задачи","задач"]) + " · " +
+      plural(links.length, ["связь","связи","связей"]);
+    return `<div class="pane-head map-header">
+        <h3>Связи задач</h3><span class="caption">${count}</span>
+        ${tool("arrange", "arrange", "Вернуть автоматическую раскладку")}
+        ${tool("expand", "expand", "Развернуть или свернуть схему")}
+      </div>
+      <div class="map-shell">
+        <div class="map-viewport" tabindex="0" role="region" aria-label="Схема связей задач. Масштаб меняют плюс и минус, ноль показывает всю схему.">
+          <div class="map-world"><svg aria-hidden="true" class="edges"></svg>${cards}</div>
+        </div>
+        <div class="map-legend">${legend}</div>
+        <div class="map-tools" role="group" aria-label="Масштаб">
+          ${tool("minus","minus","Уменьшить")}
+          <button type="button" data-map="actual" aria-label="Исходный масштаб" title="Исходный масштаб">100%</button>
+          ${tool("plus","plus","Увеличить")}
+          ${tool("fit","fit","Показать всю схему")}
+        </div>
+      </div>`;
   }
 
   events(task) {
@@ -348,27 +362,7 @@ export class Dashboard {
     const page = this.view.page;
     if (page === "answers") return this.decisions();
     const list = {people: this.team, board: this.board, flow: this.flow, time: this.timeline}[page];
-    return panel(list.call(this), "list-pane") + this.detail();
+    const pane = page === "flow" && this.data.links.length ? "list-pane map-pane" : "list-pane";
+    return panel(list.call(this), pane) + this.detail();
   }
-}
-
-// Route long edges around intermediate cards so every label remains readable.
-export function drawEdges(container, links) {
-  const edges = container.querySelector(".edges");
-  if (!edges || !container.clientWidth) return;
-  const nodes = new Map([...container.querySelectorAll(".unit")].map(b => [b.dataset.id, b]));
-  edges.innerHTML = links.map(l => {
-    const a = nodes.get(l.from), b = nodes.get(l.to);
-    const y = a.offsetTop + a.offsetHeight, v = b.offsetTop;
-    const x = a.offsetLeft + a.offsetWidth/2;
-    const incoming = links.filter(other => other.to === l.to);
-    const port = (incoming.indexOf(l) + 1) / (incoming.length + 1);
-    const u = b.offsetLeft + b.offsetWidth * port;
-    const long = v - y > 45 || v <= y;
-    const side = x > container.clientWidth/2 + 1 ? container.clientWidth - 6 : 6;
-    const d = long ? `M${x} ${y} v10 H${side} V${v-10} H${u} V${v}`
-      : `M${x} ${y} C${x} ${y+19} ${u} ${v-19} ${u} ${v}`;
-    const arrow = l.type === "связана с" ? "" : ` M${u-3} ${v-5} l3 4 3 -4`;
-    return `<path class="${l.type === "блокирует" ? "blocking" : ""}" d="${d}${arrow}"/>`;
-  }).join("");
 }

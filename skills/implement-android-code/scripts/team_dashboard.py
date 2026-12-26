@@ -16,6 +16,7 @@ from team_state import Conflict, Invalid, Team, require
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "team-dashboard"
 FILES = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
          "/app.js": ("app.js", "text/javascript"), "/art.js": ("art.js", "text/javascript"),
+         "/task-map.js": ("task-map.js", "text/javascript"),
          "/views.js": ("views.js", "text/javascript"), "/demo.json": ("demo.json", "application/json")}
 IO_ERRORS = (OSError, sqlite3.Error, subprocess.TimeoutExpired, UnicodeError, RecursionError)
 

@@ -1,4 +1,5 @@
-import { Dashboard, drawEdges, pages, text } from "./views.js";
+import { Dashboard, pages, text } from "./views.js";
+import { TaskMap } from "./task-map.js";
 
 const root = document.querySelector("#dashboard");
 const main = root.querySelector("main");
@@ -13,7 +14,7 @@ const view = {
   detail: false, editing: false, saving: false,
 };
 let ui, tag, requestId = 0, alertTimer, previewUrl;
-const edges = new ResizeObserver(() => drawEdges(main, ui.data.links));
+const taskMap = new TaskMap();
 
 function message(value, persistent = false) {
   clearTimeout(alertTimer);
@@ -72,12 +73,7 @@ function render({reset = false, focus} = {}) {
     const active = tabs.querySelector('[aria-pressed="true"]');
     if (active) tabs.scrollLeft = active.offsetLeft - (tabs.clientWidth - active.clientWidth) / 2;
   }
-  edges.disconnect();
-  const wires = main.querySelector(".wires");
-  if (wires) {
-    edges.observe(wires);
-    for (const card of wires.querySelectorAll(".unit")) edges.observe(card);
-  }
+  taskMap.mount(main, ui.data.links, view.task);
   loadPreview();
   if (target?.action) {
     const found = [...root.querySelectorAll("button")].find(el => el.dataset.action === target.action &&
@@ -265,7 +261,8 @@ root.addEventListener("click", event => {
   if (action === "related" || action === "back") {
     const selected = main.querySelector('.list-pane [aria-pressed="true"]');
     if (selected?.getClientRects().length) {
-      selected.scrollIntoView({block:"nearest"});
+      if (view.page === "flow") taskMap.reveal(view.task);
+      else selected.scrollIntoView({block:"nearest"});
       selected.focus({preventScroll:true});
     }
   }
@@ -273,7 +270,8 @@ root.addEventListener("click", event => {
 
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
-  if (view.editing) main.querySelector('[data-action="cancel"]')?.click();
+  if (taskMap.expanded) taskMap.action("close");
+  else if (view.editing) main.querySelector('[data-action="cancel"]')?.click();
   else if (view.detail) main.querySelector(".back-mobile")?.click();
 });
 
