@@ -1,13 +1,17 @@
 """Run with python -m unittest discover -s tests from the repository root."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from copy import deepcopy
+from importlib.util import find_spec
 import json
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "implement-android-code"
 sys.path.insert(0, str(SKILL / "scripts"))
@@ -74,6 +78,88 @@ class DashboardTests(unittest.TestCase):
         self.data["tasks"][1].update(state="work", history=[])
         self.publish()
         self.assertEqual([], list(replies(self.team.read())))
+
+    def test_question_changes_during_first_save_and_user_can_retry(self):
+        self.publish()
+        stale = self.selection()
+        before = self.team.snapshot()
+        self.data["questions"][0]["options"].reverse()
+        self.publish()
+        after = self.team.snapshot()
+        with patch.object(self.team, "snapshot", side_effect=[before, after]):
+            with self.assertRaises(Conflict):
+                self.team.decide(stale)
+        with closing(sqlite3.connect(self.team.database.as_uri() + "?mode=ro", uri=True)) as db:
+            self.assertEqual([], db.execute("SELECT * FROM replies").fetchall())
+        fresh = Team(self.root)
+        self.assertEqual(after["questions"][0]["version"], fresh.read()["questions"][0]["version"])
+        fresh.decide(self.selection())
+        answer, = replies(fresh.read())
+        self.assertEqual(("Всегда «Все»", 1), (answer["answer"], answer["revision"]))
+
+    def test_empty_file_from_an_earlier_rollback_recovers_on_next_save(self):
+        self.publish()
+        self.team.database.touch()
+        before = self.team.revision()
+        self.assertEqual([], list(replies(self.team.read())))
+        self.assertEqual(before, self.team.revision())
+        self.team.decide(self.selection())
+        self.assertEqual(1, len(list(replies(self.team.read()))))
+
+    def test_pre_orm_history_remains_readable_and_revisions_continue(self):
+        self.publish()
+        question = self.team.snapshot()["questions"][0]
+        with closing(sqlite3.connect(self.team.database)) as db:
+            db.execute("""CREATE TABLE replies (
+                revision INTEGER PRIMARY KEY, version TEXT, choice INTEGER, saved TEXT, question TEXT)""")
+            db.execute("INSERT INTO replies VALUES (7, ?, 0, ?, ?)",
+                       (question["version"], "2026-01-15T10:12:00+00:00", json.dumps(question)))
+            db.commit()
+        before = self.team.database.read_bytes()
+        self.assertEqual(7, self.selection()["previous"])
+        self.assertEqual(before, self.team.database.read_bytes())
+        self.team.decide(self.selection(choice=1))
+        with closing(sqlite3.connect(self.team.database)) as db:
+            rows = db.execute("SELECT revision, choice FROM replies ORDER BY revision").fetchall()
+        self.assertEqual([(7, 0), (8, 1)], rows)
+
+    def test_corrupt_storage_is_not_mistaken_for_empty_history(self):
+        self.publish()
+        request = self.selection()
+        self.team.database.write_bytes(b"invalid database contents")
+        with self.assertRaises(OSError):
+            self.team.read()
+        with self.assertRaises(OSError):
+            self.team.decide(request)
+        self.assertEqual(b"invalid database contents", self.team.database.read_bytes())
+
+    def test_many_questions_return_only_their_own_latest_answers(self):
+        question = self.data["questions"][0]
+        self.data["questions"].extend(dict(question, id=f"extra-{i}") for i in range(510))
+        self.publish()
+        self.team.decide(self.selection())
+        self.team.decide(self.selection(index=-1))
+        self.team.decide(self.selection(choice=1))
+        current = list(replies(self.team.read()))
+        self.assertEqual([(question["id"], 3), ("extra-509", 2)],
+                         [(row["question"], row["revision"]) for row in current])
+
+    def test_simultaneous_projects_keep_separate_answers_for_the_same_question(self):
+        self.publish()
+        project = self.root / "Проект #2"
+        project.mkdir()
+        other = Team(project)
+        (project / ".gitignore").write_bytes(self.ignore.read_bytes())
+        other.directory.mkdir()
+        (other.directory / "team.md").write_bytes(self.path.read_bytes())
+        choices = [self.selection(choice=i) for i in (0, 1)]
+        with ThreadPoolExecutor(2) as pool:
+            one = pool.submit(self.team.decide, choices[0])
+            two = pool.submit(other.decide, choices[1])
+            one.result()
+            two.result()
+        for expected, team in enumerate((self.team, other)):
+            self.assertEqual(expected, team.read()["questions"][0]["answer"]["choice"])
 
     def test_one_concurrent_vote_wins_and_the_other_tab_must_refresh(self):
         self.publish()
@@ -168,6 +254,27 @@ NAV-8 · po/lead/android · Android · app/ · вернуть фильтр
         with self.assertRaises(Invalid):
             self.team.decide(self.selection())
         self.assertFalse(self.team.database.exists())
+
+    @unittest.skipUnless(find_spec("pygit2"), "Run in the offline plugin build environment")
+    def test_bundled_git_checks_an_ignored_subproject_without_git_on_path(self):
+        project = self.root / "mobile"
+        project.mkdir()
+        nested = Team(project)
+        nested.directory.mkdir()
+        self.publish()
+        (nested.directory / "team.md").write_bytes(self.path.read_bytes())
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        with patch("team_state.shutil.which", return_value=None):
+            with self.assertRaises(Invalid):
+                nested.decide(self.selection())
+            self.ignore.write_text("/mobile/.codex-agents/\n")
+            nested.decide(self.selection())
+            self.assertEqual(1, len(list(replies(nested.read()))))
+        subprocess.run(["git", "add", "-f", "mobile/.codex-agents/team.md"], cwd=self.root, check=True)
+        with patch("team_state.shutil.which", return_value=None):
+            with self.assertRaises(Invalid):
+                nested.decide(self.selection(index=1))
+        self.assertEqual(1, len(list(replies(nested.read()))))
 
 
 if __name__ == "__main__":

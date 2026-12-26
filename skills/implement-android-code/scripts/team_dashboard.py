@@ -1,10 +1,9 @@
-"""Local team dashboard for implement-android-code. Python 3.10+, standard library."""
+"""Local team dashboard for implement-android-code."""
 
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import sqlite3
 import subprocess
 import sys
 import time
@@ -13,12 +12,13 @@ import webbrowser
 
 from team_state import Conflict, Invalid, Team, require
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets" / "team-dashboard"
+ENTRY = Path(sys.executable if getattr(sys, "frozen", False) else __file__)
+ASSETS = ENTRY.resolve().parents[1] / "assets" / "team-dashboard"
 FILES = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
          "/app.js": ("app.js", "text/javascript"), "/art.js": ("art.js", "text/javascript"),
          "/task-map.js": ("task-map.js", "text/javascript"),
          "/views.js": ("views.js", "text/javascript"), "/demo.json": ("demo.json", "application/json")}
-IO_ERRORS = (OSError, sqlite3.Error, subprocess.TimeoutExpired, UnicodeError, RecursionError)
+IO_ERRORS = (OSError, subprocess.TimeoutExpired, UnicodeError, RecursionError)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -171,6 +171,8 @@ def main():
 
 
 if __name__ == "__main__":
+    # Keep the CLI's JSON readable through pipes on Windows.
+    sys.stdout.reconfigure(encoding="utf-8")
     try:
         main()
     except (Invalid, *IO_ERRORS) as error:

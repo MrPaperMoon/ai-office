@@ -1,12 +1,12 @@
 """Read the PO's team.md snapshot. Only the local replies database is writable."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
-import sqlite3
+import shutil
 import subprocess
 
 
@@ -216,15 +216,41 @@ def local_path(parent, name):
     return path
 
 
+def git_protects_replies(root, worktree):
+    git = shutil.which("git")
+    if git:
+        command = [git, "-C", str(root)]
+        tracked = subprocess.run([*command, "ls-files", "--", ".codex-agents/"],
+                                 capture_output=True, timeout=5)
+        ignored = subprocess.run([*command, "check-ignore", "-q", "--", ".codex-agents/"],
+                                 capture_output=True, timeout=5)
+        return not tracked.stdout and tracked.returncode == ignored.returncode == 0
+
+    # The offline distribution includes libgit2 for hosts without the Git CLI.
+    try:
+        import pygit2
+    except ImportError:
+        raise Invalid("Для проверки .gitignore запустите автономную сборку AI Office или установите Git.") from None
+    folder = (root.relative_to(worktree) / ".codex-agents").as_posix() + "/"
+    repo = None
+    try:
+        repo = pygit2.Repository(worktree)
+        if not repo.workdir or Path(repo.workdir).resolve() != worktree or not repo.path_is_ignored(folder):
+            return False
+        prefix = folder.casefold()
+        return not any(entry.path.casefold().startswith(prefix) for entry in repo.index)
+    except (pygit2.GitError, KeyError, ValueError):
+        raise Invalid("Не удалось проверить Git. Ответ не записан.") from None
+    finally:
+        if repo is not None:
+            repo.free()
+
+
 def require_ignored(root):
     """Refuse to create a private reply log in a tracked or unprotected directory."""
-    if any((folder / ".git").exists() for folder in (root, *root.parents)):
-        def git(*args):
-            return subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=5)
-
-        tracked = git("ls-files", "--", ".codex-agents/")
-        ignored = git("check-ignore", "-q", "--", ".codex-agents/")
-        require(not tracked.stdout and tracked.returncode == ignored.returncode == 0,
+    worktree = next((p for p in (root, *root.parents) if (p / ".git").exists()), None)
+    if worktree:
+        require(git_protects_replies(root, worktree),
                 "Сначала исключите /.codex-agents/ из Git и проверьте отслеживаемые файлы.")
     else:
         rules = root / ".gitignore"
@@ -278,43 +304,37 @@ class Team:
     def read(self):
         data = self.snapshot()
         if data["questions"] and self.database.exists():
-            db = sqlite3.connect(self.database.as_uri() + "?mode=ro", uri=True)
-            try:
-                for q in data["questions"]:
-                    q["answer"] = latest(db, q["version"])
-            finally:
-                db.close()
+            from team_replies import ReplyRepository
+
+            with ReplyRepository.open(self.database) as replies:
+                answers = replies.latest(q["version"] for q in data["questions"])
+            for q in data["questions"]:
+                q["answer"] = answers.get(q["version"])
         return data
 
     def decide(self, request):
+        from team_replies import ReplyRepository
+
         require(isinstance(request, dict) and type(request.get("choice")) is int
                 and type(request.get("previous")) is int and isinstance(request.get("version"), str),
                 "Проверьте вопрос и вариант ответа.")
+        version = request["version"]
         snapshot = self.snapshot()
-        question = next((q for q in snapshot["questions"] if q["version"] == request["version"]), None)
+        question = next((q for q in snapshot["questions"] if q["version"] == version), None)
         if not question:
             raise Conflict("Вопрос изменился. Проверьте варианты ещё раз.")
         choice = request["choice"]
         require(0 <= choice < len(question["options"]), "Такого варианта ответа нет.")
         require_ignored(self.root)
-        db = sqlite3.connect(self.database, isolation_level=None)
-        try:
-            db.execute("BEGIN IMMEDIATE")
-            db.execute("""CREATE TABLE IF NOT EXISTS replies (
-                revision INTEGER PRIMARY KEY, version TEXT, choice INTEGER, saved TEXT, question TEXT)""")
-            previous = latest(db, request["version"])
+        with ReplyRepository.open(self.database, write=True) as replies:
+            previous = replies.latest([version]).get(version)
             if (previous["revision"] if previous else 0) != request["previous"]:
                 raise Conflict("Ответ уже изменился в другой вкладке. Проверьте актуальный выбор.")
             if previous and previous["choice"] == choice:
                 return
-            if not any(q["version"] == request["version"] for q in self.snapshot()["questions"]):
+            if not any(q["version"] == version for q in self.snapshot()["questions"]):
                 raise Conflict("Вопрос уже изменился. Проверьте варианты ещё раз.")
-            db.execute("INSERT INTO replies(version, choice, saved, question) VALUES(?, ?, ?, ?)",
-                       (request["version"], choice, datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                        json.dumps(question, ensure_ascii=False)))
-            db.commit()
-        finally:
-            db.close()
+            replies.append(question, choice)
 
     def preview(self, name):
         require(IMAGE.fullmatch(name), "Укажите имя PNG.")
@@ -323,9 +343,3 @@ class Team:
         image = path.read_bytes()
         require(image.startswith(b"\x89PNG\r\n\x1a\n"), "Ожидается PNG.")
         return image
-
-
-def latest(db, version):
-    row = db.execute("SELECT revision, choice, saved FROM replies WHERE version=? "
-                     "ORDER BY revision DESC LIMIT 1", (version,)).fetchone()
-    return dict(zip(("revision", "choice", "at"), row)) if row else None
