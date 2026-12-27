@@ -1,6 +1,6 @@
 # MVVM, MVI, and UDF
 
-The TypeScript examples show how to identify the architecture by tracing control flow. For native ViewModels in Kotlin Multiplatform, see the [Kotlin example](kmp-presentation.md), which moves operation dispatch and result handling out of the ViewModel.
+The TypeScript example shows how to identify the architecture from the code. For an implementation with native ViewModels in Kotlin Multiplatform, use the [Kotlin example](kmp-presentation.md), which moves operation dispatch and result handling out of the ViewModel.
 
 ## Where does state change?
 
@@ -12,7 +12,7 @@ The TypeScript examples show how to identify the architecture by tracing control
 
 ### A single save scenario
 
-A user taps “Save”. In this example, a second tap before the response arrives must leave the original request in progress without starting another one. The `saving` state lets you check that rule. Identify how the user knows that the first tap registered and what they can do while waiting. Both TypeScript implementations call `save()` to send the request and `render(state)` to update the UI. They share the following state definition.
+A user taps “Save”. In this example, repeating the same command before the response arrives does not start a second request. The `saving` state lets you check that rule. Use the scenario to determine how the user knows that the app accepted the command and what they can do while waiting. Both TypeScript implementations call `save()` to send the request and `render(state)` to update the UI. They share the following state definition.
 
 ```ts
 type State = "idle" | "saving" | "saved" | "failed";
@@ -96,7 +96,7 @@ class SaveViewModel {
 Here `runSave()` reports failure through `dispatch("saveFailed")`. The same `update` function that handled the tap now computes the next state. You can check both rules by calling that function directly.
 
 - `update("saving", "saveFailed")` returns `{ state: "failed" }`.
-- `update("saving", "submitted")` returns `{ state: "saving" }` with no effect, so a second tap cannot trigger a duplicate request.
+- `update("saving", "submitted")` returns `{ state: "saving" }` without emitting an effect that would repeat the request.
 
 In both versions, the view calls the same command.
 
@@ -133,7 +133,7 @@ fun EditorScreen(viewModel: EditorViewModel) {
 }
 ```
 
-Pass only `scale` to a component that displays just the zoom level. Read `.value` in the composable that renders it. If the document changes much more frequently than its title, check whether `derivedStateOf` reduces unnecessary updates for components that display the title.
+A component that needs only the zoom level can take just `scale`. Read `.value` where it affects rendering. If the document changes frequently but the title rarely does, check whether observing only a derived value would help.
 
 ```kotlin
 val title by remember(document) { derivedStateOf { document.value.title } }
@@ -141,4 +141,4 @@ val title by remember(document) { derivedStateOf { document.value.title } }
 
 Before saving, capture the document and its revision in one consistent snapshot. If the user can keep typing, an acknowledgment for an earlier revision must preserve subsequent edits. If the UI disables input while saving, verify that it re-enables input after a failure.
 
-Check state emissions separately from rendering. Change the zoom level and use the debugger to verify that the document remains unchanged and to see whether it is emitted again. Measure recompositions in the running UI before drawing conclusions about their frequency.
+Check state emissions separately from rendering. Change the zoom level and use the debugger to verify that the document remains unchanged and to see whether it is emitted again. To determine how many recompositions occur, measure them in the running UI.
