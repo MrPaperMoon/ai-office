@@ -16,6 +16,7 @@ ENTRY = Path(sys.executable if getattr(sys, "frozen", False) else __file__)
 ASSETS = ENTRY.resolve().parents[1] / "assets" / "team-dashboard"
 FILES = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
          "/app.js": ("app.js", "text/javascript"), "/art.js": ("art.js", "text/javascript"),
+         "/examples.js": ("examples.js", "text/javascript"),
          "/task-map.js": ("task-map.js", "text/javascript"),
          "/views.js": ("views.js", "text/javascript"), "/demo.json": ("demo.json", "application/json")}
 IO_ERRORS = (OSError, subprocess.TimeoutExpired, UnicodeError, RecursionError)
@@ -52,7 +53,9 @@ class Handler(BaseHTTPRequestHandler):
         except Invalid as error:
             self.json(409 if isinstance(error, Conflict) else 422, {"error": str(error)})
         except IO_ERRORS:
-            self.json(503, {"error": "Проверьте доступ к team.md, файлу ответов и Git."})
+            error = ("Не удалось открыть личную библиотеку. Проверьте доступ к папке .ai-office."
+                     if self.path.startswith("/api/examples") else "Проверьте доступ к team.md, файлу ответов и Git.")
+            self.json(503, {"error": error})
 
     do_POST = do_GET
 
@@ -71,7 +74,15 @@ class Handler(BaseHTTPRequestHandler):
             tag = '"' + team.revision() + '"'
             if self.headers.get("If-None-Match") == tag:
                 return self.send(304, tag=tag)
-            return self.json(200, team.read(), tag)
+            from team_examples import contributions
+            return self.json(200, contributions(team, team.read()), tag)
+        if self.command == "GET" and self.path in ("/api/examples", "/api/examples/awards"):
+            library = self.server.library
+            tag = f'"{self.path}:{library.revision()}"'
+            if self.headers.get("If-None-Match") == tag:
+                return self.send(304, tag=tag)
+            rows = library.entries() if self.path == "/api/examples" else library.awards()
+            return self.json(200, rows, tag)
         if self.command == "GET" and self.path.startswith("/api/preview/"):
             parts = urlsplit(self.path).path.split("/")
             require(len(parts) == 5 and parts[4].isdecimal() and len(parts[4]) < 6,
@@ -83,24 +94,37 @@ class Handler(BaseHTTPRequestHandler):
                     if name:
                         return self.send(200, team.preview(name), "image/png")
             return self.send(404)
-        if self.command == "POST" and self.path == "/api/answer":
+        if self.command == "POST" and self.path in (
+                "/api/answer", "/api/examples", "/api/examples/remove", "/api/examples/patch"):
             if self.headers.get("Origin") != origin or self.headers.get_content_type() != "application/json":
                 return self.send(403)
             length = self.headers.get("Content-Length", "")
-            require(length.isdecimal() and len(length) <= 4 and 0 < int(length) <= 2048,
-                    "Неверный размер ответа.")
+            limit = 2048 if self.path == "/api/answer" else 32768
+            require(length.isdecimal() and len(length) <= 5 and 0 < int(length) <= limit,
+                    "Неверный размер запроса.")
             try:
                 request = json.loads(self.rfile.read(int(length)))
             except (ValueError, RecursionError):
                 return self.json(400, {"error": "Неверный формат ответа."})
-            team.decide(request)
+            if self.path == "/api/examples/patch":
+                from example_patch import prepare_patch
+                index = ENTRY.resolve().parents[1] / "references" / "examples.md"
+                return self.json(200, prepare_patch(request, index.read_text("utf-8")))
+            if self.path == "/api/examples":
+                return self.json(200, self.server.library.praise(team, request))
+            if self.path == "/api/examples/remove":
+                self.server.library.remove(request)
+            else:
+                team.decide(request)
             return self.send(204)
         self.send(404)
 
 
-def make_server(team, port=0):
+def make_server(team, port=0, library=None):
+    from team_examples import Library
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.team = team
+    server.library = library or Library()
     return server
 
 
@@ -123,9 +147,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="проверить снимок без запуска сервера")
     mode.add_argument("--answers", action="store_true", help="показать ответы на текущие вопросы")
+    mode.add_argument("--examples", metavar="QUERY", help="найти до трёх личных примеров по ключевым словам")
     mode.add_argument("--wait", type=int, metavar="SEC", help="ждать нового ответа до SEC секунд")
     parser.add_argument("--after", type=int, default=0, help="показать ответы после номера ревизии")
     args = parser.parse_args()
+    if args.examples is not None:
+        from team_examples import Library
+        print(json.dumps(Library().search(args.examples), ensure_ascii=False, indent=2))
+        return
     if args.choose:
         from tkinter import Tk, filedialog
         dialog = Tk()
