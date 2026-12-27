@@ -1,31 +1,31 @@
-# Как выбрать API, канал связи и транспорт
+# How to choose an API, communication channel, and transport
 
-REST и RPC задают способ выразить операцию. Оба подхода совместимы с HTTP/2 поверх TCP. Выбор между [разовым ответом и потоком](client-server-interactions.md) зависит от задачи каждой операции.
+REST and RPC are two ways to express an operation in an API. Both can use HTTP/2 over TCP. For each operation, choose between [a single response and a stream](client-server-interactions.md) based on how the client uses the result.
 
-## Как выразить операцию в API
+## How to express the operation in the API
 
-| Подход | Когда применять | Плюсы | Минусы |
+| Approach | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| [REST](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) | Разным клиентам нужны представления одних и тех же ресурсов, например каталога и карточки товара | Единый интерфейс упрощает работу с разными ресурсами. Для чтения по HTTP доступны стандартные средства [проверки кэша](client-cache.md) | Для сложного действия над несколькими ресурсами приходится отдельно проектировать представление операции и её результата |
-| [RPC](https://grpc.io/docs/what-is-grpc/introduction/) | Удобнее выразить намерение одним вызовом с параметрами, например рассчитать стоимость поездки | Контракт явно называет действие и результат. Внутренние шаги расчёта остаются на сервере | Клиент зависит от набора методов сервиса. Для каждого метода нужно отдельно понимать, можно ли использовать прошлый результат |
-| [gRPC как реализация RPC](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition) | Клиент и сервер могут использовать общее описание сервиса. Нужны типизированные методы или потоковые вызовы | Из одной схемы можно получить код для обеих сторон. Каждый метод может быть разовым, с серверным, клиентским или двунаправленным потоком | Генерацию кода нужно встроить в сборку. Схема должна оставаться совместимой с выпущенными клиентами, а шлюзы должны поддерживать выбранный режим gRPC |
+| [REST](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) | Multiple clients need representations of the same resources, such as a catalog and individual products | Clients use a uniform interface across resources. HTTP `GET` supports standard [cache validation](client-cache.md) | For a complex action that spans multiple resources, you must also design representations for the operation and its result |
+| [RPC](https://grpc.io/docs/what-is-grpc/introduction/) | A single method call with arguments captures the client’s intent, for example to calculate a fare | The method signature identifies the operation and its result. The server encapsulates the steps of the calculation | Clients depend on the service’s set of methods. Whether a client can reuse a previous result depends on the contract of each method |
+| [gRPC as an RPC implementation](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition) | The client and server can share a service definition and need typed methods or streaming calls | A single schema supports code generation for both sides. Each method defines a unary, server streaming, client streaming, or bidirectional streaming RPC | The build must include code generation. Schema changes must remain compatible with released clients, and gateways must support the chosen RPC type |
 
-## Что требуется от канала связи
+## What the channel must support
 
-| Протокол | Когда применять | Плюсы | Минусы |
+| Protocol | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| [HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html#section-2) | Приложение выполняет несколько независимых HTTP-операций с одним сервером, в том числе долгий вызов наряду с короткими | Несколько запросов могут выполняться по одному соединению. Короткий ответ может завершиться раньше длинного | Потеря данных в общем TCP-соединении может задержать сразу несколько потоков |
-| [WebSocket](https://www.rfc-editor.org/rfc/rfc6455.html#section-1.9) | Обе стороны часто отправляют сообщения независимо, а сервис уже поддерживает такой сеанс или нужен свой формат сообщений | Одна сессия поддерживает обмен в обе стороны. Можно передавать разные виды сообщений по одному каналу | Приложению и серверу нужно договориться о типах сообщений, подписках и связи ответов с командами |
+| [HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html#section-2) | The app sends independent requests to the same server, including short requests while a long-running call is in progress | HTTP/2 multiplexes streams over one connection, so a short response can complete before a longer one | Packet loss on the shared TCP connection can stall multiple streams at once |
+| [WebSocket](https://www.rfc-editor.org/rfc/rfc6455.html#section-1.9) | Both peers send messages frequently and independently. The service already supports WebSocket or the app needs a custom message format | A single full-duplex connection can carry several message types | The client and server must agree on message types, subscription semantics, and how to correlate responses with commands |
 
-Для двустороннего обмена внутри существующего сервиса gRPC удобно расширить его схему. Если сервер уже поддерживает нужные сообщения по WebSocket, клиент может использовать их напрямую. В обоих случаях открытое соединение само по себе не означает подписку на события конкретного пользователя.
+For bidirectional streaming in an existing gRPC service, consider extending its service definition. If the server already supports the required messages over WebSocket, the client can use them directly. In both cases, a subscription to a particular user’s events is separate from the underlying connection.
 
-Если клиент и сервер поддерживают [WebSocket поверх HTTP/2](https://www.rfc-editor.org/rfc/rfc8441.html#section-5), обмен сообщениями и обычные HTTP-запросы могут использовать одно соединение. Для этого обеим сторонам требуется поддержка расширенного метода `CONNECT`.
+With [WebSocket over HTTP/2](https://www.rfc-editor.org/rfc/rfc8441.html#section-5), a WebSocket stream can share a connection with ordinary HTTP requests. Both the client and the server must support the extended `CONNECT` method.
 
-## Когда приложение выбирает транспорт напрямую
+## When the app chooses the transport directly
 
-Если транспорт задан прикладным протоколом, отдельного выбора у приложения нет. Для собственного обмена важна цена пропуска отдельного сообщения.
+If the application protocol specifies the transport, the app has no separate transport decision to make. For a custom protocol, consider the consequences of losing a single message.
 
-| Транспорт | Когда применять | Плюсы | Минусы |
+| Transport | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| [TCP](https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2) | Важен каждый байт в исходном порядке, например при передаче файла | Приложение получает упорядоченный поток байтов | При пропуске части потока последующие данные ждут её восстановления. Границы сообщений задаёт приложение |
-| [UDP](https://www.rfc-editor.org/rfc/rfc768.html) | Сообщения самостоятельны, а новые значения быстро вытесняют старые, например координаты движущегося объекта | Сохраняются границы датаграмм. Следующая датаграмма может быть получена при потере предыдущей | Возможны потери, повторы и изменение порядка. Получателю нужен способ отличить новое значение от опоздавшего |
+| [TCP](https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2) | The receiver needs every byte in order, as in a file transfer | TCP delivers a reliable, ordered byte stream | A gap in the stream delays delivery of subsequent bytes until TCP recovers the missing data. The application must define its own message framing |
+| [UDP](https://www.rfc-editor.org/rfc/rfc768.html) | Each update is independent and newer values quickly supersede older ones, as with the coordinates of a moving object | UDP preserves datagram boundaries. Loss of one datagram does not block delivery of the next | Datagrams may be lost, duplicated, or reordered. The receiver needs a way to distinguish a new value from a late arrival |

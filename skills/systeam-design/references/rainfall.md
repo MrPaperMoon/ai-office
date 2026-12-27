@@ -1,41 +1,41 @@
-# Замеры осадков на экране и в локальном хранилище
+# Rainfall readings on screen and in local storage
 
-В учебном примере приложение получает исправленные замеры с удалённой станции. Для участка и даты надо показать последнее сохранённое значение, отличить ноль от отсутствия данных и сохранить результат даже при смене экрана. Запросы для разных ключей могут завершаться в любом порядке.
+In this example, the app fetches corrected rainfall readings from a remote weather station. For each plot and date, the screen must show the last saved reading and distinguish zero rainfall from a missing reading. The app must save the result even if the user switches screens while the request is in flight. Requests for different keys can complete in any order.
 
-## Исполнение
+## Runtime flow
 
 ```text
-Выбор участка и даты → RainViewModel → ObserveReading(key) → RainStore.observe(key)
-                                                           ↓
-                                             LocalRainDao.watch(key)
-Обновление → RefreshReading(key) → RainStore.refresh(key) → StationClient.fetch(key)
-                                           ↓                       ↓
-                                 LocalRainDao.put(key, mm) ← проверенный замер
+Select plot and date → RainViewModel → ObserveReading(key) → RainStore.observe(key)
+                                                                       ↓
+                                                            LocalRainDao.watch(key)
+Refresh → RefreshReading(key) → RainStore.refresh(key) → StationClient.fetch(key)
+                                           ↓                        ↓
+                                LocalRainDao.put(key, mm) ← validated reading
 ```
 
-Станция публикует замеры. На устройстве экран читает только локальную проекцию. Ключ `ReadingKey(plot, date)` фиксируется при запуске обновления. Клиент проверяет соответствие ответа запрошенному ключу до записи. Локальная запись становится видна подписчикам после завершения транзакции.
+The station publishes the readings. On the device, the screen observes only the local projection of those readings. Capture `ReadingKey(plot, date)` when the refresh starts. Before writing the result, the client verifies that the response matches the requested key. Subscribers see the new reading after the database transaction commits.
 
-При смене выбора ViewModel переключает наблюдение на новый ключ. Снимок экрана содержит ключ, значение и состояние обновления для этого же ключа. Завершение предыдущего запроса не снимает индикатор нового. При ошибке обновления сохранённая строка остаётся на месте. Пустая строка результата запроса к хранилищу означает отсутствие замера. Число 0 — полноценное значение.
+When the user changes the plot or date, `RainViewModel` switches its subscription to the new key. Each UI state snapshot contains the key, the reading for that key, and its refresh status. Completion of a request for the previous key must leave the new key’s progress indicator unchanged. A failed refresh preserves the stored row. If the query returns no row, there is no reading. A row containing `0` represents a valid measurement.
 
-## Граф сборки приложения
+## Application build graph
 
 ```text
-:app → :rain:entry              RainRoute, запуск обновлений
-:rain:entry → :rain:ui          RainScreen, фабрика ViewModel
+:app → :rain:entry              RainRoute, refresh entry point
+:rain:entry → :rain:ui          RainScreen, ViewModel factory
 :rain:entry → :rain:data        createRainStore
 :rain:entry → :rain:domain      ObserveReading, RefreshReading, RainStore
 :rain:ui → :rain:domain         ReadingKey, ObserveReading, RefreshReading
 :rain:data → :rain:domain       RainStore, ReadingKey, Reading
 ```
 
-Порт `RainStore` определён в домене. Реализация в data объединяет клиента и DAO. Станция развёрнута отдельно и не входит в граф модулей Android. Точка композиции `:rain:entry` создаёт один экземпляр хранилища и обработчик обновлений на время жизни процесса. Обработчик доводит начатый запрос до записи при уходе с экрана. После завершения процесса сохраняются только уже записанные данные. Возобновление незаконченного запроса потребует отдельного решения.
+The `:rain:domain` module declares the `RainStore` port. Its implementation in `:rain:data` coordinates `StationClient` and `LocalRainDao`. The station runs separately, outside the Android build graph. The composition root in `:rain:entry` creates one store and one refresh handler, both scoped to the app process. The handler completes the request and persists the result even if the user leaves the screen. Only committed data survives process death. Resuming an interrupted request requires a separate design decision.
 
-## Покрытие требований
+## Requirements coverage
 
-| Критерий | Где проверить | Наблюдаемый результат |
+| Acceptance criterion | Where to verify it | Observable outcome |
 | --- | --- | --- |
-| К1. Исправление 4 мм на 0 мм | Реализация порта и повторное открытие маршрута | Из хранилища прочитан ноль |
-| К2. Сбой связи | Подменить ответ станции ошибкой | При наличии строки видны прежний замер и предупреждение. При отсутствии строки видны «Нет данных» и предупреждение |
-| К3. Переход с А на Б | Задержать ответ А до показа Б | На Б осталось 1 мм. После возврата на А видно 7 мм |
+| C1. Correct a reading from 4 mm to 0 mm | Check the `RainStore` implementation and reopen the same route | The screen reads `0` from local storage |
+| C2. Connection failure | Simulate a failed request to the station | If a row exists, the screen shows the saved reading and a warning. Otherwise, it shows “No data” and a warning |
+| C3. Switch from plot `A` to plot `B` | Delay the response for `A` until the screen shows `B` | The reading for `B` stays at 1 mm. Switching back to `A` shows 7 mm |
 
-Повтори К3 с разными датами одного участка. Для конфликтующих обновлений одного ключа пока нет правила выбора версии. Отдельно согласуй это поведение перед добавлением параллельных запросов для одной пары.
+Repeat C3 with two dates for the same plot. The requirements leave open which version takes precedence if two refreshes for the same key conflict. Agree on a resolution rule before allowing concurrent requests for the same plot and date.
