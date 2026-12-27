@@ -23,7 +23,7 @@ Choose the number of PMs and TLs independently. Two PMs might share three engine
 
 ## How the PM requests a team from the PO
 
-One agent can handle a change confined to a single area. Involve a PM before detailing the requirements if the work calls for a team or several product rules interact. If the user asks only for a staffing plan, show the team chart and stop before launching agents.
+One agent can handle a change confined to a single area. Involve a PM before detailing the requirements if the work calls for a team or several product rules interact. If the user asks only for a staffing plan, show the team chart and stop before launching the agents listed in the plan.
 
 1. The PM checks the goal against the README, modules, target platforms, and tests, then asks the PO to staff specific [tasks](jira-flow.md#task-types). The request identifies the roles, scope, dependencies, and independently verifiable deliverables. Each TL tells the PM what their team needs.
 2. The PO compares the requests, assigns existing teams or sets up new ones, and [records the reporting structure](#save-the-team-chart-in-the-working-project). For each task, name one accountable PM, list the teams involved, and define which files or directories each team may modify. If several TLs contribute, identify who will integrate their work.
@@ -37,7 +37,7 @@ The PO gives the PM the product goal, constraints, and the user’s answers. The
 
 1. Group acceptance criteria that apply to the same operation, state, or observable effect. Identify conditions that can hold simultaneously and those that affect the outcome of the next action. Determine which combinations the user can actually reach.
 2. For each significant interaction, find an input for which changing the order of checks or returning early would change the outcome. Compare it with a case that differs by one condition. Trace the pseudocode. Identify the resulting state, the actions that must run or be skipped, the message the user sees, and the steps to recover. Check each outcome against the relevant requirement. If order has no effect, explain why.
-3. Before implementation, require a BDD scenario that exercises the rules together and a manual walkthrough of the relevant branches in the pseudocode. If precedence is defined, send any discrepancy to the author of the affected document. Otherwise, immediately present both outcomes to the PO for a [decision](#decision-boundaries). Keep the affected part of the task open. Use the same input in the demo and record any discrepancies or gaps in verification.
+3. Before implementation, require a BDD scenario that exercises the rules together and a manual walkthrough of the relevant branches in the pseudocode. If precedence is defined, send any discrepancy to the owner of the affected document. Otherwise, immediately present both outcomes to the PO for a [decision](#decision-boundaries). Keep the affected part of the task open. Use the same input in the demo and record any discrepancies or gaps in verification.
 
 ### When to check in
 

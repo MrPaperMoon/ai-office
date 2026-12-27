@@ -4,37 +4,73 @@
     {
       "name": "Lyra",
       "role": "Analyst",
-      "task": "CAT-12"
+      "task": "CAT-12",
+      "example": {
+        "title": "Distinguish returning to a screen from relaunching the app",
+        "approach": "Describe the two scenarios separately. Returning lets the user pick up where they left off. For a fresh launch, ask which state the app should show initially.",
+        "check": "Specify the user action and the expected filter for each scenario."
+      }
     },
     {
       "name": "Orion",
       "role": "UX",
-      "task": "SLP-4"
+      "task": "SLP-4",
+      "example": {
+        "title": "Compare two ways to stop playback",
+        "approach": "Start both examples at the same playback position. Vary only what happens when the timer expires.",
+        "check": "Ask the user to predict where playback will stop in each case."
+      }
     },
     {
       "name": "Pix",
       "role": "QA",
-      "task": "QA-21"
+      "task": "QA-21",
+      "example": {
+        "title": "Use test data to detect a filter reset",
+        "approach": "Add two episodes to the catalog and mark one as a favorite. If the filter resets when the user returns, an extra row will appear.",
+        "check": "Compare the list before and after navigation. Check both the selected filter and the episodes on screen."
+      }
     },
     {
       "name": "Byte",
       "role": "Build",
-      "task": "BLD-18"
+      "task": "BLD-18",
+      "example": {
+        "title": "Verify a fix on the same build",
+        "approach": "Give the developer and tester the same APK, its build number, and a list of the changes it includes.",
+        "check": "Compare the build number on the device with the number of the build that contains the fix."
+      }
     },
     {
       "name": "Reef",
       "role": "Code review",
-      "task": "REV-8"
+      "task": "REV-8",
+      "example": {
+        "title": "Review the scope of a fix",
+        "approach": "Trace the flow from selecting a filter to returning to the list. Check separately when the state should reset.",
+        "check": "Compare what happens when the user goes back with what happens when they open another section."
+      }
     },
     {
       "name": "Echo",
       "role": "KMP",
-      "task": "DL-6"
+      "task": "DL-6",
+      "example": {
+        "title": "Avoid duplicate downloads after a connection drops",
+        "approach": "Reuse the download key on retry. If the queue already contains an entry with that key, resume it.",
+        "check": "Disconnect, then tap Download twice. The queue should contain one entry."
+      }
     },
     {
       "name": "Nord",
       "role": "Android",
-      "task": "NAV-8"
+      "task": "NAV-8",
+      "example": {
+        "title": "Preserve the filter when returning to the list",
+        "approach": "Keep the selected filter in the list state. When the user returns from the details screen, update only the list contents.",
+        "check": "Select Favorites, open an episode, and go back. Only favorites should appear.",
+        "snippet": "fun ListState.onItemsLoaded(items: List<Item>) =\n    copy(items = items.filter(filter::matches))"
+      }
     }
   ],
   "tasks": [
@@ -250,7 +286,7 @@
       "options": [
         {
           "label": "Pause immediately",
-          "effect": "Playback pauses at 20:00."
+          "effect": "Playback pauses as soon as the 20-minute timer expires."
         },
         {
           "label": "Finish the episode",

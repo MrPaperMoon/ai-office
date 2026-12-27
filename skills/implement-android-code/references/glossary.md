@@ -58,7 +58,7 @@
 | Term | How to tell the concepts apart |
 |---|---|
 | [MVVM, UDF, and MVI](presentation.md#где-меняется-состояние) | MVVM (Model–View–ViewModel) defines how the model, view, and `ViewModel` divide responsibilities. In UDF (unidirectional data flow), state flows to the UI and actions flow back to the state owner. In MVI (Model–View–Intent), events drive a state transition loop that can run inside a `ViewModel`. |
-| [Reducer, event, and effect](kmp-presentation.md#как-проходит-событие) | An event represents a user action or the result of an operation. A reducer takes the current state and an event and returns the next state and any effects. An effect is a one-time action, such as displaying an error message. |
+| [Reducer, event, and effect](kmp-presentation.md#как-проходит-событие) | An event represents a user action or the result of an operation. A reducer uses the current state and an event to determine the next state and any effects. An effect is a one-time action, such as displaying an error message. |
 | Actors in the domain layer and in KMP | In the [domain layer example](../../select-module-patterns/references/domain.md#синхронизация-асинхронных-операций), an actor processes one cart’s commands in order and discards calculations for an earlier cart version. In the [Kotlin Multiplatform screen example](kmp-presentation.md#как-проходит-событие), the `Actor` executes a request and returns a `Flow` of events. The `ViewModel` owns the screen state. |
 
 ## Verification and handoff
