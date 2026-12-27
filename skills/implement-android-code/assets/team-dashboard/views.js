@@ -6,7 +6,7 @@ export const pages = {
 };
 const short = { ...pages, flow: "Links", time: "Time" };
 const states = {
-  ask: ["Needs input", "Awaiting your reply"], work: ["In progress", "In progress"],
+  ask: ["Needs your input", "Awaiting your reply"], work: ["In progress", "In progress"],
   block: ["Blocked", "Blocked"], answered: ["Reply saved", "Awaiting PO"],
   queue: ["Queued", "Queued"], done: ["Done", "Done"], unknown: ["Log entry", "From the log"],
 };
@@ -123,7 +123,7 @@ export class Dashboard {
     const q = this.question;
     if (!q) {
       const records = this.data.mode === "legacy";
-      return panel(empty("done", records ? "No questions in the team log" : "No decisions needed yet",
+      return panel(empty("done", records ? "No dashboard questions in the team log" : "No decisions needed yet",
         records ? "To make decisions here, ask the PO to add questions to team.md."
           : "When the team needs a decision, you’ll see the options here and what each one would change.",
         records ? button("copy","","Copy prompt for Codex","main-action")
@@ -221,7 +221,7 @@ export class Dashboard {
         "who", pressed(active));
     }).join("");
     return this.teamTabs() + (rows ? `<div class="roster">${rows}</div>`
-      : empty("team", "No assignments", "No one has been assigned to a task in this project yet."));
+      : empty("team", "No assignments", "No assignees are listed for this project yet."));
   }
 
   examples() {
@@ -229,7 +229,7 @@ export class Dashboard {
     if (!this.view.examples && !libraryError) return panel(empty("lib", "Loading examples", ""), "intro");
     const examples = this.view.examples || [];
     const current = examples.find(e => e.id === example) || examples[0];
-    const copy = "Your library stays on this computer. Agents working on similar tasks can search it across all your projects.";
+    const copy = "Your library stays on this computer. Agents search it for approaches to similar tasks across all your projects.";
     const rows = examples.map(e => button("example", e.id,
       `<span class="award-icon">${ico("award")}</span><span class="owner-meta">
         <b>${text(e.title)}</b><span class="caption">${text(e.agent)} · ${text(e.role)}</span></span>${ico("right")}`,
