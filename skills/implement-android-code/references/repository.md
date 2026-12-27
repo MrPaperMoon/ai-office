@@ -1,10 +1,10 @@
-# Публикация документа и границы репозитория
+# Publishing a document and defining repository boundaries
 
-Опубликовать документ может только автор. Связь может оборваться после локальной записи или после обработки запроса на сервере. При повторе той же публикации сервер должен получить прежний идентификатор.
+Only the author can publish a document. The connection may drop after the app saves a local record or after the server processes the request. In either case, a retry of the same publication must send the original `publicationId` to the server.
 
-## Порядок операций
+## Order of operations
 
-Для упражнения возьмём неизменяемую редакцию документа. Внешний сервис принимает повторный `put` по одному ключу без создания ещё одной публикации. Репозиторий получает хранилище, реализацию сервиса и генератор ключей.
+In this example, the document revision is immutable. The publishing service treats the key passed to `put` as an idempotency key. Repeating the call with the same key creates no duplicate publication. Pass a `DocumentStore`, a `Publisher`, and a key generator to `DocumentRepository`.
 
 ```kotlin
 data class Document(val id: String, val isAuthor: Boolean, val content: String,
@@ -38,18 +38,18 @@ class DocumentRepository(
 }
 ```
 
-Проверка авторства предшествует созданию ключа. Если локальная запись не удалась, запрос не уйдёт. При ошибке отправки следующий вызов найдёт уже сохранённое значение. Внешний сервис также проверяет права пользователя.
+`publish` checks `isAuthor` before generating a key. If `store.save` fails, the repository never calls `publisher.put`. If the network call fails, the next attempt reads the saved `publicationId` from the document. The publishing service also checks the user’s permissions.
 
-## Как проверить частичный сбой
+## How to verify behavior after a partial failure
 
-В отладочной сборке открой черновик автора. Прерви отправку после локального сохранения ключа и до записи на сервисе. Зафиксируй ключ, заново открой документ, восстанови связь и повтори публикацию. Убедись по сохранённой записи и ответу сервиса, что использован прежний ключ и публикация одна. Новый экземпляр репозитория исключает зависимость от поля старого экземпляра.
+In a debug build, open a draft as its author. Have the test publisher simulate a connection failure after the app saves the key locally but before the publisher records the document. Note the key. Reopen the document with a new repository instance, let the publisher accept requests again, and retry. Verify that `put` succeeds. Compare the locally saved key with the key the publisher received and check that the publisher recorded exactly one publication. Recreating the repository rules out a key held only in an instance field.
 
-При попытке опубликовать документ чужого автора ожидается отказ без новой публикации. Для этой сверки достаточно демо с двумя пользователями.
+Now try to publish the same draft as another user. Expect a rejection and no new publication. A demo with two accounts is enough for this check.
 
-## Где проходит граница
+## Where is the repository boundary?
 
-В отладочной конфигурации точка композиции связывает `Publisher` с реализацией в памяти, а в рабочей — с сетевым клиентом. В обоих случаях правило сохранения ключа остаётся в одном месте. Если публичная операция возвращает строку конкретной таблицы, смена схемы хранения затронет вызывающий код. В KMP проверь направление импортов по контрактам самой операции. Одна зависимость `:app → :shared` описывает расположение кода, но ещё не показывает, где защищено правило.
+In the composition root, bind `Publisher` to an in-memory implementation for debug builds and a network client for production. The repository enforces the same key persistence rule in both configurations. If its public API returns a database row, a schema change can force callers to change too. In KMP, trace dependencies by checking the types the operation imports for its public contract. The Gradle dependency `:app → :shared` tells you where code lives. You still need to locate the code that enforces the rule.
 
-- `Mutex` упорядочивает вызовы внутри одного экземпляра, включая ожидание сети. Для нескольких писателей потребуется атомарное назначение ключа в общем хранилище.
-- `CoroutineDispatcher` полезен для блокирующего источника. Например, реализация может выполнить чтение через `withContext(dispatcher) { storage.contains(id) }`. Этот выбор проверяй независимо от взаимного исключения.
-- `CacheStrategy` имеет смысл, когда разные операции чтения требуют разного порядка обращения к сети и кэшу. Для проверки ключа публикации достаточно подставного сервиса.
+- The `Mutex` serializes calls to `publish` on one repository instance. The lock stays held during the network call. With multiple writers, assign the key atomically in the shared store.
+- Use a `CoroutineDispatcher` when the data source blocks the calling thread. For example, the implementation might read from storage with `withContext(dispatcher) { storage.contains(id) }`. Decide where to run blocking work separately from how to enforce mutual exclusion.
+- Consider a `CacheStrategy` if read operations differ in whether they should consult the cache or the network first. A test double for the publishing service is enough to verify key reuse.

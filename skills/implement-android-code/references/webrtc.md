@@ -1,10 +1,10 @@
-# WebRTC-клиент и границы его ответственности
+# The WebRTC client and its responsibilities
 
-[Обмен параметрами до открытия канала](../../define-business-requirements/references/webrtc-signaling.md) уже определён. Рассмотрим сторону, которая отправляет предложение. Клиент владеет одним `PeerConnection`. Он получает SDP по каналу сигналинга и применяет ответ к тому же соединению. Если вызывающий код уже работает с `SessionDescription`, дополнительная модель с копиями всех полей SDK здесь не нужна.
+Assume the peers have already agreed on [how to exchange parameters before opening the channel](../../define-business-requirements/references/webrtc-signaling.md). On the offering side, the client owns a single `PeerConnection`. It receives the remote peer’s SDP answer over the signaling channel and applies it to that connection. If the caller already uses `SessionDescription`, there is no need to copy every SDK field into a separate model.
 
-## Когда достаточно применить ответ
+## When applying the answer is enough
 
-В этой ветке ожидается окончательный answer на установленный локальный offer. Промежуточные ответы и одновременное создание предложений не входят в пример. Обработчик вызывается последовательно в рамках одного раунда.
+The offering peer has set its local description and is waiting for a final answer in the `HAVE_LOCAL_OFFER` state. This example processes events sequentially within a single negotiation round. It excludes provisional answers and simultaneous offers from both peers.
 
 ```kotlin
 private suspend fun applyAnswer(sdp: SessionDescription): Boolean {
@@ -20,11 +20,11 @@ private suspend fun applyAnswer(sdp: SessionDescription): Boolean {
 }
 ```
 
-В примере `CompletionObserver` завершает ожидание один раз. При успехе он возвращает `Unit`, при ошибке установки SDP передаёт исключение. Возврат из вызова `setRemoteDescription` сам по себе ещё не подтверждает успех. Если отправкой и ожиданием занимается другой компонент, на этом ответственность клиента заканчивается.
+In this example, `CompletionObserver` resumes the suspended coroutine exactly once, with `Unit` on success or an exception if the SDK fails to apply the remote SDP. A return from `setRemoteDescription` alone does not confirm success. If a separate component sends the offer and waits for the answer, the client’s responsibility ends here.
 
-## Когда клиент отвечает и за повтор
+## When the client also owns retries
 
-Теперь требуется при таймауте повторно отправить тот же offer. Каждому раунду назначаем отдельный ключ из идентификатора соединения и номера предложения. Получатель должен уметь распознать повтор. Операции ниже обрабатывает один последовательный владелец, а задача задержки только ставит событие в его очередь.
+Now assume the client must resend the same offer if the answer times out. Give each negotiation round a key, `Round(connectionId, number)`, that combines the connection ID and the offer number. The receiving peer must recognize retries of the same round. A single event loop processes the operations below in sequence. The timer coroutine only enqueues a timeout event.
 
 ```kotlin
 data class Round(val connectionId: String, val number: Long)
@@ -64,11 +64,11 @@ private suspend fun onNegotiation(key: Round, sdp: SessionDescription) {
 }
 ```
 
-Сигналинг передаёт ключ вместе с описанием. Пока обработчик ждёт SDK, событие таймаута может уже попасть в очередь. После успеха оно увидит пустой `pending`. При замене раунда старое событие отбрасывается по ключу. Владелец при закрытии соединения сбрасывает ожидание и отменяет `callScope`. Для ошибки SDK, отказа отправки и предела повторов определи отдельную политику завершения по требованиям приложения.
+The signaling layer sends the round key with the session description. A timeout may already be queued while `onNegotiation` waits for the SDK callback. Once the answer has been applied successfully, `onTimeout` finds `pending` cleared. If a new round has started, the keys differ and the handler ignores the stale timeout. When the connection closes, the component that owns the negotiation clears the pending request and cancels `callScope`. Define how to end a round on SDK failure, send failure, or retry exhaustion according to the app’s requirements.
 
-## Что проверить
+## What to verify
 
-- При состоянии `STABLE` или отсутствии локального описания клиент не устанавливает чужой ответ.
-- Сдвинь тестовые часы до таймаута. Через сигналинг повторно уходит прежнее предложение с тем же ключом.
-- Передай answer другого соединения или предыдущего раунда. Ожидание текущего ответа продолжается.
-- Подтверди применение подходящего answer, затем доставь уже поставленный в очередь таймаут. Новых отправок нет.
+- With the connection in `STABLE` or with no local description set, verify that the client ignores an unexpected answer.
+- Advance the test clock to the timeout. Verify that the client resends the same offer over the signaling channel with the same round key.
+- Deliver an answer for another connection or an earlier negotiation round. The client must keep waiting for the current round’s answer.
+- Let the SDK confirm that it applied the matching answer. Then deliver a timeout already in the queue and check that the client does not resend the offer.

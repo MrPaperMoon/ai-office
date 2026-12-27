@@ -1,10 +1,10 @@
-# Повторная отправка результата упражнения
+# Resubmitting an exercise score
 
-В учебном тренажёре каждая завершённая попытка имеет свой номер. При отправке табло могло уже учесть результат, хотя приложение потеряло ответ. Повтор должен подтвердить ту же попытку. Две разные попытки с равными баллами учитываются отдельно.
+In this practice app, each completed attempt has a unique number. The scoreboard may have recorded the score even if the app never received the response. A retry must confirm the same submission without counting it twice. Two distinct attempts must count separately even if they earn the same score.
 
-## Контракт и порядок записи
+## Contract and write order
 
-Завершённая попытка неизменяема. Её уникальный номер и баллы сохраняются локально до отправки. Табло принимает повтор с тем же номером и теми же данными без второй записи. Если табло этого не гарантирует, одна локальная отметка не решит задачу при потере ответа.
+A completed attempt is immutable. Persist its number and score locally before submitting it. The scoreboard uses the attempt number as an idempotency key. Calling `Board.put` again with the same number and points must succeed without inserting another record. Without this guarantee, a local `sent` flag alone cannot prevent duplicates after a lost response.
 
 ```kotlin
 data class Score(val number: Long, val points: Int, val sent: Boolean)
@@ -28,14 +28,14 @@ class ScoreRepository(private val scores: Scores, private val board: Board) {
 }
 ```
 
-При ошибке чтения вызов табло не состоится. При потере подтверждения или сбое локальной отметки следующая отправка повторит прежний ключ. Само начисление баллов остаётся правилом тренажёра. Репозиторий согласует два источника данных.
+If `scores.read` fails, the repository never calls `board.put`. If the response is lost or `scores.markSent` fails after the scoreboard accepts the score, the next call uses the original attempt number. The app’s business logic determines how many points the user earns. `ScoreRepository` coordinates the local store and the remote scoreboard.
 
-## Проверка потери ответа
+## Simulating a lost response
 
-В демонстрационном сеансе отправь попытку 17 с восемью баллами. Дай табло сохранить запись, затем прерви доставку ответа. Если связь оборвалась до записи, сценарий потери подтверждения ещё не воспроизведён.
+In a demo session, submit eight points for attempt 17. Let the scoreboard commit the write, then drop the response. Disconnecting before the write would leave the lost acknowledgment case untested.
 
-Открой сеанс заново и повтори отправку. На табло остаётся одна запись для попытки 17, а у клиента появляется отметка об отправке. Теперь отправь попытку 18 с теми же баллами. На табло должны остаться две записи. Так можно отличить учёт по номеру попытки от ошибочного объединения по баллам.
+Reopen the session and retry. Verify that the scoreboard still has exactly one entry for attempt 17 and that the client now marks it as sent. Submit attempt 18 with the same score. The scoreboard should now have two entries. This catches implementations that incorrectly deduplicate by score.
 
-## Как выбирать зависимости
+## How to choose dependencies
 
-Свяжи `Board` с сетевой реализацией в точке композиции приложения, а с подставной — в отладочной сборке. Если хранилище блокирует поток, назначь подходящий диспетчер в реализации доступа к данным. При одновременных вызовах контракт табло сохраняет один результат, но число сетевых запросов может вырасти. Если требуется ограничить и его, проверь совместное выполнение по ключу попытки.
+In the app’s composition root, bind `Board` to the network client in production and a test double in debug builds. If the storage API blocks the calling thread, switch to an appropriate dispatcher inside the data access implementation. Concurrent submissions can still send multiple requests even though the scoreboard stores one result. If you also need to limit requests, check whether concurrent callers can share one in-flight request per attempt number.
