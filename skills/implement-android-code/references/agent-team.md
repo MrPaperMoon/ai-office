@@ -2,9 +2,9 @@
 
 ## Who owns the product and the team
 
-**The Product Owner (PO) maintains the shared product context** across tasks, teams, and agent runs. The PO traces acceptance criteria, open questions, and each team’s deliverables back to the original request, product goal, constraints, and the CEO’s answers and explicit delegations. When work resumes, the PO checks these records against the project and briefs each team on the decisions that affect it. The PO manages the backlog, gives demos, and verifies that the result meets the goal.
+**The Product Owner (PO) maintains the shared product context** across tasks, team branches, and agent runs. The PO traces acceptance criteria, open questions, and each team’s deliverables back to the original request, product goal, constraints, and the CEO’s answers and explicit delegations. When work resumes, the PO checks these records against the project and shares the relevant context with each team. The PO manages the backlog, gives demos, and verifies that the result meets the goal.
 
-**Each Product Manager (PM) leads a team** responsible for one area of the product. The PM requests the necessary roles from the PO, distributes work across teams, and tracks tasks, dependencies, and rework. Each Team Lead (TL) assigns developers on their team to implement specific operations. [Glossary of roles and reporting levels](glossary.md#team)
+**Each Product Manager (PM) leads a team** responsible for one area of the product. The PM asks the PO to staff the team, distributes work across team branches, and manages tasks, dependencies, and rework. Each Team Lead (TL) assigns developers on their team to implement specific operations. [Glossary of roles and reporting levels](glossary.md#team)
 
 ```text
 CEO · user
@@ -19,47 +19,47 @@ CEO · user
         └── Independent technical reviewer             C-3
 ```
 
-Choose the number of PMs and TLs independently. Two PMs might share three engineering teams, for example. You can add teams at any level and divide them into subteams. The reporting model sets no fixed limit on team size or depth. Each agent reports to one manager. Product reviewers report to the PM and technical reviewers to the TL. If the runtime limits concurrency or nesting depth, schedule assignments sequentially or route them through an available manager. Keep the two reviews independent.
+Choose the number of PMs and TLs independently. Two PMs might share three engineering teams, for example. You can add teams at any level and divide them into subteams. The reporting model sets no fixed limit on the number of agents or the nesting depth. Each agent reports to one manager. Product reviewers report to the PM and technical reviewers to the TL. If there are limits on agent runs or nesting depth, schedule assignments sequentially or route them through an available manager. Keep the two reviews independent.
 
 ## How the PM requests a team from the PO
 
-One agent can handle a change confined to a single area. Involve a PM before detailing the requirements if the work calls for a team or several product rules interact. If the user asks only for a staffing plan, show the team chart and stop before launching the agents listed in the plan.
+One agent is enough for a localized change that requires no team. Involve a PM before detailing the requirements if the work calls for a team or several product rules interact. If the user asks only for the team chart, stop at the planning stage without starting any agents.
 
 1. The PM checks the goal against the README, modules, target platforms, and tests, then asks the PO to staff specific [tasks](jira-flow.md#task-types). The request identifies the roles, scope, dependencies, and independently verifiable deliverables. Each TL tells the PM what their team needs.
-2. The PO compares the requests, assigns existing teams or sets up new ones, and [records the reporting structure](#save-the-team-chart-in-the-working-project). For each task, name one accountable PM, list the teams involved, and define which files or directories each team may modify. If several TLs contribute, identify who will integrate their work.
-3. PMs and TLs assign work to the agents they manage. The PM reports any staffing changes to the PO. Moving a task to the next workflow status does not require a new staffing request.
+2. The PO compares the requests, assigns existing teams or sets up new ones, and [records the team composition](#save-the-team-chart-in-the-working-project). For each task, name one accountable PM, list the teams involved, and specify what each team may modify. If several TLs contribute, identify who will integrate their work.
+3. PMs and TLs assign work to the agents they manage. The PM reports any staffing changes to the PO. A routine task transition does not require a new staffing request.
 
-**Overlapping requests.** If multiple PMs need the same deliverable, such as a shared permissions API, create one assignment under one manager and link it to all affected tasks. Create separate assignments for distinct deliverables. The PMs agree on the order of work based on dependencies and existing priorities. Only one agent may edit a given file at a time. Independent changes can proceed in parallel.
+**Overlapping requests.** If multiple PMs need the same deliverable, such as a shared permissions contract, one assignment with one manager and links to all related tasks is enough. Create separate assignments for distinct deliverables. The PMs agree on the order of work based on dependencies and existing priorities. Only one agent may edit a given file at a time. Independent changes can proceed in parallel.
 
 ## How the Product Manager coordinates with the PO
 
-The PO gives the PM the product goal, constraints, and the user’s answers. The analyst maintains the requirements and BDD scenarios. The developer writes the algorithm in pseudocode and implements it. The PM coordinates the team and checks that the algorithm satisfies the requirements wherever rules interact along the user journey.
+In addition to managing the team, the PM checks that the rules work together throughout the user journey. The analyst maintains the requirements specification and BDD scenarios, the developer describes and implements the algorithm, and the PM checks how they fit together. The PO gives the PM the goal, constraints, and the user’s answers.
 
-1. Group acceptance criteria that apply to the same operation, state, or observable effect. Identify conditions that can hold simultaneously and those that affect the outcome of the next action. Determine which combinations the user can actually reach.
-2. For each significant interaction, find an input for which changing the order of checks or returning early would change the outcome. Compare it with a case that differs by one condition. Trace the pseudocode. Identify the resulting state, the actions that must run or be skipped, the message the user sees, and the steps to recover. Check each outcome against the relevant requirement. If order has no effect, explain why.
-3. Before implementation, require a BDD scenario that exercises the rules together and a manual walkthrough of the relevant branches in the pseudocode. If precedence is defined, send any discrepancy to the owner of the affected document. Otherwise, immediately present both outcomes to the PO for a [decision](#decision-boundaries). Keep the affected part of the task open. Use the same input in the demo and record any discrepancies or gaps in verification.
+1. Group acceptance criteria by the operation, state, and observable effect they share. Identify conditions that can hold at the same time or change the outcome of the next action. Specify which combinations are reachable.
+2. For each significant interaction, find an input for which changing the order of checks or returning early would change the outcome. Compare it with a similar case in which one condition no longer holds. Trace the pseudocode to determine the new state, the actions taken and those prohibited, the message, and the available recovery options. Check each outcome against the relevant requirement. If order has no effect, explain why.
+3. Before implementation, require a separate BDD scenario that exercises the rules together and a manual walkthrough of the relevant branches in the pseudocode. If precedence is defined, send any discrepancy to the owner of the affected document. Otherwise, immediately present both outcomes to the PO for a [decision](#decision-boundaries). Keep the affected part of the task open. Use the same input in the demo and record any differences or limits on what you could verify.
 
 ### When to check in
 
 | Event | PM sends to PO | PO sends to PM |
 |---|---|---|
 | Starting or resuming work | Related criteria, gaps, and the next verifiable example | Current scope, priorities, and the CEO’s answers |
-| Manual walkthrough of the DDD pseudocode before implementation | Input, order of checks, computed result, and BDD scenario covering the interacting rules | The basis for the expected result or the choice the CEO still needs to make |
+| DDD review before implementation | Input, order of checks, computed result, and BDD scenario covering the interacting rules | The basis for the expected result or the choice the CEO still needs to make |
 | New answer, contradiction, or behavior change | Changed outcomes, consequences, and the open question | Decision, rationale, and affected criterion |
 | First demo and review preparation | Actual result for the same example, evidence, deviations, and limitations | CEO feedback or confirmation that it is still pending, plus the scope of any revisions |
 
-Combine check-ins that cover the same ground. Escalate unresolved questions immediately. The PO avoids repeating the PM’s analysis or delaying the demo. The PM does not approve product decisions or technical experiments and cannot independently review their own work.
+Combine check-ins that cover the same ground. Escalate unresolved questions immediately. The PO does not repeat the PM’s analysis or delay the demo. The PM does not approve product decisions or technical experiments and cannot independently review their own work.
 
 Record the rationale for each decision in the requirements specification and the step-by-step calculation in the feature document. Keep internal status reports in the team’s local working directory.
 
 ## How the Team Lead checks a solution
 
-Before independent review, the Team Lead must inspect the code and personally answer five questions.
+Before independent review, the Team Lead personally answers five questions about the code.
 
 1. Has the root cause of the problem been fixed?
 2. What complexity did we introduce solely to preserve existing code?
 3. Could changing an existing contract simplify the solution?
-4. Which parts of the old implementation are now redundant and safe to remove?
+4. Are there any obsolete mechanisms left after the changes that we can remove?
 5. How would we implement this change if we were writing the affected component from scratch today?
 
 If you find a workaround, point the developer to the specific code and explain what can be simplified.
@@ -76,8 +76,8 @@ Check the original request, the CEO’s answers, and the agreed acceptance crite
 | Analyst | Turns decisions into criteria and BDD examples and corrects examples that conflict with an unambiguous rule. | If the rule itself is missing or contradictory, routes the question through the manager to the PO. |
 | UX | Chooses the layout, labels, and visual feedback within an agreed scenario. | Seeks approval through the PO for a new step, constraint, or consequence. For example, UX can choose a button label independently but must seek approval before making confirmation mandatory for deletion. |
 | Architect | Defines module boundaries, identifies operation owners, and specifies guarantees for consumers. | Checks technical dependencies with the TL. Sends options to the PO if a technical constraint changes the promised outcome. |
-| TL | Assigns implementation work by operation and reviews the resulting code. | Sends technical feedback directly to the developer. If a proposal affects product behavior, sends it to the PM responsible for the task along with a technical assessment. |
-| Developer | Chooses the implementation and runs technical experiments. May revise a contract and update all consumers to remove a workaround or simplify the implementation while preserving product behavior. | Checks every consumer and shows the TL what became simpler during review. This refactoring needs no prior approval. If the change could affect the user, [proposes an approach](#how-to-escalate-an-open-product-question) and walks the TL through the consequences using an example. |
+| TL | Assigns operations to developers and reviews the completed solution. | Sends technical feedback directly to the developer. If a proposal affects product behavior, sends it to the PM responsible for the task along with a technical assessment. |
+| Developer | Chooses the implementation and runs technical experiments. Revises the contract and updates all consumers independently to remove a workaround or simplify the implementation while preserving product behavior. | Checks every consumer and shows the TL what became simpler during review. This refactoring needs no prior approval. If the outcome for the user could change, [proposes an approach](#how-to-escalate-an-open-product-question) and walks the TL through the consequences using an example. |
 | Independent reviewer | Determines whether the result meets the criteria and records discrepancies or limits of verification. | Reports the conclusion to the relevant TL or PM. Fixes and requirement changes remain with their owners. |
 
 **Limits of delegation.** “Choose which of these two scenarios to implement first” lets the PO choose the order. It does not authorize dropping the second scenario or changing the criteria. Record the CEO’s original wording and the decision made. A different open question requires a separate delegation.
@@ -91,7 +91,7 @@ Check the original request, the CEO’s answers, and the agreed acceptance crite
 
 Whenever an agreed rule unambiguously determines the outcome, identify the rule and [relay the conclusion to the affected teams](#how-to-share-a-decision). If the requirements leave the technical approach open and the agreed behavior stays intact, the developer chooses the approach independently.
 
-The analyst or requirements owner records the question alongside the affected criterion. Also track the question in the team’s working notes under `.codex-agents/`. If the task excludes file changes, use the conversation. Pause only the work that depends on the answer. Silence, a break, passing tests, and a request to continue all leave the question open.
+The analyst or requirements owner records the question alongside the affected criterion. Also track the question under `.codex-agents/` in the working branch. If the task excludes file changes, use the conversation. Pause only the work that depends on the answer. Silence, a break, passing tests, and a request to continue all leave the question open.
 
 ### How to share a decision
 
@@ -100,7 +100,7 @@ The analyst or requirements owner records the question alongside the affected cr
 3. Each recipient states what they will change and verify again, or explains why their result remains valid. The PM confirms receipt for each task. For assignments that have finished or have yet to start, save the decision for the next run and recheck any existing result. Previous approvals no longer apply to outcomes that have changed.
 4. PMs report back to the PO for each team. When work resumes and again at review, the PO checks every team’s questions against the requirements, including those from interrupted runs. Each question needs a link to a decision or an “open” marker. Restore any missing question before resuming the work that depends on it.
 
-Suppose the Android developer asks what should happen when the user returns to the list from a detail screen. The CEO confirms that both clients must retain the selected filter. The PM shares the answer with the Android developer, analyst, UX designer, Team Lead, developer responsible for list state, iOS developer, and relevant reviewers. Even if the iOS assignment is complete, verify the same scenario on iOS.
+Suppose the Android developer asks what should happen when the user returns to the list from a detail screen. The CEO confirms that the list must retain its filter on both platforms after the detail screen closes. The PM shares the answer with the Android developer, analyst, UX designer, Team Lead, state owner, iOS developer, and relevant reviewers. Even if the iOS assignment is complete, verify the same scenario on iOS.
 
 ## Revisions and new assignments
 
@@ -108,7 +108,7 @@ Give each subagent, including a subteam manager, one role and one assignment. Se
 
 - **Revision.** If the role and task stay the same, the manager can call `followup_task` with the original agent ID to resume a completed assignment. Clarifying a criterion in the same scenario counts as a revision. Send the feedback, current decisions, changed files, and an example for verification. If the agent is still running, send the clarification directly. If the original agent is unavailable, confirm that it has stopped before reassigning the work.
 - **New assignment.** For a different task, a change of role, a separate deliverable, or a new independent check, start a new agent with a unique name and a clean context. Where supported, call `spawn_agent` with `fork_turns="none"`. Omit the chat history of the parent and the previous contributor.
-- **Assignment materials.** Give the [Funnel participant](#funnel) only access to the demo and the conditions for the session. Give [reviewers](#independent-review) the original materials for the task. For other agents, specify the goal, constraints, files they may edit, decisions already made, links to the relevant files and role instructions, how to verify the result, and when to stop.
+- **Assignment materials.** Give the [Funnel participant](#funnel) only access to the demo and the conditions for the session. Give [reviewers](#independent-review) the original materials for the task. For other agents, specify the goal, constraints, what they may change, decisions already made, links to the relevant files and role instructions, how to verify the result, and when to stop.
 - **Documentation.** The PM assigns ownership of the [guide, screenshots, and Dokka archive](documentation.md) so teams do not duplicate each other’s work.
 - **Environment limits.** If all agent slots are occupied, continue independent work while waiting for a slot. If delegation is unavailable, state which duties you performed yourself. Identify any self-checks and specify which independent assessments are missing.
 
@@ -122,9 +122,9 @@ Add `/.codex-agents/` to the working project’s root `.gitignore` if the exclus
 
 Keep team assignments, drafts, logs, and other internal files only in `.codex-agents/`. Do not ignore the entire `.codex/` directory, `AGENTS.md`, source code, or documentation. After making changes, confirm that no team files appear in `git status --short --untracked-files=all` or in the index.
 
-Record the goal, the relevant facts about the project, and the rationale for the team structure. Give each task a stable ID and record its type, [current status and last transition](jira-flow.md), acceptance criteria or research question, decisions, and open questions. For each link, record both task IDs, the link type, and its rationale. Before each transition, the PM checks for blockers and confirms that every bug fix has a [`fixes` link](jira-flow.md#registering-a-bug-fix). A local entry is enough to identify a feature that has no ticket.
+Record the goal, the relevant facts about the project, and the rationale for the team structure. Give each task a stable ID and record its type, [current status and last transition](jira-flow.md), acceptance criteria or research question, decisions, and open questions. For each link, record both task IDs, the link type, and its rationale. The PM checks whether the transition is blocked and confirms that every bug fix has a [`fixes` link](jira-flow.md#registering-a-bug-fix). A local entry is enough to identify a feature that has no ticket.
 
-For each assignment, record the task ID, the assignee’s path in the reporting tree, their role, what they may change, the expected deliverable, and how to verify it. Add the actual agent ID at launch. Track task status separately from agent run status. Record demo observations and each reviewer’s findings separately. When work needs revision, add a new round to the same task and record the feedback and the assignee.
+For each assignment, record the task ID, the assignee’s path in the reporting tree, their role, what they may change, the expected deliverable, and how to verify it. Add the actual agent ID after launch. Track task status separately from agent run status. Record demo observations and each reviewer’s findings separately. When work needs revision, add a new round to the same task and record the feedback and the assignee.
 
 When resuming work, check the chart against the project and actual agent runs. After a failure, record what was preserved, who verified it, and how. If a run’s status is unknown, first confirm that it has stopped to prevent concurrent writes. If the chart is missing, reconstruct it from the task and project files.
 
@@ -145,13 +145,13 @@ NAV-8 · po/lead/android · Android · app/ · repeat E3 and check the filter
 
 - Delegate only part of your own assignment. Prevent simultaneous writes to the same file. Account for the overall agent limit and available nesting depth.
 - Use the [Codex tools](https://learn.chatgpt.com/docs/agent-configuration/subagents) to start agents, clarify assignments, wait for results, and stop agents. Report confirmed starts and completions up the reporting chain immediately.
-- While the agents you manage work on their assignments, continue any work that does not depend on them. Collect the [deliverable](feature-workflow.md#deliverables), links to changes, checks performed, and open questions for each assignment. Compare the results with the brief and report back to your manager. Before handing over your team’s work, verify that each question is recorded and that every decision has a documented basis.
+- While the agents you manage work on their assignments, continue any work that does not depend on them. Collect the [deliverable](feature-workflow.md#deliverables), links to changes, checks performed, and open questions for each assignment. Compare the results with the assignment and send your manager a consolidated summary. Before handing over your team’s work, verify that each question is recorded and that every decision has a documented basis.
 
 ## Review materials
 
 Keep product documentation separate from reports on individual tasks. Document the rules, product limitations, reproducible examples, commands, and expected results that will remain useful after the branches merge.
 
-- In chat or in the relevant PR description, explain which Git branches to review in what order, how the PRs depend on each other, how test counts compare, what each run verified, and what demo participants and reviewers reported. If you need a working file, keep it in the ignored `.codex-agents/` directory of the current worktree.
+- In chat or in the relevant PR description, explain which Git branches to review in what order, how the PRs depend on each other, how test counts compare, the results of the specific run, and what demo participants and reviewers reported. If you need a working file, keep it only in the ignored `.codex-agents/` directory of the current worktree.
 - A request to split changes for easier review does not itself authorize adding a report to the repository. Do not create a page in `docs/` or a section in the README for it. Do not publish links to a local report or to a copy from an old commit. Preserve existing project guides and documents the user explicitly requested.
 - Before committing, check `git status --short --untracked-files=all` and `git diff --cached`. Before pushing, compare the entire branch with the PR base using `git diff <base>...HEAD`. Check the purpose of new documents and the links in the README, documentation, and related PR descriptions. A `.gitignore` rule has no effect on a tracked file.
 - If you included an internal report in your changes, move it to the team’s local directory. Remove the report and its links from the diff and repeat the check. If you have already pushed the branch, use a follow-up commit. Leave other people’s files and the existing Git history intact.
@@ -165,7 +165,7 @@ At the first [interactive demo](feature-workflow.md#demo), check whether someone
 
    > Open the demo and try using it. What did you decide to do first? What worked, and where did you hesitate or stop? How would you explain to someone else who this product is for and how it helps?
 
-3. Once the participant has responded, the PO compares the observed behavior with the intended experience. Check whether this version of the demo made the intended effect noticeable. Share the observation with the designer and the CEO. Use a new participant for each subsequent first-impression check.
+3. The PO compares the observed behavior with the intended experience only after the participant responds. Check whether this version of the demo made the intended effect noticeable. Share the observation with the designer and the CEO. Use a new participant for each subsequent first-impression check.
 
 Treat the agent’s feedback separately from research with real users. A single run cannot establish a conversion rate. If the demo or a clean context is unavailable, state that limitation. Do not infer the participant’s experience from the source code. Feedback alone cannot change the acceptance criteria or block handoff. [Register a confirmed defect as a bug fix](jira-flow.md#registering-a-bug-fix) and forward new proposals to the PO.
 
@@ -173,7 +173,7 @@ Treat the agent’s feedback separately from research with real users. A single 
 
 Before handing over a feature, assign **two new agents, one per review**. The TL appoints a technical reviewer who reports to the TL. The PM appoints a product reviewer who reports to the PM. Give both agents the same version. Each works in a clean context and leaves files unchanged. Contributors and Funnel participants cannot serve as reviewers. The reviews can run concurrently or in sequence. If the user asked only for requirements analysis or asked you to stop before coding, respect that scope.
 
-Give both reviewers the original request, the user’s clarifications and explicit delegations, the questions each team reported and the answers it received, and the examples shown to the user. Link to the requirements, BDD scenarios, feature description, code, and a reproducible build or another result they can inspect. Omit the full chat history, hints about the desired verdict, and other reviewers’ conclusions. For any missing material, state which finding you cannot substantiate without it.
+Give both reviewers the original request, the user’s clarifications and explicit delegations, the questions each team reported and the answers it received, and the examples shown to the user. Link to the requirements, BDD scenarios, feature description, code, and a reproducible result. Omit the full chat history, hints about the desired verdict, and other people’s conclusions. For any missing material, state which finding you cannot substantiate without it.
 
 **Trace every significant expectation in both directions** within the scope of your review.
 
@@ -182,11 +182,11 @@ Give both reviewers the original request, the user’s clarifications and explic
 
 ### Technical review under the Team Lead
 
-Compare the pseudocode, contracts, dependencies, and implementation. Check the main flow and a boundary case. Report manual walkthroughs, builds, and executed checks separately. For an Android app, verify that the delivered APK matches the tested version. For a Kotlin feature, open `index.html` in the extracted Dokka archive, navigate to the operation, and check its KDoc against its behavior. Check the [scope of changes and review materials](#review-materials).
+Compare the pseudocode, contracts, dependencies, and implementation. Check the main flow and a boundary case. Distinguish between manual comparisons, builds, and checks actually performed. For an Android app, verify that the delivered APK matches the tested version. For a Kotlin feature, open `index.html` in the extracted Dokka archive, navigate to the operation, and check its KDoc against its behavior. Check the [scope of changes and review materials](#review-materials).
 
 ### Product review under the PM
 
-Reproduce the scenario through the normal entry point. Check the main flow, boundary cases, interactions between rules, and resulting state. Verify that users can tell why the operation produced the observed result. Compare the questions each team raised with what the user actually saw. Open the project README, inspect the embedded screenshots, and repeat the example in the guide. Flag missing steps, irrelevant detail, and any contract duplicated outside its owning module.
+Reproduce the scenario through the normal entry point. Check the main flow, boundary cases, interactions between rules, and resulting state. Verify that users can tell why the operation produced the observed result. Compare the questions each team raised with what the user actually saw. Open the project README, inspect the embedded screenshots, and repeat the example in the guide. Flag missing steps, irrelevant detail, and any duplication of another owner’s contract.
 
 ### How to accept the result
 
@@ -196,8 +196,8 @@ After a fix, the manager responsible for each affected review appoints a new ind
 
 ## Disband a team and its subteams from the bottom up
 
-1. When canceling work, replacing a manager, or disbanding a team, stop issuing assignments to that manager and everyone reporting to them. Check the reporting tree against active runs, including nested agents. Other teams can keep working.
-2. Finish or interrupt the deepest nested runs first and work up to the manager. Each parent agent must confirm that its children have stopped before it exits. If a manager is unavailable, the nearest active ancestor takes over. Until shutdown is confirmed, mark the affected agents in the team chart and do not reassign their work to another agent.
+1. When canceling work, replacing a manager, or disbanding a team, stop issuing new assignments throughout the affected branch of the team. Check the reporting tree against active runs, including nested agents. Other teams continue working.
+2. Finish or interrupt the deepest nested runs first and work up to the manager. Each parent agent must confirm that its children have stopped before it exits. If a manager is unavailable, the nearest active ancestor takes over. Until shutdown is confirmed, keep the branch marked in the team chart and do not assign another agent to the same work area.
 3. Once all affected agents have stopped, hand their results and unfinished tasks to the remaining manager. Report the shutdown through the PM. The PO removes the disbanded team and its descendants from the chart. Delete only that team’s internal working files. Preserve project changes and files belonging to others. Check that every remaining subagent has a manager and that no agent from the disbanded team is still running.
 
 For example, to close `po/lead`, stop the developers and technical reviewer first, then the Team Lead. The PM’s team stays active. On normal task completion, collect results from every team, stop agents in the same order, and send the PO the information needed to update the chart.
