@@ -1,10 +1,10 @@
 # Handling events when exporting a drawing
 
-In this example, a drawing editor shows export progress in the list of drawings and on the details screen. Both screens issue the same command to start an export. Navigating away leaves the export running. If the user tries again, the final callback from the previous attempt may arrive after the new attempt starts.
+In this example, a drawing editor shows export progress. The final event from a previous attempt may arrive after a new attempt starts. Switching screens does not interrupt the export. The list of drawings and the details screen use the same command to start an export.
 
 ## From callback to event
 
-The SDK adapter maps a numeric status to an application event. Assign a unique `attempt` number to each export and capture it when registering the callback. Reading the current attempt number when the callback fires could let a late result mark a newer export as complete.
+The SDK adapter maps a numeric status to an application event. Each attempt gets a new number. The callback captures that number at registration time. Reading the current number when the callback fires could let an old result mark a new attempt as complete.
 
 ```kotlin
 data class Export(val attempt: Long, val percent: Int, val finished: Boolean)
@@ -26,7 +26,7 @@ fun reduce(current: Export, event: Update): Export {
 }
 ```
 
-A progress update of 100% still leaves `finished` set to `false`. Only the `Done` event makes the file available to open. This example covers progress and successful completion. If the SDK can report a failure, model it as a separate outcome.
+In this example, 100% progress does not confirm that the file is ready. Only the `Done` event enables the action to open it. This example covers progress and successful completion. If the SDK can report a failure, model it as a separate outcome.
 
 ## Who owns the export operation?
 
@@ -36,4 +36,4 @@ Each screen observes the current export state, sends commands to the manager, an
 
 ## Verification
 
-Start attempt 7, then attempt 8. Report 60% progress for attempt 8, followed by 40%. Deliver `Update.Done` for attempt 7. The state should still be `Export(8, 60, false)`. Report 100% for attempt 8 and verify that the file is still unavailable. Once `Update.Done` arrives for attempt 8, both screens should let the user open the file. Late progress events must leave the state unchanged.
+Start attempt 7, then attempt 8. Report 60% progress for attempt 8, followed by 40%. Deliver `Update.Done` for attempt 7. The state should still be `Export(8, 60, false)`. Report 100% for attempt 8 and verify that the action to open the file is still disabled. Once `Update.Done` arrives for attempt 8, both screens should let the user open the file. Late progress events must leave the state unchanged.
