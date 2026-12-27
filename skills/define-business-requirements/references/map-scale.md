@@ -1,23 +1,23 @@
-# Когда в постановке не хватает обязательного шага
+# When the requirements omit a necessary step
 
-В вымышленном упражнении пользователь открывает фотографию плана комнаты, отмечает отрезок и хочет узнать его длину в метрах. Условия гарантируют ровный снимок без искажений. На фотографии нет подписанных размеров.
+In this exercise, a user opens a photo of a floor plan, marks a line segment, and wants to know its length in meters. Assume the photo was taken straight on, with no distortion. The plan has no dimensions marked on it.
 
-## Возврат на уточнение
+## Clarification needed
 
-**ТЗ неполное.** Можно выбрать снимок и отметить две точки. Расстояние между ними известно в пикселях.
+**The requirements are incomplete.** The user can select the image and mark two points. The app can calculate the distance between them in pixels.
 
-**Путь обрывается при переводе в метры.** Один и тот же отрезок в 120 пикселей мог бы означать 2 м или 6 м. По самому изображению выбрать результат невозможно.
+**The user journey stops at the conversion to meters.** The same 120-pixel segment could represent 2 m or 6 m. The image alone provides no way to choose between them.
 
-**Вопрос автору.** Откуда пользователь или приложение получит масштаб именно этого плана? Если его задаёт человек, какое известное расстояние он может указать и на каком шаге?
+**Question for the author.** How will the user or app obtain the scale of this particular plan? If the user supplies it, what known distance can they enter, and at which step?
 
-Фраза «Дано, что масштаб известен» скрыла бы пропущенное действие. Вопрос о способе хранения масштаба можно отложить до выбора пользовательского пути.
+Writing `Given that the scale is known` would hide the missing step. Decide how the user or app obtains the scale before discussing how to store it.
 
-## После уточнения
+## After clarification
 
-Предположим, автор выбрал калибровку по ширине известного предмета. Включи её в путь до измерения. Теперь можно проверить результат на конкретных числах.
+Suppose the author chooses to calibrate the image using an object of known width. Add calibration to the user journey before measurement. You can now verify the conversion with specific values.
 
-- **Дано** пользователь отметил на снимке эталон в 80 пикселей и указал его длину 2 м.
-- **Когда** он выделяет на том же плане отрезок в 120 пикселей.
-- **Тогда** результат равен 3 м.
+- **Given** the user has marked an 80-pixel reference segment on the image and entered its length as 2 m.
+- **When** the user selects a 120-pixel segment on the same plan.
+- **Then** the app reports a length of 3 m.
 
-При смене снимка проверь, нужно ли повторять калибровку. Не переноси масштаб между разными фотографиями без согласованного правила.
+When the user selects another photo, check whether they need to repeat the calibration. Do not reuse the scale across photos without an agreed rule.

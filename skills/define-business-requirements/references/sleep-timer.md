@@ -1,36 +1,36 @@
-# Таймер сна в аудиоплеере
+# Sleep timer for an audio player
 
-Слушатель запускает длинную аудиозапись и блокирует экран. В конце заданного интервала ему нужен мягкий переход к тишине. Если слушатель ещё не уснул, он хочет продлить таймер жестом. При следующем прослушивании ему важно услышать и ту часть, которая звучала уже тихо.
+A listener starts a long recording and locks their phone. They want the audio to fade out as the sleep timer expires. If they are still awake, they want to extend the timer with a gesture. The next time they listen, they want to hear the quiet part of the recording again.
 
-## Путь слушателя
+## The listener’s journey
 
-1. Открыть запись А, включить воспроизведение и задать интервал таймера.
-2. Заблокировать телефон. До начала затихания встряхнуть его и убедиться, что в прежний срок звук продолжает идти.
-3. Дождаться окончания нового интервала без дальнейших действий. Услышать постепенное снижение громкости до остановки.
-4. На следующий день снова открыть А и нажать «Продолжить». Проверить позицию старта.
+1. Open recording A, start playback, and set the timer duration.
+2. Lock the phone and shake it before the fade-out begins. Verify that playback continues past the original deadline.
+3. Let the extended timer expire without further input. Listen for a gradual decrease in volume before playback stops.
+4. The next day, reopen recording A and tap “Resume”. Check the starting playback position.
 
-## Критерии приёмки
+## Acceptance criteria
 
-- **К1. Завершение.** В конце интервала громкость постепенно уменьшается, пока запись ещё играет. При наступлении срока плеер останавливается.
-- **К2. Продление.** Распознанное встряхивание до затихания отодвигает срок. Разблокировка экрана для этого не требуется.
-- **К3. Продолжение.** После остановки по таймеру плеер возвращается к началу последнего завершившегося затихания той же записи.
+- **C1. Fade out and stop.** During the final part of the timer interval, the volume gradually decreases while playback continues. Playback stops when the timer expires.
+- **C2. Extend the timer.** If the player detects a shake before the fade-out begins, it moves the deadline to a later time. The listener can do this with the phone locked.
+- **C3. Resume playback.** When the listener resumes a recording that the timer stopped, playback starts where the last completed fade-out began.
 
-## Примеры BDD
+## BDD examples
 
-Время на часах и позиция в аудиозаписи — разные величины. Приведённые числа нужны только для проверки.
+In E2, `22:18` and `22:20` are times of day. In E3, `08:32` and `08:50` are playback positions measured from the start of the recording. The numbers apply only to these examples.
 
-| Пример | Дано | Когда | Тогда |
+| Example | Given | When | Then |
 | --- | --- | --- | --- |
-| П1 · К1 | Запись длиннее интервала, громкость постоянна | Наступает заключительная часть интервала, продления нет | До остановки слышно постепенное снижение уровня звука. В момент окончания плеер остановлен |
-| П2 · К2 | Телефон заблокирован, срок назначен на 22:20, затихание ещё не началось | В 22:18 слушатель встряхивает телефон | Новый срок позже 22:20. В 22:20 запись продолжает звучать |
-| П3 · К3 | Звук начал стихать на позиции 08:32 и плеер остановился на 08:50 | На следующий день слушатель продолжает А в новом сеансе | Воспроизведение начинается с 08:32 |
+| E1 · C1 | The recording lasts longer than the timer interval and the volume is steady | The timer enters its final phase without an extension | The volume falls gradually as playback continues. Playback stops when the timer expires |
+| E2 · C2 | The phone is locked, the deadline is `22:20`, and the fade-out has yet to begin | The listener shakes the phone at `22:18` | The new deadline is later than `22:20`. The recording is still playing at `22:20` |
+| E3 · C3 | The fade-out on recording A began at playback position `08:32`. Playback stopped at `08:50` | The next day, the listener resumes recording A in a new session | Playback starts at `08:32` |
 
-Проверь П3 также с другой записью Б, у которой есть своя отметка. Позиция А не должна перезаписать позицию Б.
+Repeat E3 with a resume position already saved for a second recording, B. Saving the position for A must leave B’s position unchanged.
 
-## Какие решения ещё нужны
+## Decisions still needed
 
-- **К1.** По какому интервалу или образцу оценивать плавность? Два замера громкости покажут разницу между началом и концом, но пропустят резкий скачок в середине.
-- **К2.** При исходном интервале 10 минут и остатке 2 минуты перезапуск даст ещё 10 минут, а прибавление интервала к остатку даст 12. Какой вариант выбрать? Проверка П2 применима к обоим.
-- **К1–К3.** Что произойдёт при жесте после начала затихания? Если продление разрешено, надо определить, как восстановить громкость и какую отметку оставить при следующей остановке. П2 этот случай не покрывает.
+- **C1.** What time interval or reference sample should we use to assess the smoothness of the fade-out? Measuring only the initial and final volume would miss an abrupt change in the middle.
+- **C2.** Suppose the listener sets a 10-minute timer and shakes the phone with 2 minutes left. Should the timer restart with 10 minutes remaining or add 10 minutes to the remaining 2 for a total of 12? Either rule satisfies E2.
+- **C1–C3.** What should a shake do once the fade-out is underway? If it can still extend the timer, specify how to restore the volume and which resume position to save at the next stop. E2 covers only a shake before the fade-out.
 
-[Как разделить таймер и хранение позиции между модулями](../../systeam-design/references/sleep-timer.md) · [Как выбрать паттерны для этих модулей](../../select-module-patterns/references/sleep-timer.md)
+[Separating timer logic from resume position storage](../../systeam-design/references/sleep-timer.md) · [Choosing patterns for the player modules](../../select-module-patterns/references/sleep-timer.md)

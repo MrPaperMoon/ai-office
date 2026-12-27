@@ -1,19 +1,19 @@
-# Совместный просмотр через WebRTC
+# Watching a video together over WebRTC
 
-Два участника открывают одно видео в браузерах. Расширение должно синхронизировать команды воспроизведения через DataChannel. В условии сказано, что первый участник узнаёт свой внешний адрес с помощью STUN и передаёт его второму. Далее описание сразу переходит к отправке команды паузы.
+Two people open the same video in separate browsers. A browser extension must synchronize playback by sending commands over a WebRTC data channel (`RTCDataChannel`). According to the requirements, the first participant uses STUN to discover the browser’s external address and passes it to the second participant. The description then skips ahead to sending a pause command.
 
-## Где прерывается пользовательский путь
+## Where the user journey breaks down
 
-**Последний подтверждённый шаг.** Второй участник получил адрес. Он ещё не получил предложение сеанса. Первый участник тоже не имеет ответа.
+**Last confirmed step.** The second participant has received the address. The second browser has yet to receive an SDP offer, and the first browser has yet to receive an SDP answer.
 
-**Чего не хватает.** Участникам нужно обменяться описаниями сеанса (offer и answer) и сведениями об ICE-кандидатах. Кандидаты могут входить в SDP или поступать по мере обнаружения. Получение адреса через STUN само по себе не передаёт эти данные другому браузеру.
+**Missing prerequisite.** The peers must exchange session descriptions (an SDP offer and answer) and ICE candidates. They can include candidates in the SDP or send them separately as they gather them (trickle ICE). Discovering an external address through STUN does not deliver signaling data to the other browser.
 
-**Почему это блокирует проверку.** Для передачи первой команды оба клиента ожидают открытый DataChannel. Если предложить передать начальные параметры по этому же каналу, получится замкнутый круг. Даже тестовая строка потребует уже работающего канала.
+**Why this blocks verification.** Both clients need the data channel to be in the `open` state before they can exchange playback commands. Using that same channel for the initial signaling creates a circular dependency. Even a test message requires an open channel.
 
-## Вопрос к постановке
+## A question about the requirements
 
-Каким способом участники до открытия DataChannel передадут предложение, вернут ответ и доставят кандидатов в обе стороны? Уточните действия каждого человека и то, что за него делает расширение.
+Before the data channel opens, how will the first peer send the offer, the second peer return the answer, and both peers exchange ICE candidates? Specify which steps each participant performs and which the extension handles automatically.
 
-Ручной обмен и автоматическая доставка через отдельный сервис предполагают разные шаги подключения. Пока способ не выбран, не добавляй вымышленное соединение в «Дано». После уточнения пройди путь от двух открытых вкладок до первой принятой команды паузы.
+Manual signaling and automatic delivery through a separate signaling service require different setup steps. Until the requirements specify a method, do not assume an established connection in `Given`. Once the signaling flow is clear, trace the user journey from two open browser tabs to the point where a peer receives the first pause command.
 
-[Граница ответственности WebRTC-клиента после выбора сигналинга](../../implement-android-code/references/webrtc.md)
+[What the WebRTC client handles once signaling is defined](../../implement-android-code/references/webrtc.md)
