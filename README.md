@@ -54,7 +54,7 @@ python -B skills/implement-android-code/scripts/team_dashboard.py --demo --open
 | --- | --- |
 | [`define-business-requirements`](skills/define-business-requirements/SKILL.md) | Бизнес-аналитик переводит запрос в ТЗ, проверяет пользовательский путь и фиксирует ожидаемые результаты в BDD. |
 | [`design-product-ux`](skills/design-product-ux/SKILL.md) | UX-дизайнер проектирует поведение экрана, отклик, загрузку, ввод и восстановление после ошибок. |
-| [`ui-design`](skills/ui-design/SKILL.md) | Дизайнер у PO готовит вайрфрейм и основу дизайн-системы. UI-директор у PM отрисовывает конкретный экран, проверяет его и пополняет общие компоненты. |
+| [`ui-design`](skills/ui-design/SKILL.md) | Дизайнер у PO готовит вайрфрейм и основу дизайн-системы. UI-директор у PM отрисовывает экран по принятому UX-сценарию и пополняет общие компоненты. |
 | [`systeam-design`](skills/systeam-design/SKILL.md) | Архитектор описывает модули, контракты и зависимости в README проекта и модулей. |
 | [`select-module-patterns`](skills/select-module-patterns/SKILL.md) | Team Lead распределяет операции между разработчиками, обосновывает паттерны и лично проверяет решения перед независимым техническим ревью. |
 | [`implement-android-code`](skills/implement-android-code/SKILL.md) | Ведёт задачу от разбора запроса до рабочего сценария, демо, документации и независимого ревью. |
@@ -127,7 +127,9 @@ python -B skills/implement-android-code/scripts/team_dashboard.py --demo --open
 
 > Используй $design-product-ux и $implement-android-code. В корзине два быстрых нажатия «+» должны добавить две единицы товара. Реализуй немедленный отклик и проверь, что запоздалый ответ сервера не отменяет последнее изменение.
 
-В составе плагина `implement-android-code` обращается к `ui-design` за макетом и к `design-product-ux` за поведением экрана. При установке одного `implement-android-code` базовые проверки отклика остаются доступны. Подробные правила и примеры входят в `design-product-ux`.
+В составе плагина `implement-android-code` ведёт дизайн в три этапа. Сначала PO принимает общую основу проекта. Затем UX-дизайнер готовит или подтверждает сценарий каждой задачи. PM сверяет сценарий с требованиями и передаёт его вместе с основой UI-директору для отрисовки. [Как распределяются поручения](skills/implement-android-code/references/agent-team.md#как-передать-дизайн-от-po-к-pm)
+
+При установке одного `implement-android-code` базовые проверки отклика остаются доступны. Подробные правила и примеры входят в `design-product-ux`.
 
 ## Сборка архива
 
