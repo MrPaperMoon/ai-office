@@ -7,8 +7,7 @@ const main = root.querySelector("main");
 const alert = document.querySelector("#alert");
 const announce = root.querySelector(".office-announce");
 const apiHeaders = { "X-Team-Dashboard": "1" };
-const demo = location.hash.startsWith("#demo");
-const route = location.hash.replace(/^#(demo\/?)?/, "");
+const route = location.hash.slice(1);
 const view = {
   page: route === "examples" ? "people" : Object.hasOwn(pages, route) ? route : null,
   library: route === "examples", examples: null, awards: null, example: null, libraryError: "",
@@ -17,7 +16,7 @@ const view = {
 };
 let ui, tag, requestId = 0, alertTimer, previewUrl;
 const taskMap = new TaskMap();
-const examples = new Examples(view, demo, fetchLocal, notice => {
+const examples = new Examples(view, fetchLocal, notice => {
   if (!ui) return;
   if (notice) announce.textContent = notice;
   render({reset:!!notice, focus:notice ? {action:view.examples.length ? "prepare" : "team-tab"} : null});
@@ -88,7 +87,7 @@ function render({reset = false, focus} = {}) {
     found?.focus({preventScroll:true});
   }
   if (reset) window.scrollTo(0,0);
-  history.replaceState(null, "", "#" + (demo ? "demo/" : "") + (view.library ? "examples" : view.page));
+  history.replaceState(null, "", "#" + (view.library ? "examples" : view.page));
 }
 
 function clearDraft() {
@@ -130,7 +129,7 @@ function apply(data, initial = false) {
 }
 
 async function refresh(force = false) {
-  if (demo || view.saving || examples.dialog.open || (!force && document.hidden)) return;
+  if (examples.dialog.open || (!force && (view.saving || document.hidden))) return;
   const id = ++requestId;
   try {
     const res = await fetchLocal("/api/state", {headers: tag && !force ? {"If-None-Match":tag} : {}});
@@ -148,21 +147,8 @@ async function refresh(force = false) {
     const reason = error.status ? error.message : "Нет соединения с локальной панелью.";
     message(reason + (ui ? " Показана последняя доступная версия." : " Повторяю подключение."), true);
     if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Проверяю проект</h2>
-      <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="demo">Открыть демо</button></div></section>`;
+      <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="retry">Повторить</button></div></section>`;
   }
-}
-
-async function openDemo() {
-  const data = await (await fetchLocal("/demo.json")).json();
-  data.mode = "demo";
-  data.agents.forEach((a, i) => { a.contribution = a.source = "demo-" + i; });
-  if (view.page === "people") view.task = data.agents.find(a => a.example?.snippet)?.task;
-  const saved = JSON.parse(sessionStorage.getItem("demo-replies") || "{}");
-  for (const q of data.questions) {
-    q.version = q.id;
-    if (q.options[saved[q.id]?.choice]) q.answer = saved[q.id];
-  }
-  apply(data, true);
 }
 
 async function submit() {
@@ -172,22 +158,16 @@ async function submit() {
   requestId++;
   render();
   try {
-    if (demo) {
-      q.answer = {choice, at:"2026-01-15T14:30:00Z", revision:(q.answer?.revision || 0) + 1};
-      const saved = Object.fromEntries(ui.questions.map(item => [item.id, item.answer]));
-      sessionStorage.setItem("demo-replies", JSON.stringify(saved));
-    } else {
-      await fetchLocal("/api/answer", {method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({version:q.version, previous:q.answer?.revision || 0, choice})});
-    }
+    await fetchLocal("/api/answer", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({version:q.version, previous:q.answer?.revision || 0, choice})});
     clearDraft();
-    announce.textContent = demo ? "Сохранён учебный выбор." : "Ответ сохранён для PO.";
+    announce.textContent = "Ответ сохранён для PO.";
   } catch (error) {
     message(error.status ? error.message : "Не удалось подтвердить запись. Проверяю состояние.");
     if (error.status === 409) clearDraft();
   } finally {
+    await refresh(true);
     view.saving = false;
-    if (!demo) await refresh(true);
     render({focus: {action: ui.question?.answer ? "edit" : "save"}});
   }
 }
@@ -208,11 +188,7 @@ root.addEventListener("click", event => {
   const trigger = event.target.closest("button[data-action]");
   if (!trigger || view.saving || examples.dialog.open) return;
   const {action, id} = trigger.dataset;
-  if (action === "demo" || action === "project") {
-    location.hash = action === "demo" ? "demo" : "";
-    location.reload();
-    return;
-  }
+  if (action === "retry") return refresh(true);
   if (action === "copy") return copyPrompt();
   if (action === "save") return submit();
   if (action === "praise") return examples.open(action, ui.selectedAgent(), ui.selected);
@@ -308,17 +284,14 @@ document.addEventListener("keydown", event => {
   else if (view.detail) main.querySelector(".back-mobile")?.click();
 });
 
-if (demo) {
-  openDemo().catch(() => message("Не удалось открыть демо. Обновите страницу.", true));
-} else {
-  refresh(true);
-  function sync() {
-    refresh();
-    examples.refresh();
-  }
-  setInterval(sync, 3000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
-  setInterval(() => {
-    if (ui && !document.hidden && !view.saving && !examples.dialog.open && ["people", "time"].includes(view.page)) render();
-  }, 60000);
+function sync() {
+  refresh();
+  examples.refresh();
 }
+
+refresh(true);
+setInterval(sync, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+setInterval(() => {
+  if (ui && !document.hidden && !view.saving && !examples.dialog.open && ["people", "time"].includes(view.page)) render();
+}, 60000);

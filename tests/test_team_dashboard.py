@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from copy import deepcopy
+from http.client import HTTPConnection
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -16,12 +17,12 @@ from unittest.mock import patch
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "implement-android-code"
 sys.path.insert(0, str(SKILL / "scripts"))
 
-from team_dashboard import replies
+from team_dashboard import make_server, replies
 from team_state import Conflict, Invalid, Team, parse, validate
 
 
 def sample():
-    return json.loads((SKILL / "assets" / "team-dashboard" / "demo.json").read_text("utf-8"))
+    return json.loads((Path(__file__).parent / "fixtures" / "team.json").read_text("utf-8"))
 
 
 class DashboardTests(unittest.TestCase):
@@ -45,6 +46,45 @@ class DashboardTests(unittest.TestCase):
         q = self.team.read()["questions"][index]
         return {"version": q["version"], "choice": choice,
                 "previous": (q.get("answer") or {}).get("revision", 0)}
+
+    def request(self, method, path, payload=None):
+        # A fresh server per request prevents in-memory state from masking a lost decision.
+        with make_server(Team(self.root)) as server, closing(HTTPConnection(*server.server_address, timeout=5)) as client:
+            server.timeout = 5
+            headers = {"X-Team-Dashboard": "1", "Origin": f"http://127.0.0.1:{server.server_port}"}
+            if payload is not None:
+                headers["Content-Type"] = "application/json"
+                payload = json.dumps(payload)
+            client.request(method, path, payload, headers)
+            server.handle_request()
+            with client.getresponse() as response:
+                return response.status, response.read()
+
+    def test_confirmed_answer_survives_restart_and_reaches_the_po(self):
+        self.publish()
+        source = self.path.read_bytes()
+        status, body = self.request("GET", "/api/state")
+        self.assertEqual(200, status)
+        question = json.loads(body)["questions"][0]
+        decision = {"version": question["version"], "previous": 0, "choice": 1}
+        self.assertEqual((204, b""), self.request("POST", "/api/answer", decision))
+
+        status, body = self.request("GET", "/api/state")
+        self.assertEqual(200, status)
+        saved = json.loads(body)["questions"][0]["answer"]
+        self.assertEqual(1, saved["choice"])
+        revision = saved["revision"]
+        self.assertEqual(409, self.request("POST", "/api/answer", dict(decision, choice=0))[0])
+        update = dict(decision, choice=0, previous=revision)
+        self.assertEqual((204, b""), self.request("POST", "/api/answer", update))
+
+        result = subprocess.check_output([sys.executable, "-B", str(SKILL / "scripts" / "team_dashboard.py"),
+                                          "--project", str(self.root), "--answers"])
+        answer, = json.loads(result)
+        self.assertEqual(question["id"], answer["question"])
+        self.assertEqual(question["options"][0]["label"], answer["answer"])
+        self.assertGreater(answer["revision"], revision)
+        self.assertEqual(source, self.path.read_bytes())
 
     def test_only_the_selected_answer_changes_and_the_po_owns_status(self):
         self.publish()
