@@ -4,11 +4,11 @@
 
 A composite and its leaves implement the same component contract. The composite applies an operation to its children, which can include other composites.
 
-**Participants.** `Track` is a leaf that stores the duration of one recording. `Playlist` is a composite that sums the durations of its children through the common `Entry` contract.
+**Participants.** A track stores its duration, and a playlist sums the durations of its entries through the shared interface.
 
-A playlist can contain tracks and nested playlists. The same duration operation returns a track’s own length or recursively totals the entries in a playlist. Here the outer playlist contains `Track(3)` and a nested playlist containing `Track(4)`.
+A playlist can contain individual tracks and nested playlists. The same duration operation applies to a leaf and to a node that traverses its children.
 
-**Benefit.** The caller uses the same contract to obtain the total duration at any depth in the playlist tree.
+**Benefit.** The client can calculate the total duration of a tree of any depth through one contract.
 
 **Cost.** Define the semantics of each operation for both leaves and composites, and preserve the tree structure when composing playlists.
 
@@ -21,7 +21,7 @@ mix = Playlist([Track(3), Playlist([Track(4)])])
 print mix.duration
 ```
 
-Each example prints `7`.
+The expected output for each example is `7`.
 
 ## Java
 

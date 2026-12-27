@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A context delegates an event to its current state object. That object determines how to handle the event and whether to transition to another state.
+A context delegates an event to its current state object. The response depends on that state and may lead to a transition to another state.
 
-**Participants.** `Player` is the context that receives button presses. The two concrete states, `Paused` and `Playing`, each define the next state for a press.
+**Participants.** The player receives a button press. `Paused` and `Playing` select the next state based on the current mode.
 
-The same button starts or pauses playback according to the current mode. On the first press, `Player` delegates to `Paused`, which returns `Playing`. On the second press, `Playing` returns `Paused`.
+The same player button starts or pauses playback depending on the current state. Each state defines how to respond to the button press.
 
-**Benefit.** Each concrete state encapsulates its own transition rules. You can verify the transitions by replaying a sequence of button presses.
+**Benefit.** Each concrete state encapsulates its own transition rules. A sequence of events makes the transition easy to verify.
 
-**Cost.** The number of types grows with the number of states. For two simple transitions, an enum and an explicit transition table may suffice.
+**Cost.** The number of types grows with the number of states. For two simple transitions, an enum and an explicit transition table suffice.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ Player.press(): state = state.press()
 starting in Paused, press twice and print the state name
 ```
 
-Each example prints `paused`.
+The expected output for each example is `paused`.
 
 ## Java
 

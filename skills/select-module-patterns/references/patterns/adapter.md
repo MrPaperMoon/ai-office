@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-An adapter implements the contract the caller expects. It translates calls and data between that contract and an existing component’s interface.
+An adapter implements the contract the consumer expects and translates calls and data into the format an existing implementation accepts.
 
-**Participants.** The scheduler depends on the `Delay` port. `DelayAdapter` (`MillisecondsAdapter` in the pseudocode) implements that port, delegates to `SecondsDriver`, and converts the driver’s result to milliseconds.
+**Participants.** The scheduler uses a port that expresses delays in milliseconds. The adapter reads the delay from a driver that reports seconds and converts the units.
 
-The scheduler expects a delay in milliseconds. `SecondsDriver` reports whole seconds. The adapter multiplies the driver’s return value of `3` by `1000` before returning the delay to the scheduler.
+The scheduler’s port expects a delay in milliseconds, while the driver reports whole seconds. The adapter implements the port, converts the units, and calls the driver.
 
-**Benefit.** You can replace the driver without changing the scheduler or the `Delay` contract.
+**Benefit.** The scheduler keeps its contract when you replace the driver.
 
-**Cost.** Conversions can lose precision. Check the units and error representations on both sides of the adapter boundary.
+**Cost.** Conversions can lose precision. Check the units and error representations at the adapter boundary.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ scheduler receives the adapter through the Delay port
 print scheduler.delayMs()
 ```
 
-Each example prints `3000`.
+The expected output for each example is `3000`.
 
 ## Java
 

@@ -4,13 +4,13 @@
 
 A builder accumulates configuration values or parts of a product across a series of calls. Clients can combine the construction steps in different ways before requesting the finished product.
 
-**Participants.** In the pseudocode, `ReportBuilder` collects the team name and the report limit. Its `build()` operation returns a `Report` that captures the current settings for the report runner.
+**Participants.** The builder collects the team and limit parameters. After `build()`, the report runner receives a snapshot of the report.
 
-The user configures a report request in stages. The builder retains the intermediate values set by `forTeam("mobile")` and `limit(5)`. The report runner receives only the completed request.
+The user builds a report request step by step and passes the completed request to the report runner. The builder owns the intermediate parameters.
 
 **Benefit.** Named construction steps make the arguments clear at the call site. The builder can validate the combination of settings before returning the request.
 
-**Cost.** The builder introduces a second object with fields similar to those of the product. For two required parameters, a constructor usually takes less code.
+**Cost.** The builder introduces a second object with fields similar to those of the product. For two required parameters, a constructor takes less code.
 
 ## Pseudocode
 
@@ -22,7 +22,7 @@ report = b.build()
 print report.team, report.limit
 ```
 
-Each example prints `mobile 5`.
+The expected output for each example is `mobile 5`.
 
 ## Java
 
