@@ -4,15 +4,15 @@
 
 ## Feature map
 
-| Feature | Type (UI or business logic) | Acceptance criteria and step in the user journey | User action or business rule | Observable outcome |
+| Feature | Type (UI or business logic) | Acceptance criteria and step in the user journey | Action or rule | Observable outcome |
 |---|---|---|---|---|
-| [Name] | [Type] | [C…, step …] | [Trigger and behavior] | [How the caller or user can distinguish success from rejection] |
+| [Name] | [Type] | [C…, step …] | [Trigger and behavior] | [How to recognize success or rejection] |
 
 ## Data and handlers
 
-| Data | Source of truth and lifetime | Consumer | Read and write contracts | Implementation |
+| Data | Source of truth and lifetime | Consumer | Contract for reading or changing the data | Implementation |
 |---|---|---|---|---|
-| [Domain type] | [Owner and scope] | [Component that uses the data] | [Read or write operation] | [Repository, DAO, or SDK client and its data source] |
+| [Domain type] | [Owner] | [Who needs the data] | [Operation] | [Repository, DAO, or SDK client and its data source] |
 
 | Internal handler and layer | Triggering event and input | Decision or transformation | Result or side effect |
 |---|---|---|---|
@@ -20,13 +20,13 @@
 
 ## Modules and contracts
 
-| Module or package and status | Layers and responsibilities | Public types | Direct consumers | Rationale for the boundary |
+| Module or package and status | Layers and responsibilities | Public types | Consumers | Rationale for the boundary |
 |---|---|---|---|---|
 | [Path] | [Presentation, entity/domain, data, or composition] | [Types] | [Modules] | [Reason] |
 
 ## Entry points and composition
 
-| Caller or event source | First app component | Business operation | Observable outcome |
+| Initiator or event | First app component | Business operation | Observable outcome |
 |---|---|---|---|
 | [User, OS, or client] | [Screen, service, controller, or event handler] | [Handler] | [Outcome] |
 
@@ -36,13 +36,13 @@
 
 **Direct dependency check.** [For each outgoing edge from the app shell or composition root, identify the imported type and where the code uses it. Separately, name the feature or external client that consumes the result.]
 
-| Acceptance criterion, UI field, or API response | Authoritative source and source used for reads | Read path to the source | Which component updates the value and how the consumer observes it |
+| Acceptance criterion and UI field or API response | Authoritative source and source used for reads | Read path to the source | Which component updates the value and how the consumer observes it |
 |---|---|---|---|
-| [Field] | [SDK, database, cache, or in-memory session state] | [Methods on the read path] | [Event, subscription, or response] |
+| [Field] | [SDK, database, cache, or in-memory session state] | [Specific methods] | [Event, subscription, or response] |
 
 | Trigger and change to domain data | Write path to the store | When readers can observe the change and what to verify |
 |---|---|---|
-| [User action, API call, or internal event] | [Methods on the path to the DAO, SDK, or in-memory state holder] | [What readers observe and when] |
+| [User action, API call, or internal event] | [Path to the DAO, SDK, or in-memory state holder] | [What readers observe and when] |
 
 **Acceptance criterion walkthrough.** [Trace the read and write paths. Identify the implementation bound to each port, where the paths meet, and the data key both paths use.]
 
@@ -52,7 +52,7 @@
 
 | Shared module or contract `D` | Two paths from `A` through independent branches | Compatibility and binding in this build |
 |---|---|---|
-| [`D` or a statement that the graph has no diamonds] | [`A → B → D` and `A → C → D`] | [Module that declares the type, version if relevant, implementation, and scope of any shared state] |
+| [`D` or a statement that the graph has no diamonds] | [`A → B → D` and `A → C → D`] | [Type owner, version if relevant, implementation, and scope of any shared state] |
 
 ## Requirements coverage
 
@@ -62,4 +62,4 @@
 
 **Impact of an implementation change.** [What implementation detail can you replace while preserving the contract? List the affected modules and explain why each needs to change.]
 
-**Open decisions.** [Identify the unresolved requirement, the handler or contract it affects, and the part of the scenario you can already verify.]
+**Open decisions.** [Identify the open question in the requirements specification, the handler or contract it affects, and the part of the scenario you can already verify.]
