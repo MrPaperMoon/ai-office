@@ -9,7 +9,7 @@ Use these examples to understand the design decision and how to test it. Choose 
 | [Add a row to a RecyclerView](recycler-view.md) | How does the adapter select a delegate for a position, rebind a recycled row, and handle a static divider? |
 | [Palette rows](palette-rows.md) | How do you clear the old selection when a row is reused? |
 | [Apply SDP and retry an offer](webrtc.md) | Who owns the PeerConnection, and which answer stops retries? |
-| [Use Nearby with unidirectional data flow](mesh-connections.md) | Where does an SDK callback become an app event? Who handles each peer’s messages, and when is the service ready? |
+| [Connect Nearby to UDF](mesh-connections.md) | Where does the SDK callback end? Who handles communication with each peer, and when is the service ready? |
 | [Publish a document](repository.md) | Where do you verify authorship and persist an idempotency key so a retry uses the same key? |
 | [Retry thumbnail generation](preview-client.md) | Who decides whether to retry, and how does coroutine cancellation reach the SDK? |
 | [Display export progress](export-events.md) | How do two screens show the same progress when events from the previous attempt arrive late? |

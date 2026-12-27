@@ -24,7 +24,7 @@ The sample prints `[2, 4]`. The mirror position is `6 − 2 = 4`. The center cel
 
 ### When the mirror cell is locked
 
-The next example starts with a fresh strip and shows how to recover when a lock prevents the stroke.
+The second call in the same sample uses a fresh strip and shows how to continue after a blocked stroke.
 
 ```kotlin
 val strip = Strip(List(5) { Cell(locked = it == 3) })
@@ -43,7 +43,7 @@ Repeating the stroke on the same pair of blue cells returns `Applied` again. The
 
 ![Dokka lists the properties of Applied and explains the changed cells, the new strip, and all targets](docs/images/applied.png)
 
-The team [has yet to decide](../../skills/define-business-requirements/references/mirror-paint.md#what-still-needs-clarification) which count the editor should display. The library returns both sets.
+Which of the two counts the editor should display is [still an open question](../../skills/define-business-requirements/references/mirror-paint.md#what-still-needs-clarification). The library returns both sets.
 
 ## API reference
 

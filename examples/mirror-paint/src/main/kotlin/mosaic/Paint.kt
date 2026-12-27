@@ -3,7 +3,7 @@ package mosaic
 /**
  * Paints the selected cell and its mirror image in one stroke.
  *
- * Selecting position 2 also targets position 4. The center cell (3) is its own mirror and counts once.
+ * Selecting position 2 also targets position 4. The center cell (3) appears only once in the target set.
  * If any target is locked, this function returns [Blocked] without painting any cells. This also applies to the center.
  * Applying the same color again to an unlocked pair leaves [Applied.changed] empty.
  *

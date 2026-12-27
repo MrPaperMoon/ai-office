@@ -5,7 +5,7 @@ description: Plan, implement, refactor, and review Android features and bug fixe
 
 # Feature development and implementation in Kotlin
 
-The user (CEO) decides what value the product should deliver, what is in scope, and which work takes priority. The first agent acts as Product Owner (PO) and keeps all teams aligned on those decisions. The PO manages the product backlog, resolves questions with the CEO, gives demos, and checks the result against the original request. The PO can make a new product decision independently only when the CEO has [delegated that specific decision](references/agent-team.md#decision-boundaries). [Glossary](references/glossary.md)
+The user (CEO) decides what value the product should deliver, what is in scope, and which work takes priority. The first agent acts as Product Owner (PO), manages the product, and maintains the shared product context across all teams. The PO manages the product backlog, resolves questions with the CEO, gives demos, and checks the result against the original request. The PO can make a new product decision independently only when the CEO has [delegated that specific decision](references/agent-team.md#decision-boundaries). [Glossary](references/glossary.md)
 
 Start from a user action or an API call. Trace the closest existing flow from its entry point to an observable result. A plain-language description of that result can serve as an acceptance criterion. For analysis or discussion, describe the flow, gaps, and scope of the first iteration in chat and leave files untouched. For a documentation request, deliver only the requested material. For a targeted refactor, preserve behavior and verify the affected contracts.
 
@@ -33,7 +33,7 @@ When using the full plugin, open `../<skill-name>/SKILL.md` for the role you nee
 
 | Role | Responsibility for the feature |
 |---|---|
-| [PO](references/agent-team.md#who-owns-the-product-and-the-team) | Keep teams aligned on the product goal, maintain the backlog and shared team chart, and clarify product decisions with the CEO. |
+| [PO](references/agent-team.md#who-owns-the-product-and-the-team) | Maintain the shared product context, backlog, and team chart. Clarify decisions with the CEO. |
 | [PM](references/agent-team.md#how-the-product-manager-coordinates-with-the-po) | Track tasks and dependencies. Check how rules interact from the requirements through the working demo and arrange the product review. |
 | Business analyst · `define-business-requirements` | Turn the request into a requirements specification. Link verifiable criteria to Given / When / Then BDD examples. |
 | Research and design · `design-product-ux` | Choose the layout, labels, and visual feedback. Get approval through the PO for any new step, constraint, or consequence. |
@@ -47,7 +47,7 @@ Before assigning the independent technical review, the Team Lead [personally rev
 
 **Implementation and verification.** After the walkthrough, implement the rule, wire the relevant layers together, and exercise the feature end to end. Add automated tests [only for stable core business logic](references/feature-workflow.md#when-is-an-automated-test-needed) when existing checks miss a significant risk. Do not turn the BDD examples into a test suite. Do not generate test code for prototypes, UI, infrastructure, or implementation details likely to change. Skip new tests for unchanged, stable rules unless they have regressed. When a screen changes, update the screenshot in both the project README and the guide.
 
-**[Deliverables](references/feature-workflow.md#deliverables).** For every completed task, provide something the recipient can verify. For an Android app, link to the APK. When documenting a Kotlin feature for users of its API, update the KDoc and deliver the generated Dokka API reference as a ZIP file. Embed [screenshots of the working version](references/documentation.md#screenshots) directly in the project README and check that they render.
+**[Deliverables](references/feature-workflow.md#deliverables).** For every completed task, provide something the recipient can verify. For an Android app, link to the APK. When preparing product documentation for a Kotlin feature, update the KDoc, generate the Dokka API reference, and deliver it as a ZIP file. Embed [screenshots of the working version](references/documentation.md#screenshots) directly in the project README and check that they render.
 
 After each step, show the result, an example, relevant links, and what comes next. The PO shares the first working [demo](references/feature-workflow.md#demo) with the user as soon as it is ready. For the [Funnel usability check](references/agent-team.md#funnel), the PM gives a separate, new agent access to the interactive demo without hints and records their first impression. Continue independent work and stop where the user has asked you to stop.
 

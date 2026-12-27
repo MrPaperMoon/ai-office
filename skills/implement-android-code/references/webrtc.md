@@ -20,7 +20,7 @@ private suspend fun applyAnswer(sdp: SessionDescription): Boolean {
 }
 ```
 
-In this example, `CompletionObserver` resumes the suspended coroutine exactly once, with `Unit` on success or an exception if the SDK fails to set the remote description. The call to `setRemoteDescription` can return before the SDK confirms success. If a separate component sends the offer and waits for the answer, this is where the client’s responsibility ends.
+In this example, `CompletionObserver` resumes the suspended coroutine exactly once, with `Unit` on success or an exception if the SDK fails to apply the remote SDP. The call to `setRemoteDescription` can return before the SDK confirms success. If a separate component sends the offer and waits for the answer, this is where the client’s responsibility ends.
 
 ## When the client also owns retries
 

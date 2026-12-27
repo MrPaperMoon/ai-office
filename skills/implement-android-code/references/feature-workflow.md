@@ -85,7 +85,7 @@ After each change, compare the expected and observed results. Find the first dec
 |---|---|
 | The expected outcome is undefined or two rules conflict | Route the question [according to the decision rules](agent-team.md#decision-boundaries). After the answer, update the criterion and dependent examples. |
 | The rule is clear, but an example misstates it or misses a combination of conditions | Correct the BDD scenario. Check the related code paths and verification steps. |
-| The BDD scenario is unambiguous, but the pseudocode gives a different result | Fix the decision that caused the mismatch in the pseudocode. Trace the same example and the alternative paths through that decision. |
+| The BDD scenario is unambiguous, but the pseudocode gives a different result | Correct the specific decision in the DDD pseudocode. Walk through the same example and the neighboring branches again. |
 | A component does not guarantee what its caller needs | Check the call site and review the contract with its owner. Follow documentation links and search the code for other consumers. |
 | The test and example express different expectations | Compare the test data, action, and assertions with the BDD example. |
 | The test reproduces the agreed example, but the result is wrong | Isolate the fault in the business logic, data layer, presentation layer, or wiring between them. |
@@ -119,7 +119,7 @@ The following KDoc and signature describe [the same rule](#mirror-stroke). All t
 /**
  * Paints the selected cell and its mirror image in one stroke.
  *
- * The center cell counts once. If any target is locked, [paint] returns [Blocked] without painting any cells.
+ * The center cell appears only once in the target set. A lock on any target blocks the entire stroke.
  * Applying the same color again to an unlocked pair leaves [Applied.changed] empty.
  *
  * @param strip the input strip, which this function never modifies.

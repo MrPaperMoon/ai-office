@@ -31,8 +31,8 @@ Two tasks can have more than one type of link. Check that both tasks exist and t
 
 ```mermaid
 flowchart LR
-    R["NAV-9 · Investigate the filter reset"] -->|investigates| B["NAV-8 · Fix the filter reset"]
-    B -->|fixes C2| F["NAV-7 · Return to the list"]
+    R["NAV-9 · Research · Cause of the filter reset"] -->|investigates| B["NAV-8 · Bug fix · Filter reset"]
+    B -->|fixes C2| F["NAV-7 · Feature · Return to the list"]
     B -->|blocks handoff| F
 ```
 
@@ -124,10 +124,10 @@ flowchart TD
 
 | Workflow stage | Who hands off the work and under what conditions |
 |---|---|
-| Backlog | The PO sets out the value, scope, and priority based on the CEO’s decisions. The PM identifies contributors and links related tasks. |
+| Task selection | The PO sets out the value, scope, and priority based on the CEO’s decisions. The PM identifies contributors and links related tasks. |
 | Requirements analysis | The analyst links criteria to BDD examples. The PM checks conditions that can apply together. Changes to the interaction require UX design. If behavior stays the same, “Keep existing UX” leads straight to the architect. |
-| UX | The designer describes the action, feedback, what happens while the user waits, and how the user can recover. If a new rule is needed, the designer sends the task back to requirements analysis. |
-| Architecture | The architect maps each acceptance criterion to an operation, its owner, its contract, and its consumers. |
+| UX design | The designer describes the action, feedback, what happens while the user waits, and how the user can recover. If a new rule is needed, the designer sends the task back to requirements analysis. |
+| System design | The architect maps each acceptance criterion to an operation, its owner, its contract, and its consumers. |
 | Technical design | The TL identifies the operations and dependencies. The developer writes [pseudocode](feature-workflow.md#ddd--describe-how-the-business-layer-makes-the-decision) for new or changed business rules. The PM checks how the rules interact. Before coding, have the PO show the user how the pseudocode handles the BDD scenarios step by step. For unchanged rules, check the existing contract. |
 | Development | The developer wires the relevant layers together and reproduces the expected behavior through the normal entry point. |
 | Verification and documentation | The team verifies the scenario, checks for regressions, and reviews the affected documentation, deliverables, and screenshots in the project README. Before independent review, the Team Lead [personally checks the solution](agent-team.md#how-the-team-lead-checks-a-solution) and sends it back for revision if needed. The PM records which version both independent reviewers will check. |

@@ -2,7 +2,7 @@
 
 ## Who owns the product and the team
 
-**The Product Owner (PO) maintains a shared understanding of the product** across teams, tasks, and agent runs. The PO tracks how the original request, goals, constraints, and decisions made or delegated by the CEO translate into acceptance criteria, open questions, and each team’s deliverables. When work resumes, the PO checks those records against the project and briefs each team on what it needs to know. The PO also manages the backlog, gives demos, and verifies that the result meets the goal.
+**The Product Owner (PO) maintains the shared product context** across teams, tasks, and agent runs. The PO tracks how the original request, goals, constraints, and decisions made or delegated by the CEO translate into acceptance criteria, open questions, and each team’s deliverables. When work resumes, the PO checks those records against the project and briefs each team on what it needs to know. The PO also manages the backlog, gives demos, and verifies that the result meets the goal.
 
 **Each Product Manager (PM) leads a team** responsible for one area of the product. The PM requests the necessary roles from the PO, coordinates work across teams, tracks dependencies, and sends tasks back for rework when needed. Each Team Lead (TL) assigns developers on their team to implement specific operations. [Glossary of roles and reporting levels](glossary.md#team)
 

@@ -7,7 +7,7 @@
 | Term | Meaning in this plugin |
 |---|---|
 | CEO | The user who sets the product goal, scope, and priorities. |
-| PO · Product Owner | Owns the product, keeps teams aligned on decisions, and maintains the backlog and shared team chart. |
+| PO · Product Owner | Owns the product and maintains the shared product context. Manages the backlog and team chart. |
 | PM · Product Manager | Manages a team responsible for one area of the product. Tracks tasks and dependencies and communicates decisions. |
 | TL · Team Lead | Leads an engineering team, assigns implementation work, and oversees technical review. |
 | Reporting tree | A manager and all the agents who report to them directly or through subteam leads form a subtree. Agents at level C-2 report directly to the PO. C-3 is the next level down. [Example team chart](agent-team.md#who-owns-the-product-and-the-team) |
@@ -69,6 +69,6 @@
 | [KDoc](documentation.md#kdoc) and [Dokka](documentation.md#building-and-delivering-the-dokka-reference) | A KDoc comment alongside the code describes an operation’s contract. Dokka generates an API reference from these comments. |
 | [`region` and code folding](code-style.md#when-to-use-a-folding-region) | A `region` is a named section of code between `//region Name` and `//endregion` comments. You can collapse and expand it in the editor. Its boundaries leave declaration visibility unchanged. |
 | [Demo](feature-workflow.md#demo) | The PO shows the user the first working end-to-end scenario and asks for feedback. |
-| [Funnel](agent-team.md#funnel) | A first-use usability check during the first interactive demo. A new agent tries the product without hints. The team observes what the agent tries, where they get stuck, and what benefit they see. |
+| [Funnel](agent-team.md#funnel) | A UX check during the first interactive demo. A new agent tries the product without being told what it is meant to do. The team uses the agent’s actions and feedback to find out what they understood, where they got stuck, and what benefit they saw. |
 | [Independent review](agent-team.md#independent-review) | Two new agents receive the original task materials and the same version to review. The TL’s technical reviewer checks the implementation against its contracts. The PM’s product reviewer checks behavior against the user’s request, requirements, and BDD scenarios. Anyone who participated in the Funnel is ineligible to review the result. |
-| [Deliverable](feature-workflow.md#deliverables) | A result the recipient can verify. For an app, provide the APK, build variant, and steps to verify the change. For Kotlin feature documentation, provide the Dokka API reference as a ZIP and a link to the guide. Before handing off the feature, also check the [screenshots in the root README](documentation.md#screenshots). |
+| [Deliverable](feature-workflow.md#deliverables) | A result the recipient can verify. For an app, provide the APK, build variant, and steps to verify the change. For product documentation about a Kotlin feature, provide the Dokka API reference as a ZIP and a link to the guide. Before handing off the feature, also check the [screenshots in the root README](documentation.md#screenshots). |

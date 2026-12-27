@@ -121,7 +121,7 @@ A single event loop can dispatch events to several reducers. To identify MVI, tr
 
 ## Independent subscriptions in Compose
 
-The editor can route text edits and zoom changes through one entry point while observing the document and zoom level separately. If the screen needs shared presentation logic, a [reducer](kmp-presentation.md) can delegate edits and zoom changes to separate handlers. Each value still has one writer. Changing either value must leave the other intact.
+In a document editor, editing the text leaves the zoom level unchanged. Zooming leaves the text intact. Both actions can go through one entry point even though the UI observes two independent values. If the screen needs shared presentation logic, a [reducer](kmp-presentation.md) can delegate text edits and zoom changes to separate handlers. Each value still has one writer.
 
 ```kotlin
 @Composable

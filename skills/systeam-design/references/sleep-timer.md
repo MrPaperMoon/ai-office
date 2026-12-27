@@ -45,7 +45,7 @@ In the outer layer, `:feature:player` renders UI state and handles user actions.
 | --- | --- | --- |
 | C1 | The timer issues the fade-out command before the stop command | The listener hears the volume decrease gradually until playback stops |
 | C2 | After an accepted shake, deliver a stop event from the previous schedule. Verify that the timer ignores it | Lock the phone, shake it before the fade-out, and verify that playback continues past the original deadline |
-| C3 | If the volume starts fading at playback position 08:32 and playback stops at 08:50, the timer passes 08:32 to the persistence port | Start a new session and read the saved position for the same recording ID. A resumes at 08:32. The position for B stays unchanged |
+| C3 | If the volume starts fading at playback position 08:32 and playback stops at 08:50, the timer passes 08:32 to the persistence port | Close the current session, start a new one, and read the saved position for the same recording ID. A resumes at 08:32. The position for B stays unchanged |
 
 **What the agreed rules cover.** The fade-out duration determines when to schedule the volume change. The extension formula determines the new deadline. Allowing a shake during a fade-out would affect both volume and the position saved for the next session. C2 covers a shake before the fade-out, so it leaves this case unresolved.
 

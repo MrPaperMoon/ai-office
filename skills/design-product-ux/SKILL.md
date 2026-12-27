@@ -54,7 +54,7 @@ Choose the button’s behavior based on whether the second tap repeats a request
 
 Keep the button enabled when tapping it can help users correct an error. On tap, take them to the first invalid field, explain what to fix alongside it, and preserve the other values. Make sure the button looks enabled.
 
-If an action really is unavailable, state the prerequisite beside the button. For example, “Choose an address to calculate shipping.” Disable only the action that requires the address. Hide an option if it does not apply and the user has no reason to know about it.
+If an action really is unavailable, state the prerequisite beside the button. For example, “Choose an address to calculate shipping.” Disable only the action that depends on the missing prerequisite. Hide an option if it does not apply and the user has no reason to know about it.
 
 Use appropriate autofill and safe defaults. In a multistep form with a known length, show the user’s position, such as “Step 2 of 3”. For autosave, match each acknowledgment to the draft revision it confirms. If the user has already made another edit, an acknowledgment for the previous revision must not trigger “All changes saved”.
 

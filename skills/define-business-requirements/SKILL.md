@@ -11,7 +11,7 @@ When using the plugin, follow the [subagent coordination rules](../implement-and
 
 When several rules apply to the same action, write one BDD scenario that triggers them together and another that differs by a single condition. Identify the rule that takes precedence and cite the decision that establishes it. On a team, send both scenarios through your manager to the [Product Manager](../implement-android-code/references/agent-team.md#how-the-product-manager-coordinates-with-the-po) for review. If the requirements do not establish precedence, ask the user which outcome they expect.
 
-Base the specification on the request, supplied examples, and decisions already made. Preserve the author’s domain terminology. When the user clarifies a rule, update the affected acceptance criteria, steps, and scenarios. Use only the sections of the [requirements template](assets/requirements-template.md) that help the stakeholder and developer agree on the behavior and verify it at acceptance. Omit discussion history and implementation plans. In the [mosaic editor](references/mirror-paint.md), for example, you can verify that a locked cell blocks the stroke while the team is still deciding what the counter should display.
+Base the specification on the request, supplied examples, and decisions already made. Preserve the author’s domain terminology. When the user clarifies a rule, update the affected acceptance criteria, steps, and scenarios. Use only the sections of the [requirements template](assets/requirements-template.md) that help the stakeholder and developer agree on the behavior and verify it at acceptance. Omit discussion history and implementation plans. In the [mosaic editor](references/mirror-paint.md), for example, you can verify that a locked cell blocks the stroke even while the question of what the counter should display remains open.
 
 When a request describes both a long-term product vision and a first release, see the [ribbon calculator example](references/ribbon-cut.md). It distinguishes an assumption about material lost in cutting from a proposal to limit the MVP to a single roll.
 
@@ -19,10 +19,10 @@ The [rainfall example](references/rainfall.md) uses one refresh operation to dis
 
 For mobile features, choose the example that best matches the unresolved acceptance question.
 
-- [Sleep timer](references/sleep-timer.md) · What behavior can you verify before the user decides how an extension affects the deadline?
-- [Template editor](references/template-editor-mvp.md) · Does the demo end at preview, or must the app save the template?
-- [Android mesh](references/android-mesh-server.md) · Which requests can an external client make, and which operations are internal to the network?
-- [WebRTC signaling](references/webrtc-signaling.md) · How do the peers establish a channel before sending the first playback command?
+- [Sleep timer](references/sleep-timer.md) · What can you verify before choosing the exact formula for extending the timer?
+- [Template editor](references/template-editor-mvp.md) · Where does the demo end and data persistence begin?
+- [Android mesh](references/android-mesh-server.md) · How do you verify a single public request and the boundary between public and internal access?
+- [WebRTC signaling](references/webrtc-signaling.md) · How do you spot a missing step before the peers first exchange data?
 
 ## First, check whether the main flow can be completed
 
