@@ -5,6 +5,8 @@ description: Choose the internal architecture of Android and Kotlin modules from
 
 # Choosing an architecture for each module
 
+If the user invokes the plugin directly, act as the Product Owner (PO) and [run Grill Me](../implement-android-code/references/grill-me.md) first. If the PO has already conducted the interview for this task, use the existing interview record.
+
 As Team Lead, decompose the feature into operations whose outcomes you can verify independently. If the project documents module contracts in README files, read the sections for the affected operations. For a local design review, limit the diagram to the operation that changed, its dependencies, and the affected consumers. Preserve the architectural decisions for the remaining modules.
 
 When using this skill as part of the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). Before requesting an independent review, [check the developer’s solution yourself](../implement-android-code/references/agent-team.md#how-the-team-lead-checks-a-solution). If another lead delegated the task to you, report who owns each operation and the results of your checks to that lead.

@@ -1,4 +1,4 @@
-import { avatar, ico, icon, phone } from "./art.js";
+import { avatar, ico, icon } from "./art.js";
 import { types } from "./task-map.js";
 
 export const pages = {
@@ -29,9 +29,9 @@ function plural(n, forms) {
   return `${n} ${forms[n === 1 ? 0 : 1]}`;
 }
 
-function clock(value, demo, date = false) {
+function clock(value, date = false) {
   return new Date(value).toLocaleString("en-GB", {
-    hour: "2-digit", minute: "2-digit", timeZone: demo ? "UTC" : undefined,
+    hour: "2-digit", minute: "2-digit",
     ...(date ? { day: "numeric", month: "short" } : {}),
   });
 }
@@ -48,8 +48,7 @@ export class Dashboard {
   constructor(data, view) {
     this.data = data;
     this.view = view;
-    this.demo = data.mode === "demo";
-    this.now = this.demo ? Date.parse("2026-01-15T14:30:00Z") : Date.now();
+    this.now = Date.now();
     this.tasks = new Map(data.tasks.map(t => [t.id, t]));
     this.agents = data.agents.map((a, index) => ({...a, index}));
     this.questions = data.questions;
@@ -62,7 +61,7 @@ export class Dashboard {
     const current = agent?.state || task.state;
     if (current !== "ask" || this.pending.some(q => q.task === task.id)) return current;
     // A reply is a recorded user decision. Only the PO can confirm the task has resumed.
-    return this.demo ? "work" : "answered";
+    return "answered";
   }
 
   agentsFor(task) {
@@ -86,14 +85,8 @@ export class Dashboard {
 
   bar() {
     const updated = this.data.updated;
-    const time = this.demo ? clock(this.now, true) : updated ? clock(updated, false, true) : "";
-    const switcher = this.demo
-      ? button("project", "", "Project", "sample-mark")
-      : button("demo", "", "Demo", "sample-mark", 'aria-label="Open demo"');
-    return `<h1>${pages[this.view.page]}</h1><div class="sample-line">
-      ${this.demo ? '<span class="demo-label">Demo</span>' : ""}
-      ${time ? `<span class="hour" title="Last updated">${ico("time")}${time}</span>` : ""}
-      ${switcher}</div>`;
+    const time = updated ? `<span class="hour" title="Last update to team.md">${ico("time")}${clock(updated, true)}</span>` : "";
+    return `<h1>${pages[this.view.page]}</h1>${time}`;
   }
 
   navigation() {
@@ -123,9 +116,7 @@ export class Dashboard {
       ? "This view shows entries from team.md. If an entry has no status, AI Office can’t tell whether the agent is running."
       : "Once the PO adds data to team.md, you’ll see who’s working on each task, what’s holding it up, and any open questions.";
     return panel(empty("team", text(this.data.project), copy,
-      button("copy", "", "Copy prompt for Codex", "main-action")), "intro") +
-      panel(empty("answers", "How it works", "Try making two decisions for a team of seven agents building a podcast app. Your choices stay in this tab.",
-        button("demo", "", "Try the demo" + icon("next"), "soft-action")), "intro");
+      button("copy", "", "Copy prompt for Codex", "main-action")), "intro");
   }
 
   decisions() {
@@ -144,16 +135,15 @@ export class Dashboard {
     const j = this.view.choice ?? q.answer?.choice ?? 0;
     const next = this.pending.find(other => other !== q);
     const tabs = this.questions.map(row => button("question", row.id,
-      icon(row.answer ? "done" : this.demo ? row.id : "ask") + text(row.tab || row.task),
+      icon(row.answer ? "done" : "ask") + text(row.tab || row.task),
       "switch-key", pressed(q.id === row.id))).join("");
     const choices = q.options.map((o, index) => button("pick", index,
       `<span class="radio"></span><span class="owner-meta"><b>${text(o.label)}</b>
        <span class="caption">${text(o.effect)}</span></span>`, "option", pressed(index === j))).join("");
     const advice = q.advice ? `<div class="tip">${ico("bulb")}<span><b>PO recommendation</b><br>${text(q.advice)}</span></div>` : "";
-    const saved = this.demo ? "Demo choice saved in this tab." :
-      "Your reply is saved. The PO will update the task after reviewing it.";
+    const saved = "Your reply is saved in this project. The PO will read it and update the task at the next check-in.";
     const body = confirmed
-      ? `<div class="answer-info"><span class="caption">Decision saved · ${clock(q.answer.at, this.demo)}</span>
+      ? `<div class="answer-info"><span class="caption">Decision saved · ${clock(q.answer.at)}</span>
         <b>${text(q.options[j].label)}</b></div>${tip("ok", saved)}`
       : `<div class="options" role="group" aria-label="Options">${choices}</div>${advice}`;
     const confirm = this.view.editing ? "Update choice" : "Confirm choice";
@@ -172,12 +162,10 @@ export class Dashboard {
 
   preview(q, j) {
     const option = q.options[j];
-    const footer = `<div class="device-state"><span class="row">${ico(this.demo && q.id === "sleep" ? "time" : "app")}
-      ${text(option.effect)}</span></div>`;
-    if (this.demo) return phone(q.id, j) + footer;
     if (option.image) {
       return `<div class="device-stage"><img class="preview" alt="${text(option.label)}"
-        data-src="/api/preview/${q.version}/${j}"></div>${footer}`;
+        data-src="/api/preview/${q.version}/${j}"></div>
+        <div class="device-state"><span class="row">${ico("app")}${text(option.effect)}</span></div>`;
     }
     const next = this.tasks.get(q.task).next;
     return `<div class="device-stage"><div class="outcome">
@@ -187,25 +175,90 @@ export class Dashboard {
       <div class="device-state">${ref(this.tasks.get(q.task))}</div>`;
   }
 
+  teamTabs() {
+    const tab = (id, symbol, label, active) =>
+      button("team-tab", id, ico(symbol) + label, "switch-key", pressed(active));
+    const roster = this.data.mode === "legacy" ? "Log entries" : "Agents";
+    return `<div class="switch team-tabs" role="group" aria-label="Team and examples">
+      ${tab("agents", "team", roster + " " + badge(this.agents.length), !this.view.library)}
+      ${tab("library", "lib", "My examples", this.view.library)}</div>`;
+  }
+
+  award(agent) {
+    return agent?.contribution && this.view.awards?.find(item => item.source === agent.source);
+  }
+
+  praise(agent) {
+    if (!agent || this.data.mode === "legacy") return "";
+    if (this.view.libraryError) return tip("stop", text(this.view.libraryError));
+    if (!this.view.awards) return "";
+    if (!agent.contribution) return tip("team", "Ask the PO to give each assignment a distinct agent path.");
+    const award = this.award(agent);
+    const label = award ? "Saved in My examples" : "Like this agent’s work?";
+    const copy = award ? "Your library includes the approach and how to verify it." :
+      "Save this approach to My examples so agents can reuse it on similar tasks.";
+    const action = award ? button("example", award.id, "Open" + ico("right"), "soft-action") :
+      button("praise", "", ico("award") + "Praise", "soft-action", 'aria-haspopup="dialog"');
+    return `<section class="recognition${award ? " awarded" : ""}">
+      <div><h3>${award ? ico("award") : ""}${label}</h3><p class="caption">${copy}</p></div>${action}</section>`;
+  }
+
   team() {
-    const title = this.data.mode === "legacy" ? "Entries from team.md" : "Agents";
     const rows = this.agents.map(a => {
       const t = this.tasks.get(a.task);
       const state = this.status(t, a);
       const event = t.history?.findLast?.(e => e.state !== t.state);
       const since = t.history?.[event ? t.history.indexOf(event) + 1 : 0]?.at;
       let age = since && !a.state ? duration(this.now - Date.parse(since)) : "";
-      if (state === "done" && since) age = clock(since, this.demo);
+      if (state === "done" && since) age = clock(since);
       if (t.state === "ask" && state !== "ask") age = "";
       const active = this.selected?.id === a.task && this.selectedAgent()?.index === a.index;
+      const medal = this.award(a) ? `<span class="medal" role="img" aria-label="Saved in My examples">${ico("award")}</span>` : "";
       return button("agent", a.index, `${avatar(a.index)}<span class="owner-meta">
-        <span class="name"><b>${text(a.name)}</b><span class="caption">${text(a.role)}</span></span>
+        <span class="name"><b>${text(a.name)}${medal}</b><span class="caption">${text(a.role)}</span></span>
         <span class="caption truncate">${text(a.activity || t.title)}</span></span>
         <span class="status-stack">${phase(state)}<span class="caption">${age}</span></span>`,
         "who", pressed(active));
     }).join("");
-    return head(title, badge(this.agents.length)) + (rows ? `<div class="roster">${rows}</div>`
+    return this.teamTabs() + (rows ? `<div class="roster">${rows}</div>`
       : empty("team", "No assignments", "No one has been assigned to a task in this project yet."));
+  }
+
+  examples() {
+    const {example, libraryError} = this.view;
+    if (!this.view.examples && !libraryError) return panel(empty("lib", "Loading examples", ""), "intro");
+    const examples = this.view.examples || [];
+    const current = examples.find(e => e.id === example) || examples[0];
+    const copy = "Your library stays on this computer. Agents working on similar tasks can search it across all your projects.";
+    const rows = examples.map(e => button("example", e.id,
+      `<span class="award-icon">${ico("award")}</span><span class="owner-meta">
+        <b>${text(e.title)}</b><span class="caption">${text(e.agent)} · ${text(e.role)}</span></span>${ico("right")}`,
+      "example-row selectable", pressed(current === e))).join("");
+    const list = rows ? `<div class="examples-list">${rows}</div>` :
+      empty("award", libraryError ? "Library unavailable" : "No examples yet",
+        text(libraryError || "Select an agent on the Agents tab and click Praise on the task card."),
+        button("team-tab", "agents", "View agents" + icon("next"), "soft-action"));
+    const left = panel(this.teamTabs() + `<p class="library-copy">${copy}</p>` + list, "list-pane");
+    if (!current) return left;
+    const back = button("back", "", icon("back") + "My examples", "back-mobile");
+    const del = button("forget", current.id, ico("remove"), "forget-example",
+      'aria-label="Remove from My examples" aria-haspopup="dialog" title="Remove from My examples"');
+    const item = (name, value) => `<div class="example-text"><h3>${name}</h3><p>${text(value)}</p></div>`;
+    return left + panel(`<div class="pane-head">${back}<h3 class="desktop-title">Example</h3>${del}</div>
+      <div class="pane-inner">
+        <div class="row"><span class="award-icon">${ico("award")}</span>
+          <div class="owner-meta"><b>${text(current.agent)} · ${text(current.role)}</b>
+          <span class="caption">Praise saved · ${clock(current.saved, true)}</span></div></div>
+        <h2>${text(current.title)}</h2>
+        ${item("Approach", current.approach)}
+        ${current.snippet ? `<pre class="example-code"><code>${text(current.snippet)}</code></pre>` : ""}
+        ${item("How to verify", current.check)}
+        ${current.note ? `<div class="private-note">${item("Private note", current.note)}</div>` : ""}
+        <div class="action-tail">
+          ${tip("lib", "You can propose this example for the shared catalog. The draft leaves out the agent’s name and your private note.")}
+          ${button("prepare", current.id, ico("pull") + "Prepare for PR", "soft-action", 'aria-haspopup="dialog"')}
+        </div>
+      </div>`, "detail-pane");
   }
 
   board(withHeading = true) {
@@ -283,9 +336,9 @@ export class Dashboard {
     const first = Math.min(...dated.map(t => Date.parse(this.events(t)[0].at)));
     const last = Math.max(...dated.map(t => Date.parse(this.events(t).at(-1).at)));
     const end = Math.max(last, dated.every(t => t.state === "done") ? last + 60000 : this.now);
-    const start = this.demo ? end - 3600000 : Math.min(first, end - 60000);
+    const start = Math.min(first, end - 60000);
     const long = end - start >= 86400000;
-    const marks = [start, (start + end)/2, end].map(d => `<span>${clock(d, this.demo, long)}</span>`).join("");
+    const marks = [start, (start + end)/2, end].map(d => `<span>${clock(d, long)}</span>`).join("");
     const used = new Set();
     const rows = dated.map(task => {
       const who = this.agentsFor(task)[0]?.name || task.stage || task.title;
@@ -295,7 +348,7 @@ export class Dashboard {
         const to = events[i+1] ? Date.parse(events[i+1].at) : end;
         const x = 100 * (from - start) / (end - start);
         const width = 100 * (to - from) / (end - start);
-        const label = clock(from, this.demo, long) + " · " + states[e.state][0];
+        const label = clock(from, long) + " · " + states[e.state][0];
         used.add(e.state);
         return `<span class="interval ${e.state}" title="${label}" style="left:${x}%;width:${width}%">
           ${width > 12 && e.state !== "work" ? icon(e.state) : ""}</span>`;
@@ -305,7 +358,7 @@ export class Dashboard {
         ` aria-label="${text(who)} · ${text(task.id)} · ${states[this.status(task)][0]}"`);
     }).join("");
     const legend = [...used].map(s => `<span class="keypair"><i class="interval ${s}"></i>${states[s][0]}</span>`).join("");
-    return head(this.demo ? "Last hour" : "Task transitions", badge(dated.length)) +
+    return head("Task transitions", badge(dated.length)) +
       `<div class="scale">${marks}</div><div class="times">${rows}</div><div class="keyline">${legend}</div>`;
   }
 
@@ -323,12 +376,12 @@ export class Dashboard {
     const status = this.status(task, page === "people" ? a : null);
     const note = task.note && task.note !== task.title ? `<p class="body-copy">${text(task.note)}</p>` : "";
     const assignments = this.agentsFor(task).map(person => {
-      if (!person.activity && !person.path && this.agentsFor(task).length === 1) return "";
+      if (person === a && !person.activity && !person.path) return "";
       const label = person === a ? person.path : person.name + " · " + person.role;
       return fact(this.status(task, person), [label, person.activity].filter(Boolean).map(text).join(" · "));
     }).join("");
     const events = this.events(task).map(e => fact(e.state,
-      `<span class="mono">${clock(e.at, this.demo, !this.demo)}</span> ${text(e.text || states[e.state][0])}`)).join("");
+      `<span class="mono">${clock(e.at, true)}</span> ${text(e.text || states[e.state][0])}`)).join("");
     const related = this.data.links.filter(l => l.from === task.id || l.to === task.id);
     const routes = related.map(l => {
       const before = l.to === task.id;
@@ -349,6 +402,7 @@ export class Dashboard {
       <div class="pane-inner">
         <div class="line">${this.owner(task, a)}${phase(status)}</div>
         <div>${stage}<h2>${text(task.title)}</h2>${note}</div>
+        ${page === "people" ? this.praise(a) : ""}
         ${question && !question.answer ? tip("answer", text(question.title)) : ""}${notice}
         ${facts ? `<div class="facts">${facts}</div>` : ""}
         ${routes ? `<div class="relations">${routes}</div>` : ""}
@@ -357,6 +411,8 @@ export class Dashboard {
   }
 
   body() {
+    if (this.view.library) return this.examples();
+    if (this.view.page === "people" && !this.tasks.size) return panel(this.team(), "list-pane");
     if (!this.tasks.size) return this.intro();
     const page = this.view.page;
     if (page === "answers") return this.decisions();

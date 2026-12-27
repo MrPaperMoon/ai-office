@@ -125,7 +125,7 @@ flowchart TD
 | Workflow stage | Who hands off the work and under what conditions |
 |---|---|
 | Task selection | The PO sets out the value, scope, and priority based on the CEO’s decisions. The PM identifies contributors and links related tasks. |
-| Requirements analysis | The analyst links criteria to BDD scenarios. The PM checks conditions that can apply together. Changes to the interaction require UX design. If behavior stays the same, the “Keep existing UX” transition takes the task directly to the architect. |
+| Requirements analysis | The PM gives the analyst the [Grill Me questions and answers](grill-me.md). The analyst links decisions to acceptance criteria and BDD scenarios and records open questions. The PM checks how the conditions interact. Changes to the interaction require UX design. If behavior stays the same, the “Keep existing UX” transition takes the task directly to the architect. |
 | UX design | The designer describes the action, feedback, what happens while the user waits, and how the user can recover. If a new rule is needed, the designer sends the task back to requirements analysis. |
 | System design | The architect maps each acceptance criterion to an operation, its owner, its contract, and its consumers. |
 | Technical design | The TL identifies the operations and dependencies. The developer writes [pseudocode](feature-workflow.md#ddd--describe-how-the-business-layer-makes-the-decision) for new or changed business rules. The PM checks how the rules interact. Before implementation, the PO shows the user the results of a manual walkthrough of the BDD scenarios. For unchanged rules, verify the existing contract. |
