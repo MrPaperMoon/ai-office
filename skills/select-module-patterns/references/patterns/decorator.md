@@ -4,13 +4,13 @@
 
 A decorator implements the same contract as the component it wraps. It extends an operation by performing additional work before or after delegating the call.
 
-**Participants.** `CountingReader` wraps a document reader. For each read, the decorator increments `calls` before delegating to the wrapped reader.
+**Participants.** A counting reader wraps the underlying source and records each call to `read`.
 
-The wrapper and the original reader expose the same read contract. A call such as `read("A")` records one access and returns the wrapped reader’s result. In Python, `__call__` implements the same operation.
+Counting accesses extends the behavior of document reads. The wrapper and the original client implement the same read contract.
 
-**Benefit.** You can add `CountingReader` at the composition root and combine it with other decorators.
+**Benefit.** You can add this behavior at the composition root and combine it with other decorators.
 
-**Cost.** The order of the wrappers determines what the counter measures. If `CountingReader` wraps a cache, it counts both hits and misses. If the cache wraps `CountingReader`, only misses reach the counter.
+**Cost.** The order of the wrappers affects the result. A counter outside a cache includes cache hits, while one inside counts only misses.
 
 ## Pseudocode
 
@@ -23,7 +23,7 @@ r.read("A")
 print r.calls
 ```
 
-Each example prints `1`.
+The expected output for each example is `1`.
 
 ## Java
 

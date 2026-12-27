@@ -2,13 +2,13 @@
 
 [Back to structural patterns](structural.md)
 
-A proxy accepts calls through the same contract as the underlying object and controls access to it. A virtual proxy defers construction of the underlying object until a client requests it.
+A proxy accepts calls through the same contract as the underlying object and controls access to it. In this example, the proxy controls access by deferring construction.
 
-**Participants.** The client depends on the `Covers` contract. `LazyCovers` is the proxy. It retains a reference to the real catalog after the first request.
+**Participants.** The client depends on the `Covers` contract. `LazyCovers` retains a reference to the real catalog after the first request.
 
-The cover catalog is expensive to construct. On the first call to `title()`, `LazyCovers` creates the catalog and delegates the read. Subsequent calls reuse the same catalog.
+The cover catalog is expensive to construct. A virtual proxy receives the request through the same contract and creates the real catalog on the first read.
 
-**Benefit.** Injecting the proxy is inexpensive. Clients that never request a cover incur no catalog initialization cost.
+**Benefit.** Wiring the proxy through dependency injection is inexpensive for consumers that may never need a cover.
 
 **Cost.** The first read incurs the initialization delay and can fail if construction fails. Concurrent callers require coordinated initialization. The example assumes single-threaded access.
 
@@ -21,7 +21,7 @@ LazyCovers.title():
 print lazy.title()
 ```
 
-Each example prints `cover`.
+The expected output for each example is `cover`.
 
 ## Java
 

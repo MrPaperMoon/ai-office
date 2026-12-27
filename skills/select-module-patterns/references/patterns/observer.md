@@ -2,13 +2,13 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A publisher maintains a set of subscriptions. When its state changes, the publisher notifies the observers registered for that change.
+A publisher maintains subscriptions and notifies registered observers of changes. The set of recipients is determined when observers subscribe.
 
-**Participants.** The playback `Session` is the publisher. The player screen and the system panel each register a callback to receive episode title changes.
+**Participants.** A single title change causes the playback session to invoke the handlers for both the screen and the system panel.
 
-The player stores both callbacks in `listeners` using the same callback signature. A single call to `emit("item3")` delivers the new episode title to both subscribers. Each handler records one update.
+The player notifies subscribers when an episode’s title changes. It keeps references to subscribers through a common contract.
 
-**Benefit.** The screen and panel can subscribe independently. The publisher emits a single event for each title change.
+**Benefit.** The screen and system panel can subscribe independently. The publisher only needs to emit one event.
 
 **Cost.** Tie each registration to the subscriber’s lifetime. Notification order and the thread on which callbacks run affect UI consistency.
 
@@ -21,7 +21,7 @@ publisher.emit("item3") notifies both subscribers
 print the number of updated components
 ```
 
-Each example prints `2`.
+The expected output for each example is `2`.
 
 ## Java
 

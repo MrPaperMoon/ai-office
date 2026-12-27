@@ -1,6 +1,6 @@
 # How to scope the first version of a cutting calculator
 
-In this example, a workshop wants to know how many equal lengths it can cut from a roll of ribbon. The product vision includes selecting rolls, tracking offcuts, and calculating costs. For now, the workshop only needs to enter the roll length and the desired piece length to find out how many pieces one roll yields.
+A fictional workshop wants to know how many equal lengths it can cut from a roll of ribbon. The product vision includes selecting rolls, tracking offcuts, and calculating costs. For now, the workshop only needs to enter two lengths to find out how many pieces one roll yields.
 
 ## Proposed first iteration
 
@@ -13,7 +13,7 @@ The user enters the roll length and the length of one piece in whole centimeters
 | C2. Short roll | The roll is 9 cm long | The user sets the piece length to 12 cm | 0 pieces with 9 cm left over |
 | C3. Invalid length | The calculator shows a result for a 53 cm roll and 12 cm pieces | The user changes the piece length from 12 to 0 | The field prompts the user to enter a positive length, and the previous result disappears |
 
-Both lengths must be positive. Check C3 for the roll length as well. For C1 and C2, verify that the entire roll is accounted for. The result must satisfy `piece count × piece length + remainder = roll length`.
+Both lengths must be positive. Check C3 for the roll length as well. For C1 and C2, multiply the number of pieces by the length of one piece, then add the remainder. The result must equal the original roll length.
 
 ## Questions to discuss
 

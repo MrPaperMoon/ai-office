@@ -4,13 +4,13 @@
 
 A command encapsulates a request as a standalone object or callable. It captures the information needed to execute a specific action.
 
-**Participants.** `AddTrack` stores the receiver (the playback queue) and the argument (the track title). The invoker retains the command and executes it later.
+**Participants.** `AddTrack` stores the receiver and the track title. The invoker executes the saved command later.
 
-The playback queue editor defers adding the track `"demo"`. Creating `pending` binds the queue and title to the command. The scheduler chooses when to invoke it, and only then does `AddTrack` append the title to the queue.
+The playback queue editor defers adding a track. The command object binds the receiver and the parameters, and the scheduler decides when to execute the command.
 
-**Benefit.** You can enqueue the command, pass it to another invoker, or verify its behavior independently of the button that triggered it.
+**Benefit.** You can enqueue the command, pass it to another invoker, and verify it independently of the button.
 
-**Cost.** Supporting retries requires a command identifier. Persistence requires a serialization format. Undo requires an inverse operation.
+**Cost.** For repeated execution, persistence, or undo, explicitly define the command identifier, serialization format, and inverse operation.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ the invoker calls pending.execute()
 print playlist[0]
 ```
 
-Each example prints `demo`.
+The expected output for each example is `demo`.
 
 ## Java
 

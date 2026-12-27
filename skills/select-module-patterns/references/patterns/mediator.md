@@ -2,11 +2,11 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-Components report events to a mediator. The mediator determines which other components should respond and coordinates their updates.
+Components report events to a mediator. The mediator determines which other components should respond.
 
-**Participants.** `Episodes` reports the selected episode ID. `ScreenCoordinator` acts as the mediator and connects the selection event to the `Details` panel.
+**Participants.** The list reports which episode was selected, and the coordinator updates the details panel.
 
-Selecting an episode must update the details panel. When the user selects `"item3"`, the callback registered by `ScreenCoordinator` assigns that ID to `details.selected`. The list has no direct dependency on the panel.
+Selecting an episode in the list must update the details panel. The list component reports the selection to the mediator, which coordinates the screen components.
 
 **Benefit.** You can replace the episode list independently of the panel and verify the coordination logic by sending one selection event.
 
@@ -21,7 +21,7 @@ list.choose("item3")
 print details.selected
 ```
 
-Each example prints `item3`.
+The expected output for each example is `item3`.
 
 ## Java
 

@@ -4,7 +4,7 @@ To insert a static divider between two rows without adding a special case to the
 
 ## From position to layout
 
-Use the XML layout resource ID as the view type. The default implementation of `bind` does nothing, so `DividerRow` only needs to supply `layoutId`.
+In this example, the XML layout resource ID serves as the view type. The base delegate allows a no-op `bind`, so a static item needs only a layout resource.
 
 ```kotlin
 abstract class RowDelegate {
@@ -63,6 +63,6 @@ class Rows(
 }
 ```
 
-On a full bind, the text row delegate must set every field that can change. In `unbind`, cancel any work scoped to the row. A click must act on the current model. If the delegate instance changes, discard the previous row’s payloads and perform a full bind.
+On a full bind, the text row delegate must set every field that can change. In `unbind`, cancel any work scoped to the row. A click must act on the current model. If the delegate changes, partial updates for the previous row are insufficient.
 
 **Verification.** Insert a `DividerRow()` between two rows. Scroll them off screen and back. Check that the labels and click actions match the current items. Bind two different rows of the same view type to one holder in succession. Verify that the first delegate receives `unbind` and that a tap triggers only the second row’s action.

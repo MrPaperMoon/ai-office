@@ -6,9 +6,9 @@ An iterator maintains a traversal position and exposes a protocol for retrieving
 
 **Participants.** `Archive` stores the entries. Each request for an iterator creates a cursor with its own traversal position.
 
-Two readers traverse the same archive independently. Once reader `a` advances past `A`, its next entry is `B`. Reader `b` still starts at `A`.
+An archive contains several entries. Each reader needs a separate cursor to resume at its current position independently of other readers.
 
-**Benefit.** Both readers follow the same iteration protocol without sharing a mutable index.
+**Benefit.** Clients traverse the collection through the iteration protocol. Two traversals do not share a mutable index.
 
 **Cost.** Specify how the iterator signals the end of the collection and what happens if the collection changes during traversal. In these examples, the entries remain fixed.
 
@@ -20,7 +20,7 @@ a.next() returns A
 print a.next(), b.next()
 ```
 
-Each example prints `B A`.
+The expected output for each example is `B A`.
 
 ## Java
 

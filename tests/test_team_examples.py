@@ -25,7 +25,7 @@ class ExampleTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.home = self.root / "My profile №1"
+        self.home = self.root / "My profile – #1"
         self.home.mkdir()
         self.library = Library(self.home)
         self.team = Team(self.root)
@@ -63,7 +63,7 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(("Beta", "Android"), (row["agent"], row["role"]))
         self.assertEqual([{"source": row["source"], "id": row["id"]}], self.library.awards())
         self.assertEqual([row], Library(self.home).entries())
-        self.assertEqual([self.example], self.find("FILTERS return"))
+        self.assertEqual([self.example], self.find("FILTERS returning"))
         self.assertEqual([], self.find("Beta Private Android me"))
         self.assertEqual(before, self.file.read_bytes())
         self.assertFalse(self.team.database.exists())

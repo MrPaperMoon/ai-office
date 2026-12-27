@@ -2,15 +2,15 @@
 
 [Back to creational patterns](creational.md)
 
-A creator delegates one step of an operation to an overridable factory method. The method returns a product that satisfies the contract the operation depends on. Each concrete creator chooses the product implementation.
+The base workflow defines an overridable operation for creating a product. The workflow depends on the product contract, and the concrete creator chooses the implementation.
 
-**Participants.** In the pseudocode, `Exporter` defines the export workflow and `createFormatter()` is the factory method. `MarkdownExporter` supplies a heading formatter that prefixes the title with `"## "`.
+**Participants.** The exporter defines the sequence of steps for processing a report. Its factory method creates a heading formatter. The Markdown exporter chooses a style that adds a prefix.
 
-A report heading must match the selected document format. For a Markdown report, the exporter passes `"Notes"` to the formatter returned by `createFormatter()`.
+A report export requires a heading in the selected document format.
 
-**Benefit.** A new document format can supply its own formatter and reuse the existing export workflow.
+**Benefit.** You can add a new format to the existing export workflow.
 
-**Cost.** Each way of constructing a formatter requires a concrete creator. If the only variation is how to format the title, passing a formatting function may suffice.
+**Cost.** Each way of creating the product requires a separate creator implementation. For a simple choice of format, passing a function is often enough.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ exporter = MarkdownExporter()
 print exporter.export("Notes")
 ```
 
-Each example prints `## Notes`.
+The expected output for each example is `## Notes`.
 
 ## Java
 
