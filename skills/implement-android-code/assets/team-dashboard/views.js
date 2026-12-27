@@ -188,8 +188,35 @@ export class Dashboard {
       <div class="device-state">${ref(this.tasks.get(q.task))}</div>`;
   }
 
+  teamTabs() {
+    const tab = (id, symbol, label, active) =>
+      button("team-tab", id, ico(symbol) + label, "switch-key", pressed(active));
+    const roster = this.data.mode === "legacy" ? "Записи" : "Агенты";
+    return `<div class="switch team-tabs" role="group" aria-label="Команда и примеры">
+      ${tab("agents", "team", roster + " " + badge(this.agents.length), !this.view.library)}
+      ${tab("library", "lib", "Мои примеры", this.view.library)}</div>`;
+  }
+
+  award(agent) {
+    return agent?.contribution && this.view.awards?.find(item => item.source === agent.source);
+  }
+
+  praise(agent) {
+    if (!agent || this.data.mode === "legacy") return "";
+    if (this.view.libraryError) return tip("stop", text(this.view.libraryError));
+    if (!this.view.awards) return "";
+    if (!agent.contribution) return tip("team", "Попросите PO указать разные пути для этих поручений.");
+    const award = this.award(agent);
+    const label = award ? "Работа в «Моих примерах»" : "Понравилась работа агента?";
+    const copy = award ? "В библиотеке есть приём и способ проверки." :
+      "Сохраните решение в «Мои примеры», чтобы агенты могли повторить его в похожих задачах.";
+    const action = award ? button("example", award.id, "Открыть" + ico("right"), "soft-action") :
+      button("praise", "", ico("award") + "Похвалить", "soft-action", 'aria-haspopup="dialog"');
+    return `<section class="recognition${award ? " awarded" : ""}">
+      <div><h3>${award ? ico("award") : ""}${label}</h3><p class="caption">${copy}</p></div>${action}</section>`;
+  }
+
   team() {
-    const title = this.data.mode === "legacy" ? "Записи из team.md" : "Агенты";
     const rows = this.agents.map(a => {
       const t = this.tasks.get(a.task);
       const state = this.status(t, a);
@@ -199,14 +226,53 @@ export class Dashboard {
       if (state === "done" && since) age = clock(since, this.demo);
       if (t.state === "ask" && state !== "ask") age = "";
       const active = this.selected?.id === a.task && this.selectedAgent()?.index === a.index;
+      const medal = this.award(a) ? `<span class="medal" role="img" aria-label="Работа в моих примерах">${ico("award")}</span>` : "";
       return button("agent", a.index, `${avatar(a.index)}<span class="owner-meta">
-        <span class="name"><b>${text(a.name)}</b><span class="caption">${text(a.role)}</span></span>
+        <span class="name"><b>${text(a.name)}${medal}</b><span class="caption">${text(a.role)}</span></span>
         <span class="caption truncate">${text(a.activity || t.title)}</span></span>
         <span class="status-stack">${phase(state)}<span class="caption">${age}</span></span>`,
         "who", pressed(active));
     }).join("");
-    return head(title, badge(this.agents.length)) + (rows ? `<div class="roster">${rows}</div>`
+    return this.teamTabs() + (rows ? `<div class="roster">${rows}</div>`
       : empty("team", "Нет назначений", "В проекте ещё не указаны исполнители задач."));
+  }
+
+  examples() {
+    const {example, libraryError} = this.view;
+    if (!this.view.examples && !libraryError) return panel(empty("lib", "Загружаю примеры", ""), "intro");
+    const examples = this.view.examples || [];
+    const current = examples.find(e => e.id === example) || examples[0];
+    const copy = this.demo ? "Учебные примеры видны только в этой вкладке." :
+      "Личная библиотека на этом компьютере. Агенты ищут здесь приёмы для похожих задач во всех ваших проектах.";
+    const rows = examples.map(e => button("example", e.id,
+      `<span class="award-icon">${ico("award")}</span><span class="owner-meta">
+        <b>${text(e.title)}</b><span class="caption">${text(e.agent)} · ${text(e.role)}</span></span>${ico("right")}`,
+      "example-row selectable", pressed(current === e))).join("");
+    const list = rows ? `<div class="examples-list">${rows}</div>` :
+      empty("award", libraryError ? "Библиотека недоступна" : "Пока нет примеров",
+        text(libraryError || "Выберите агента во вкладке «Агенты» и нажмите «Похвалить» на карточке задачи."),
+        button("team-tab", "agents", "К агентам" + icon("next"), "soft-action"));
+    const left = panel(this.teamTabs() + `<p class="library-copy">${copy}</p>` + list, "list-pane");
+    if (!current) return left;
+    const back = button("back", "", icon("back") + "Мои примеры", "back-mobile");
+    const del = button("forget", current.id, ico("remove"), "forget-example",
+      'aria-label="Удалить из моих примеров" aria-haspopup="dialog" title="Удалить из моих примеров"');
+    const item = (name, value) => `<div class="example-text"><h3>${name}</h3><p>${text(value)}</p></div>`;
+    return left + panel(`<div class="pane-head">${back}<h3 class="desktop-title">Пример</h3>${del}</div>
+      <div class="pane-inner">
+        <div class="row"><span class="award-icon">${ico("award")}</span>
+          <div class="owner-meta"><b>${text(current.agent)} · ${text(current.role)}</b>
+          <span class="caption">${this.demo ? "Сохранено в демо" : "Похвала сохранена"} · ${clock(current.saved, this.demo, true)}</span></div></div>
+        <h2>${text(current.title)}</h2>
+        ${item("Приём", current.approach)}
+        ${current.snippet ? `<pre class="example-code"><code>${text(current.snippet)}</code></pre>` : ""}
+        ${item("Как проверить", current.check)}
+        ${current.note ? `<div class="private-note">${item("Личная заметка", current.note)}</div>` : ""}
+        <div class="action-tail">
+          ${tip("lib", "Предложить пример для общего каталога можно отдельно. В черновике не будет имени агента и личной заметки.")}
+          ${button("prepare", current.id, ico("pull") + "Подготовить для PR", "soft-action", 'aria-haspopup="dialog"')}
+        </div>
+      </div>`, "detail-pane");
   }
 
   board(withHeading = true) {
@@ -324,7 +390,7 @@ export class Dashboard {
     const status = this.status(task, page === "people" ? a : null);
     const note = task.note && task.note !== task.title ? `<p class="body-copy">${text(task.note)}</p>` : "";
     const assignments = this.agentsFor(task).map(person => {
-      if (!person.activity && !person.path && this.agentsFor(task).length === 1) return "";
+      if (person === a && !person.activity && !person.path) return "";
       const label = person === a ? person.path : person.name + " · " + person.role;
       return fact(this.status(task, person), [label, person.activity].filter(Boolean).map(text).join(" · "));
     }).join("");
@@ -350,6 +416,7 @@ export class Dashboard {
       <div class="pane-inner">
         <div class="line">${this.owner(task, a)}${phase(status)}</div>
         <div>${stage}<h2>${text(task.title)}</h2>${note}</div>
+        ${page === "people" ? this.praise(a) : ""}
         ${question && !question.answer ? tip("answer", text(question.title)) : ""}${notice}
         ${facts ? `<div class="facts">${facts}</div>` : ""}
         ${routes ? `<div class="relations">${routes}</div>` : ""}
@@ -358,6 +425,8 @@ export class Dashboard {
   }
 
   body() {
+    if (this.view.library) return this.examples();
+    if (this.view.page === "people" && !this.tasks.size) return panel(this.team(), "list-pane");
     if (!this.tasks.size) return this.intro();
     const page = this.view.page;
     if (page === "answers") return this.decisions();
