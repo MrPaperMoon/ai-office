@@ -1,5 +1,6 @@
 import { Dashboard, pages, text } from "./views.js";
 import { TaskMap } from "./task-map.js";
+import { Examples } from "./examples.js";
 
 const root = document.querySelector("#dashboard");
 const main = root.querySelector("main");
@@ -9,12 +10,18 @@ const apiHeaders = { "X-Team-Dashboard": "1" };
 const demo = location.hash.startsWith("#demo");
 const route = location.hash.replace(/^#(demo\/?)?/, "");
 const view = {
-  page: Object.hasOwn(pages, route) ? route : null,
+  page: route === "examples" ? "people" : Object.hasOwn(pages, route) ? route : null,
+  library: route === "examples", examples: null, awards: null, example: null, libraryError: "",
   task: null, agent: null, question: null, choice: null,
   detail: false, editing: false, saving: false,
 };
 let ui, tag, requestId = 0, alertTimer, previewUrl;
 const taskMap = new TaskMap();
+const examples = new Examples(view, demo, fetchLocal, notice => {
+  if (!ui) return;
+  if (notice) announce.textContent = notice;
+  render({reset:!!notice, focus:notice ? {action:view.examples.length ? "prepare" : "team-tab"} : null});
+});
 
 function message(value, persistent = false) {
   clearTimeout(alertTimer);
@@ -59,7 +66,7 @@ function render({reset = false, focus} = {}) {
   const oldScroll = [...main.children].map(p => p.scrollTop);
   const tabScroll = main.querySelector(".switch")?.scrollLeft || 0;
   ui = new Dashboard(ui.data, view);
-  document.title = "AI Office · " + pages[view.page] + " · " + ui.data.project;
+  document.title = "AI Office · " + (view.library ? "Мои примеры" : pages[view.page]) + " · " + ui.data.project;
   root.dataset.page = view.page;
   root.dataset.focus = view.detail ? "detail" : "list";
   root.querySelector(".office-brand").innerHTML = ui.brand();
@@ -81,7 +88,7 @@ function render({reset = false, focus} = {}) {
     found?.focus({preventScroll:true});
   }
   if (reset) window.scrollTo(0,0);
-  history.replaceState(null, "", "#" + (demo ? "demo/" : "") + view.page);
+  history.replaceState(null, "", "#" + (demo ? "demo/" : "") + (view.library ? "examples" : view.page));
 }
 
 function clearDraft() {
@@ -100,12 +107,16 @@ function apply(data, initial = false) {
     clearDraft();
   }
   view.question = q?.id;
-  if (ui && !ui.tasks.size && data.tasks.length) view.page = null;
+  if (ui && !ui.tasks.size && data.tasks.length && !view.library) view.page = null;
+  if (ui && !initial && view.page === "people" && ui.selected) {
+    const source = ui.selectedAgent()?.source;
+    if (source) view.agent = data.agents.findIndex(a => a.source === source);
+  }
   view.page ??= data.questions.some(item => !item.answer) ? "answers" : data.agents.length ? "people" : "board";
   if (!data.tasks.some(t => t.id === view.task)) {
     view.task = data.agents[0]?.task || data.tasks[0]?.id;
     view.agent = null;
-    view.detail = false;
+    if (!view.library) view.detail = false;
   }
   if (view.page === "flow" && data.links.length && !data.links.some(l => [l.to,l.from].includes(view.task))) {
     view.task = data.links.find(l => l.type === "блокирует")?.to || data.links[0].to;
@@ -115,10 +126,11 @@ function apply(data, initial = false) {
   }
   ui = new Dashboard(data, view);
   render({reset: initial});
+  if (initial) examples.refresh();
 }
 
 async function refresh(force = false) {
-  if (demo || view.saving || (!force && document.hidden)) return;
+  if (demo || view.saving || examples.dialog.open || (!force && document.hidden)) return;
   const id = ++requestId;
   try {
     const res = await fetchLocal("/api/state", {headers: tag && !force ? {"If-None-Match":tag} : {}});
@@ -143,6 +155,8 @@ async function refresh(force = false) {
 async function openDemo() {
   const data = await (await fetchLocal("/demo.json")).json();
   data.mode = "demo";
+  data.agents.forEach((a, i) => { a.contribution = a.source = "demo-" + i; });
+  if (view.page === "people") view.task = data.agents.find(a => a.example?.snippet)?.task;
   const saved = JSON.parse(sessionStorage.getItem("demo-replies") || "{}");
   for (const q of data.questions) {
     q.version = q.id;
@@ -192,7 +206,7 @@ async function copyPrompt() {
 
 root.addEventListener("click", event => {
   const trigger = event.target.closest("button[data-action]");
-  if (!trigger || view.saving) return;
+  if (!trigger || view.saving || examples.dialog.open) return;
   const {action, id} = trigger.dataset;
   if (action === "demo" || action === "project") {
     location.hash = action === "demo" ? "demo" : "";
@@ -201,17 +215,36 @@ root.addEventListener("click", event => {
   }
   if (action === "copy") return copyPrompt();
   if (action === "save") return submit();
+  if (action === "praise") return examples.open(action, ui.selectedAgent(), ui.selected);
+  if (action === "prepare" || action === "forget") {
+    return examples.open(action, view.examples.find(e => e.id === id));
+  }
 
   const mobile = getComputedStyle(main).getPropertyValue("--small").trim() === "1";
   let reset = false, focus;
   switch (action) {
     case "nav":
       view.page = id;
+      view.library = false;
       view.detail = false;
       clearDraft();
       apply(ui.data, true);
       announce.textContent = pages[id];
       return;
+    case "team-tab":
+      view.library = id === "library";
+      view.detail = false;
+      reset = true;
+      examples.refresh();
+      break;
+    case "example":
+      view.example = id;
+      view.library = true;
+      view.detail = mobile;
+      reset = true;
+      focus = {action:"prepare", id};
+      examples.refresh();
+      break;
     case "agent":
       view.agent = Number(id);
       view.task = ui.agents[view.agent].task;
@@ -259,7 +292,7 @@ root.addEventListener("click", event => {
     announce.textContent = ui.selected.title;
   }
   if (action === "related" || action === "back") {
-    const selected = main.querySelector('.list-pane [aria-pressed="true"]');
+    const selected = main.querySelector('.list-pane [aria-pressed="true"]:not(.switch-key)');
     if (selected?.getClientRects().length) {
       if (view.page === "flow") taskMap.reveal(view.task);
       else selected.scrollIntoView({block:"nearest"});
@@ -269,7 +302,7 @@ root.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape" || examples.dialog.open) return;
   if (taskMap.expanded) taskMap.action("close");
   else if (view.editing) main.querySelector('[data-action="cancel"]')?.click();
   else if (view.detail) main.querySelector(".back-mobile")?.click();
@@ -279,9 +312,13 @@ if (demo) {
   openDemo().catch(() => message("Не удалось открыть демо. Обновите страницу.", true));
 } else {
   refresh(true);
-  setInterval(refresh, 3000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  function sync() {
+    refresh();
+    examples.refresh();
+  }
+  setInterval(sync, 3000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
   setInterval(() => {
-    if (ui && !document.hidden && !view.saving && ["people", "time"].includes(view.page)) render();
+    if (ui && !document.hidden && !view.saving && !examples.dialog.open && ["people", "time"].includes(view.page)) render();
   }, 60000);
 }

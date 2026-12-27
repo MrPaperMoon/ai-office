@@ -1,4 +1,8 @@
 const shapes = {
+  award:'<path d="M5 3h14l-5 8h-4zM10 3l3 5"/> <circle cx="12" cy="15.5" r="6"/><path d="m12 13 .8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3z" fill="currentColor" stroke-width=".8"/>',
+  pull:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a4 4 0 0 0-4-4h-3m3-3-3 3 3 3"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  remove:'<path d="M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/>',
   minus:'<path d="M5 12h14"/>',
   plus:'<path d="M5 12h14M12 5v14"/>',
   fit:'<path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/>',
