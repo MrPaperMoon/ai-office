@@ -4,15 +4,15 @@ Modern Android Patterns helps you turn an idea into a working feature for Androi
 
 ## What the reader gets
 
-Each feature guide follows the structure of the [MDN WebRTC API documentation](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API). It introduces the feature and its key concepts, walks you through a task, and links to the API reference and related resources. The [developer guide](skills/implement-android-code/references/documentation.md) explains how to write KDoc, capture screenshots, and package the generated reference.
+Each feature guide follows the structure of the [MDN WebRTC API documentation](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API). It introduces the feature and its key concepts, walks you through a task, and links to the API reference and related resources. The [developer guide](skills/implement-android-code/references/documentation.md) explains how to write KDoc, capture screenshots, and package the generated reference in an archive.
 
 ## How the team is formed
 
-First, [Grill Me interviews the Product Owner](skills/implement-android-code/references/grill-me.md) (PO). The PO answers the questions using your request, previous decisions, and project materials. You only need to weigh in on unresolved decisions. The analyst receives the full set of questions and answers before writing the requirements specification. To try just this step, add “Show me the interview with the PO and stop before drafting the requirements” to your request.
+First, [Grill Me interviews the Product Owner](skills/implement-android-code/references/grill-me.md) (PO). The PO answers the questions using your request, previous decisions, and project materials. The PO asks you only for decisions that are still missing. The analyst receives the full set of questions and answers before writing the requirements specification. To try just this step, add “Show me the interview with the PO and stop before drafting the requirements specification” to your request.
 
-You set the goal and scope. The PO maintains the shared product context, works through open questions with you, and shows you the result. Each Product Manager (PM) asks the PO for the team they need and manages its work. A Team Lead (TL) assigns technical work within their team. [Glossary](skills/implement-android-code/references/glossary.md)
+You set the goal and scope. The Product Owner (PO) maintains the shared product context, works through open questions with you, and shows you the result. Each Product Manager (PM) asks the PO for the team they need and manages its work. A Team Lead (TL) assigns technical work within their team. [Glossary](skills/implement-android-code/references/glossary.md)
 
-The [team structure](skills/implement-android-code/references/agent-team.md#who-owns-the-product-and-the-team) supports as many PMs, TLs, and nested subteams as the task needs. One agent can handle a small, isolated change. You can bring an agent back in the same role to [revise a completed assignment](skills/implement-android-code/references/agent-team.md#revisions-and-new-assignments).
+The [team structure](skills/implement-android-code/references/agent-team.md#who-owns-the-product-and-the-team) supports as many PMs, TLs, and nested subteams as the task needs. One agent is enough for a local change. You can bring an agent back in the same role to [revise the same assignment](skills/implement-android-code/references/agent-team.md#revisions-and-new-assignments).
 
 Only the PO updates the shared team chart in `.codex-agents/team.md`, using reports from the team’s managers. The chart, assignments, and [review materials](skills/implement-android-code/references/agent-team.md#review-materials) stay on your machine. The team reports the review order and verification results in chat or in the pull request description.
 
@@ -46,7 +46,7 @@ In “Decisions”, select an option and click **Confirm choice**. Your reply is
 
 ## Team roles
 
-You can use any of the five skills on its own.
+You can invoke each skill independently.
 
 | Skill | Responsibility |
 | --- | --- |
@@ -54,24 +54,24 @@ You can use any of the five skills on its own.
 | [`design-product-ux`](skills/design-product-ux/SKILL.md) | The research and design team defines how screens handle input, provide feedback, load content, and help users recover from errors. |
 | [`systeam-design`](skills/systeam-design/SKILL.md) | The architect documents modules, contracts, and dependencies in the project and module READMEs. |
 | [`select-module-patterns`](skills/select-module-patterns/SKILL.md) | The Team Lead assigns operations to developers, explains the choice of patterns, and checks each solution personally before independent technical review. |
-| [`implement-android-code`](skills/implement-android-code/SKILL.md) | This skill takes a task from the initial request through implementation, a working demo, documentation, and independent review. |
+| [`implement-android-code`](skills/implement-android-code/SKILL.md) | This skill guides the work from analyzing the request to delivering a working scenario, a demo, documentation, and an independent review. |
 
 ## How requirements, documentation, and code fit together
 
 The [Jira workflows](skills/implement-android-code/references/jira-flow.md) show how features, bug fixes, and research tasks move between statuses and when to send work back for revision. Each bug fix [links directly to the affected feature](skills/implement-android-code/references/jira-flow.md#registering-a-bug-fix). If the feature has no ticket, identify the scenario that failed and the source of the expected behavior.
 
-1. **Requirements and BDD.** Write a Given/When/Then example for each acceptance criterion. Derive the expected outcome from the agreed product rule.
+1. **Requirements specification and BDD.** Write a Given/When/Then example for each acceptance criterion. Derive the expected outcome from the agreed product rule.
 2. **README.** The project README links to requirements, features, and modules. Each module’s README identifies who provides each operation and what that operation guarantees to callers.
-3. **DDD (Documentation-Driven Development).** Describe the business operation in the [feature document](skills/implement-android-code/assets/feature-template.md) using annotated pseudocode. Link each branch to its contracts, criteria, and examples. Before implementation, walk the user through a key branch in chat. Trace the BDD inputs through it and compare the result with the Then step.
-4. **Implementation.** Implement the rule in Kotlin, document the contract in KDoc, and verify the flow end to end. Add [new automated tests](skills/implement-android-code/references/feature-workflow.md#when-is-an-automated-test-needed) only when existing checks miss a significant risk in stable core business logic. For UI changes and prototypes, you can build the app, run existing checks, and try the flow manually.
-5. **[Demo](skills/implement-android-code/references/feature-workflow.md#demo) and [Funnel](skills/implement-android-code/references/agent-team.md#funnel).** The PO shows you the first working scenario. In parallel, a new agent tries the interactive demo without hints. The agent’s actions and feedback reveal where they got stuck and what they found useful.
+3. **DDD (Documentation-Driven Development).** Describe the business operation in the [feature document](skills/implement-android-code/assets/feature-template.md) using annotated pseudocode. Link each branch to its contracts, criteria, and examples. Before implementation, show the user a key branch in chat, the input from the BDD scenario, and how the result compares with the expected outcome in the “Then” step.
+4. **Implementation.** Implement the rule in Kotlin, document the contract in KDoc, and verify the flow end to end. [New automated tests](skills/implement-android-code/references/feature-workflow.md#when-is-an-automated-test-needed) are needed only when existing checks miss a significant risk in stable core business logic. For UI changes and prototypes, you can build the app, run existing checks, and try the flow manually.
+5. **[Demo](skills/implement-android-code/references/feature-workflow.md#demo) and [Funnel](skills/implement-android-code/references/agent-team.md#funnel).** The PO shows you the first working scenario. In parallel, a new agent tries the interactive demo without hints. The agent’s actions and feedback can show where they got stuck and what they found useful.
 6. **[Deliverables](skills/implement-android-code/references/feature-workflow.md#deliverables).** Each completed task comes with a result you can try or inspect. For an Android app, you get an APK. For the product documentation of a Kotlin feature, you get the API reference generated by Dokka as a ZIP file. The project README includes [screenshots](skills/implement-android-code/references/documentation.md#screenshots) of the key actions and their results.
-7. **[Independent review](skills/implement-android-code/references/agent-team.md#independent-review).** Two new agents receive the same revision and the original task materials. The technical reviewer assigned by the TL checks the implementation against its contracts. The product reviewer assigned by the PM checks the behavior against your request, the requirements, and the BDD examples. The PO shares both assessments with you.
+7. **[Independent review](skills/implement-android-code/references/agent-team.md#independent-review).** Before handoff, two other agents receive the same revision and the original task materials. The technical reviewer assigned by the TL checks the implementation against its contracts. The product reviewer assigned by the PM checks the behavior against your request, the requirements specification, and the BDD examples. The PO shares both assessments with you.
 8. **[Final presentation in Markdown](skills/implement-android-code/references/feature-workflow.md#final-presentation).** Use one example to show how to run the product, what to do, where to find the result, and how to verify it independently. Explain an important limitation. For a complex flow, link to a `.md` guide with screenshots. Prepare slides only on explicit request.
 
 ## When the user needs to make a decision
 
-If the requirements or your earlier answers already settle a question, the team follows that decision. The PO can also decide [a specific question you delegated](skills/implement-android-code/references/agent-team.md#decision-boundaries). For other open product questions, the PO shows how the options play out in the same example and recommends one. Only the work that depends on your answer pauses. The PO [relays the decision to every agent working on a related task](skills/implement-android-code/references/agent-team.md#how-to-share-a-decision) through the PMs.
+If the requirements specification or your earlier answers already settle a question, the team follows that decision. The PO can also decide [a specific question you delegated](skills/implement-android-code/references/agent-team.md#decision-boundaries). For other open product questions, the PO shows how the options play out in the same example and recommends one. Only the work that depends on your answer pauses. The PO [relays the decision to every agent working on a related task](skills/implement-android-code/references/agent-team.md#how-to-share-a-decision) through the PMs of all teams.
 
 When you say “continue” after a break, the team resumes the agreed task. Check the active feature’s status against the request and the actual result. Keep unresolved questions open and distinguish team proposals from approved work. [How to choose the next step](skills/implement-android-code/references/feature-workflow.md#how-to-choose-the-next-step)
 
@@ -81,8 +81,8 @@ When you say “continue” after a break, the team resumes the agreed task. Che
 | --- | --- | --- |
 | Sleep timer | [Acceptance criteria and BDD examples](skills/define-business-requirements/references/sleep-timer.md) | [Player modules](skills/systeam-design/references/sleep-timer.md) and [pattern choices](skills/select-module-patterns/references/sleep-timer.md) |
 | Template editor | [Scope of the MVP](skills/define-business-requirements/references/template-editor-mvp.md) | [Previewing a template and saving it to the list](skills/systeam-design/references/template-list.md) |
-| Android mesh network | [Public and internal operations](skills/define-business-requirements/references/android-mesh-server.md) | [Calls between devices](skills/systeam-design/references/android-mesh-server.md) and [Nearby Connections events](skills/implement-android-code/references/mesh-connections.md) |
-| Watching a video together | [Clarifying WebRTC signaling requirements](skills/define-business-requirements/references/webrtc-signaling.md) | [Applying an SDP answer and resending an offer](skills/implement-android-code/references/webrtc.md) |
+| Android mesh network | [Public and internal operations](skills/define-business-requirements/references/android-mesh-server.md) | [Calls between nodes](skills/systeam-design/references/android-mesh-server.md) and [Nearby Connections events](skills/implement-android-code/references/mesh-connections.md) |
+| Watching a video together | [Clarifying WebRTC signaling requirements](skills/define-business-requirements/references/webrtc-signaling.md) | [Applying SDP and resending an offer](skills/implement-android-code/references/webrtc.md) |
 
 ## Sample prompts
 
@@ -96,11 +96,11 @@ When you say “continue” after a break, the team resumes the agreed task. Che
 
 **Clarify requirements**
 
-> Use $define-business-requirements. I want a sleep timer for an audio player. What happens when the listener extends the timer? Where should playback resume after the timer expires? Identify the open questions and write BDD scenarios.
+> Use $define-business-requirements. I want a sleep timer for an audio player. What happens when the listener extends the timer? At what position should the recording resume after playback stops? Identify the open questions and write BDD scenarios.
 
 **Check how two rules interact**
 
-> Use $define-business-requirements. Find two rules in the requirements that apply to the same action. Clarify which rule takes precedence and write acceptance examples.
+> Use $define-business-requirements. Find two rules in the requirements specification that apply to the same action. Clarify which rule takes precedence and write acceptance examples.
 
 **Review UX from a description, mockup, or code**
 
@@ -112,7 +112,7 @@ When you say “continue” after a break, the team resumes the agreed task. Che
 
 **Implement screen behavior**
 
-> Use $design-product-ux and $implement-android-code. In the cart, two quick taps on “+” must increase the quantity by two. Update the display immediately and verify that a late server response cannot undo the second tap.
+> Use $design-product-ux and $implement-android-code. In the cart, two quick taps on “+” must increase the quantity by two. Provide immediate feedback and check that a late server response does not undo the latest change.
 
 When both skills are installed as part of the plugin, `implement-android-code` consults `design-product-ux` for changes to screen behavior. On its own, `implement-android-code` still covers basic checks for user feedback. The detailed interaction guidelines and examples live in `design-product-ux`.
 

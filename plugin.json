@@ -9,7 +9,7 @@
         "displayName": "Modern Android Patterns",
         "shortDescription": "From an idea to a working Android or KMP demo",
         "category": "Productivity",
-        "defaultPrompt": "Use $implement-android-code. As the PO, start by running Grill Me. Answer the questions yourself using my request and the project materials. Ask me only about unresolved decisions. Keep the questions and answers for the requirements specification. Walk me through an example of what will change for the user. If the task includes implementation, show me the first working demo as soon as I can try it. Before handing over the feature, tell me what you verified, what limitations remain, and how I can reproduce the result."
+        "defaultPrompt": "Use $implement-android-code. As the PO, start by running Grill Me. Answer the questions yourself using my request and the project materials. Ask me only the questions you could not resolve. Keep the questions and answers for the requirements specification. Walk me through an example of what will change for the user. If the task includes implementation, show me the first working demo as soon as I can try it. Before handing over the feature, tell me what you verified, what limitations remain, and how I can reproduce the result."
       }
     }
   }
