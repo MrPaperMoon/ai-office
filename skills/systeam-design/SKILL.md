@@ -5,6 +5,8 @@ description: Design Android and KMP module boundaries, integrate a feature from 
 
 # Designing the module structure
 
+If the user invokes the plugin directly, act as the Product Owner (PO) and [run Grill Me](../implement-android-code/references/grill-me.md) first. If the PO has already conducted the interview for this task, use the existing interview record.
+
 As the architect or technical lead, define the module boundaries needed to implement the agreed behavior. If the team sends the specification back for revision because a step is missing from the user journey, defer decisions that depend on that transition. Retain any design decisions that still apply to independent scenarios.
 
 When using this skill as part of the plugin, follow the [team workflow](../implement-android-code/references/agent-team.md). Give the Team Lead the architecture diagram and links to the contracts. If a product decision changes, identify the affected guarantees and all consumers that rely on them so the PM can [communicate the decision](../implement-android-code/references/agent-team.md#how-to-share-a-decision).

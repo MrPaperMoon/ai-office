@@ -5,7 +5,11 @@ description: Analyze a request and write or review a requirements specification.
 
 # Defining business requirements
 
+If the user invokes the plugin directly, act as the Product Owner (PO) and [run Grill Me](../implement-android-code/references/grill-me.md) first. If the PO has already conducted the interview for this task, use the existing interview record.
+
 As the business analyst, identify the outcome the user expects and the requirement, example, or decision that establishes it. If the task includes updating the project, save the requirements specification and BDD scenarios in the project’s usual location. The default is `docs/requirements.md`. For a discussion, present your analysis in chat.
+
+Before drafting the requirements, review every question and answer in the PO’s interview record. Map agreed decisions to the goal, user actions, acceptance criteria, and BDD scenarios. Check your understanding against the app’s current behavior. Link open questions to the steps they affect and state what you cannot verify yet. Do not reopen settled questions or treat recommendations as requirements.
 
 When using the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). If you are working alone, ask the user directly. On a team, promptly route questions to the PO through your manager. Once you have an answer, update the affected criteria and examples. Tell the PM which scenarios changed so they can [notify every agent working on a related task](../implement-android-code/references/agent-team.md#how-to-share-a-decision). Report the status of each question to your manager and link to the relevant sections.
 
