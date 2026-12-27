@@ -1,79 +1,79 @@
 ---
 name: design-product-ux
-description: Use when designing, implementing, or reviewing how mobile app screens behave. Choose feedback for user actions, plan progressive loading and skeleton screens, preserve context during refreshes, and handle repeated taps, unavailable actions, and form validation.
+description: Use this skill to design, implement, or review interactions in a mobile app. It covers feedback after a tap, progressive loading, skeleton placeholders, preserving the user’s place during refreshes, repeated taps, disabled controls, and form validation.
 ---
 
-# Help users keep their place
+# Keep users moving through a task
 
-As the research and design team, tie each significant action to its acceptance criterion and BDD example when available. Distinguish observations from hypotheses. If different outcomes can leave the screen in the same state, find out which difference matters to the user and what information the UI needs to give the right feedback.
+As the research and design team, connect each significant user action to its acceptance criterion and BDD example, where available. Separate observations from hypotheses. If different outcomes leave the screen looking identical, find out which distinction matters to the user and what the UI needs to know to convey it.
 
-When working as part of the plugin, follow the [rules for managing subagents](../implement-android-code/references/agent-team.md). If someone delegates work to you, report the observable result and how to verify it to your direct manager.
+When using this skill as part of the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). If the task was delegated to you, report what you observed and how to reproduce it to the person who assigned the work.
 
-Use the [Funnel](../implement-android-code/references/agent-team.md#funnel) to check first impressions of an interactive demo. The PM gives the demo to a separate agent without explaining the intent or the steps. Wait until the agent has tried it unaided before comparing the observations with the intended journey. Keep agent feedback separate from research with real users.
+Use the [Funnel usability check](../implement-android-code/references/agent-team.md#funnel) to assess a first encounter with an interactive demo. The PM gives a separate agent the demo without explaining its purpose or telling the agent what to do. Let the agent try it unaided before comparing the observed behavior with the intended user journey. Report agent feedback separately from research with real users.
 
-Within an agreed scenario, choose the layout, labels, and visual feedback yourself. If a design adds a step, imposes a restriction, changes the consequences of an action, or conflicts with the requirements, show two outcomes for the same input and give a recommendation. On a team, immediately route the question through your manager [to the PO](../implement-android-code/references/agent-team.md#decision-boundaries). When working independently, ask the user directly. Continue any work that does not depend on the answer. Once a decision is made, tell the PM which scenarios it affects so they can inform the analyst and the other contributors.
+Within the agreed user journey, choose the layout, labels, and visual feedback yourself. If a design adds a step, imposes a restriction, changes the consequences of an action, or conflicts with the requirements, show how the same input would produce two different outcomes and recommend one. On a team, promptly raise the question [with the PO](../implement-android-code/references/agent-team.md#decision-boundaries) through your manager. When working independently, ask the user directly. Continue any work that does not depend on the answer. Once the question is settled, tell the PM which scenarios are affected so the analyst and other contributors can act on the decision.
 
-Start with what the user wants to do. Use the description, mockup, or code to trace one scenario with a slow response. What will the user see immediately after acting? What can they do while they wait? What will stay on screen if the operation fails?
+Start with the user’s goal. Using the description, mockup, or code, walk through one task assuming a slow response. What will the user see immediately after taking action? What can they do while they wait? What will stay on screen if the operation fails?
 
-Give clear feedback for every action. Show independent parts of the screen as they become available. During a refresh, preserve useful content and the user’s place. Before adding an indicator or disabling a button, identify which part of the scenario actually requires a wait and whether the user can keep working in the meantime.
+Give clear feedback for every action. Display independent parts of the screen as soon as each is ready. During a refresh, keep useful content visible and preserve the user’s place. Before adding a progress indicator or disabling a button, identify which step actually has to wait and what the user can still do.
 
-In a review, point out where users lose time, data, or the ability to act. Suggest a change and explain how to verify it. If the request is for analysis only, leave the code unchanged. During implementation, follow the requirements and the project’s established interaction patterns. Apply the examples below to the scenario you are changing.
+In a review, pinpoint where users lose time, lose data, or get stuck. Suggest a change and explain how to test it. If the user asked only for an assessment, leave the code unchanged. When implementing a change, follow the requirements and the project’s established interaction patterns. Apply the examples below to the specific flow you are changing.
 
-## What to show immediately
+## Make the first useful action available early
 
-Find the first useful step and the minimum data it needs. If users can choose a contact by name and phone number, enable search and selection before photos load. Update avatars by contact ID so sorting cannot put a photo in the wrong row. If users can choose fabric by item number, show the catalog as soon as names and item numbers arrive. Let them search and select fabric while color swatches load.
+Find the first action that moves the user toward their goal. What data does it require? If a name and phone number are enough to identify a contact, enable search and selection while photos load. Match each photo to a contact ID so sorting the list cannot put it in the wrong row. If users can choose fabric by SKU, show the catalog as soon as names and SKUs arrive. Let people search for and select a fabric while the color swatches load.
 
-Trace the data all the way to the screen. If the screen model withholds the list until all the swatches load, a skeleton will do nothing to speed up selection. Deliver each row as soon as it is ready, then update the image in the matching row. Show values that make sense only together, such as the price and currency of one offer, as a consistent pair.
+Trace when data reaches the UI. If the screen’s state holder waits for every swatch before emitting the list, a skeleton will do nothing to speed up selection. Emit the rows as soon as they are usable and fill in each swatch as it arrives. Keep values that only make sense together, such as the price and currency of an offer, in the same update.
 
-If the delay is noticeable and the layout is known, show a skeleton where the missing content will appear. Match the size and position of the main elements. Reserve space for images so a row cannot move under the user’s finger. If a thumbnail is available, show it while the full image loads. Replace each placeholder as soon as its content is ready.
+When a delay is noticeable and the layout is known, show a skeleton that matches the size and position of the missing elements. Reserve space for each image so the row stays under the user’s finger as it loads. Show a thumbnail while the full image loads if one is available. Replace each placeholder as soon as its content is ready.
 
 ## What to preserve during a refresh
 
-- **Refreshing the same list.** Keep usable data visible. If new rows appear at the top, keep the same item in view. Restoring the previous index can take the user to a different entry. Preserve selection, focus, and unfinished input.
-- **Loading the next page.** Let users read and open the rows already loaded. If the request fails, offer a retry at the end of the list without reloading earlier pages.
-- **Changing context.** After a filter change, prevent a late response from replacing the new results. When the user switches accounts, remove the previous account’s data immediately.
-- **Some data is unavailable.** Remove the skeleton from the affected section. Initials can stand in for an avatar that failed to load. If the user needs that section to continue, explain why it is unavailable and offer a retry in place.
+- **Refreshing the same list.** Keep useful data visible. If new rows appear at the top, keep the same item in view. Restoring the previous scroll index can leave the user looking at a different item. Preserve selection, focus, and unfinished input.
+- **Loading the next page.** Let users read and open items already loaded. If the request fails, offer a retry at the end of the list without reloading earlier pages.
+- **Changing context.** When a filter changes, prevent a late response for the old filter from overwriting the new results. When the user switches accounts, remove the previous account’s data immediately.
+- **Partial failure.** Remove the skeleton from the affected section. If a photo fails to load, the contact’s initials may suffice. If the missing data blocks the next step, explain why and let the user retry in place.
 - **No search results.** Suggest changing the query or clearing the filters.
 
-## What a tap tells the user
+## Show what happened after a tap
 
-Respond immediately. A switch changing state, a new row appearing, or a move to the next step already communicates the result. Avoid an extra message for an obvious outcome. If the result will come later, show next to the affected item that the action was accepted. A touch ripple alone is insufficient. Make the change accessible to screen readers.
+Respond immediately. A switch changing state, a new row appearing, or a move to the next step may already make the outcome clear. Avoid repeating it in a message. If the result will take time, place an acknowledgment next to the affected item. A touch ripple alone cannot tell users that the app accepted the action. Make the change accessible to screen readers.
 
-Distinguish accepting a command from confirming its outcome. A message can appear in the conversation immediately as “Sending”. Mark it “Delivered” only once delivery is confirmed. On failure, keep the text and offer “Retry” if repeating the action is safe.
+Acknowledge the action without claiming a result that is still pending. A new message can appear immediately in a conversation with the status “Sending”. Show “Delivered” only once delivery is confirmed. If sending fails, keep the text and offer “Retry” when it is safe to send again.
 
-If you show a change before the server replies, decide in advance what to do if it rejects the action. For example, if adding an item to favorites fails, explain the failure next to the item and restore the previous state of its favorite icon. Before rolling back, check that the reply refers to the user’s latest choice.
+If the UI updates optimistically, decide how to handle a server rejection. For example, when adding an item to favorites fails, explain the failure next to the item and restore the icon’s previous state. Before rolling back, check that the response still corresponds to the user’s latest choice.
 
-## Should the user be able to tap again?
+## Decide what a second tap means
 
-Decide what a second tap means before choosing how the button should behave.
+Choose the button’s behavior based on whether the second tap repeats a request or expresses another intent.
 
-- **Repeating the same command.** If the second tap would create a duplicate application, prevent a second request in the component that owns the operation. Show that submission is in progress. Keep other actions available if they do not interfere with submission.
-- **Expressing a new intent.** If a cart contains one unit of an item, tapping “+” twice must bring the quantity to three. Preserve both increments even if the first request is still in flight. Check that a late response cannot overwrite the latest choice.
+- **Repeating the same request.** If another tap on Submit would create a duplicate submission, prevent the second request in the component that owns the operation. Show that submission is in progress. Keep unrelated actions available.
+- **Requesting another change.** If the quantity in a cart starts at one, tapping “+” twice must bring it to three. Apply both increments even if the first request is still in flight. Check that a late response cannot overwrite the latest quantity.
 
 ## Help users finish a form
 
-If tapping the button can help users correct their input, keep it enabled. On tap, take them to the first invalid field and explain next to it what needs fixing. Preserve all other values. An enabled button should look enabled.
+Keep the button enabled when tapping it can help users correct an error. On tap, take them to the first invalid field, explain what to fix alongside it, and preserve the other values. Make sure the button looks enabled.
 
-If the action is genuinely unavailable, explain the prerequisite next to the button, for example “Choose an address to calculate shipping”. Restrict only the action that depends on it. If an option does not apply and the user has no reason to know about it, hide it.
+If an action really is unavailable, state the prerequisite beside the button. For example, “Choose an address to calculate shipping.” Disable only the action that requires the address. Hide an option if it does not apply and the user has no reason to know about it.
 
-Use appropriate autofill and safe defaults. In a wizard with a known number of steps, show the current position, such as “Step 2 of 3”. If the form saves automatically, tie confirmation to a specific draft version. A reply for an earlier version cannot justify showing “All changes saved” while the user is editing the next version.
+Use appropriate autofill and safe defaults. In a multistep form with a known length, show the user’s position, such as “Step 2 of 3”. For autosave, match each acknowledgment to the draft revision it confirms. If the user has already made another edit, an acknowledgment for the previous revision must not trigger “All changes saved”.
 
-## When waiting is necessary
+## Keep waiting to a minimum
 
-Identify work you can do in advance. For example, prepare a local preview while the user types a photo caption. If sending requires confirmation, wait for it. Let users advance as soon as the next step has the data it needs. If the task can safely continue in the background, let them leave the screen and return to see the result.
+Look for work you can do in advance. For example, generate a local preview while the user types a photo caption. If sending requires confirmation, wait for it. Let users move to the next step as soon as the data it depends on is ready. If a task can safely continue in the background, let them leave the screen and return to the result.
 
-An `isLoading` flag alone is no reason to show a spinner, block the screen, or set `enabled = false`. If a wait is unavoidable, say what the user is waiting for and whether they can leave.
+Setting `isLoading` alone does not justify showing a spinner, blocking the screen, or setting `enabled = false`. When users have to wait, tell them what is happening and whether they can leave.
 
 - For a fast response, show the result immediately without flashing an indicator. Never delay the result just to finish an animation.
 - For measurable work, show actual progress, such as “3 of 8 files uploaded”. Give a time estimate only when the prediction is reliable.
-- If the duration is unknown, name the current stage. If an indicator is necessary, show it only in the busy part of the screen. Make sure users can see an available next step after an error.
+- When the duration is unknown, name the current stage. If you need a progress indicator, put it in the part of the screen that is waiting. On failure, give the user a clear way to proceed.
 
 ## What to check on Android
 
-- **Compose code structure.** Do not declare local functions inside a `@Composable` or its slots. Move screen components to file level and pass data and actions explicitly. Short event lambdas and nested component calls are fine.
-- **Startup.** Prepare the first screen while the [splash screen](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate) is visible. Separate the brief local check that selects the initial screen from network loading. Dismiss the splash screen as soon as it is safe to show the UI. Do not keep it visible while waiting for the network or a decorative animation to finish. When optimizing, measure [time to initial display and time to full display](https://developer.android.com/topic/performance/issues/launch-time) on the target device.
-- **Compose skeletons.** If only the color changes, read it during the [drawing phase](https://developer.android.com/develop/ui/compose/performance/bestpractices), for example in `Modifier.drawBehind { drawRect(color.value) }`, where `color` has type `State<Color>`. Reading `color.value` when constructing `Modifier.background(...)` subscribes the composition to color changes. Check that the animation stops once the content appears.
+- **Compose code structure.** Do not declare local functions inside a `@Composable` function or any of its slot lambdas. Move screen components to file scope and pass data and actions explicitly. Short event lambdas and calls to other composables are fine.
+- **Startup.** Prepare the first screen while the [splash screen](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate) is visible. Separate the brief local check that chooses the start destination from network requests. Dismiss the splash screen as soon as it is safe to show the UI. Do not wait for a network response or a decorative animation to finish. When optimizing startup, measure [time to initial display and time to full display](https://developer.android.com/topic/performance/issues/launch-time) on the target device.
+- **Skeletons in Compose.** If only the color animates, read it during the [drawing phase](https://developer.android.com/develop/ui/compose/performance/bestpractices). For example, use `Modifier.drawBehind { drawRect(color.value) }` where `color` is a `State<Color>`. Reading `color.value` when building `Modifier.background(...)` subscribes the composition to color changes. Check that the animation stops once the content appears.
 
-## How to verify the design
+## Verify the interaction
 
-For the action you changed, compare a quick response, a noticeable delay, and a failure. Verify that feedback arrives in time, independent actions remain available, and users can continue after an error with their input intact. If requests can overlap, reproduce responses arriving in reverse order and check that the user’s latest intent wins. Distinguish observed behavior from assumptions based on a mockup or the code.
+Exercise the changed action with a fast response, a noticeable delay, and a failure. Check that the user gets feedback promptly, can still perform independent actions, and can continue after an error without losing input. If requests can overlap, deliver the responses in reverse order and verify that the UI reflects the user’s latest intent. Report what you observed separately from what you inferred from the mockup or code.

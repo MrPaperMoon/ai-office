@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-A facade gives the consumer higher-level operations and coordinates the calls that several underlying objects require.
+A facade exposes a higher-level operation and coordinates the calls to the underlying components.
 
-**Participants.** A publisher coordinates allocation of an upload URL, the upload itself, and confirmation. Each client owns one step.
+**Participants.** The publisher coordinates three clients. One allocates an upload URL, one uploads the clip, and the third confirms publication.
 
-Publishing a clip requires obtaining an upload URL, sending the content, and confirming the result. The facade gives the app a single publish operation.
+The app makes a single `publish` call. The facade obtains the upload target, sends the clip to that target, and passes the upload receipt to the catalog for confirmation.
 
-**Benefit.** Consumers can use the operation without knowing the call sequence or the formats of all three clients.
+**Benefit.** Callers can publish a clip without knowing the sequence of calls or the data formats of the three clients.
 
-**Cost.** The facade’s contract must describe partial success and retries. The example shows the successful path.
+**Cost.** The facade’s contract must explain what happens if only some steps succeed and which steps a retry repeats. This example covers the successful path.
 
 ## Pseudocode
 

@@ -1,26 +1,26 @@
-# Choosing how the app and server exchange data
+# Choosing a client-server interaction model
 
-In every model below, the app initiates the exchange. The device needs no public address for incoming requests. The choice depends on how long the user needs the result, who produces new data, and how long the user can wait for the next update.
+In all of these models the app initiates communication, so the device needs no publicly reachable address. Choose a model based on how long the user needs updates, which side produces new data, and how much delay the user can tolerate.
 
-## When individual responses are enough
+## When request-response works
 
 | Model | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| Single request and response (unary RPC in gRPC) | You need a snapshot at read time or the result of one command | There is no ongoing subscription. If the server returns all required fields, the client can display them immediately | A change on another device goes unnoticed until the next read or a separate notification |
+| Request-response (unary RPC in gRPC) | The client needs a snapshot of current state or the result of one command | No ongoing subscription. If the response includes all the required fields, the app can render it immediately | Changes made on another device remain invisible until the next read or a separate notification |
 | Short polling | A delay until the next poll is acceptable. The server already exposes the current state | You can reuse the existing read operation and poll only while the screen is visible | The client sends requests even when nothing changes. It may miss intermediate states between reads |
-| Long polling | Changes are rare but need to appear quickly. The server can wait for an event | The client can learn of a change immediately even if the gateway forwards only complete responses | A pending request consumes resources. The timeout must fit within the gateway’s limit |
-| [Asynchronous job](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply) | The user may close the screen before a long operation such as exporting a recording finishes | The client can use the job ID to retrieve the result later without keeping the original call open | Acknowledging the job only confirms receipt. Retrieving the status or result requires a separate operation |
+| Long polling | Changes are infrequent but must reach the UI quickly. The server can hold a request open until an event occurs | The app can receive updates promptly even through a gateway that buffers complete responses | Pending requests consume resources. The server’s wait time must fit within the gateway timeout |
+| [Asynchronous job](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply) | The user may leave the screen before a long operation, such as exporting a recording, finishes | The client can retrieve the result later by job ID without holding the original request open | Acceptance of a job only confirms receipt. The client needs a separate operation to fetch its status or result |
 
-With [long polling](https://www.rfc-editor.org/rfc/rfc6202.html#section-2), a change can occur between requests. If the server waits only for the next event, the screen will keep showing the old value. When the current value matters, it helps to have an operation that responds immediately if the server’s version differs from the one the client knows.
+In [long polling](https://www.rfc-editor.org/rfc/rfc6202.html#section-2), an update can occur after one response and before the next request. If the server only waits for a future event, the UI can stay stale indefinitely. For a current-state view, let the client send its last known version and have the server respond immediately if that version is out of date.
 
-## When a stream is needed
+## When to stream updates
 
 | Model | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| Server streaming | The app selects an object once and observes successive changes, such as a match score | New values arrive as they become available. Infrequent user commands can remain separate calls | The call stays open throughout observation. A gateway that buffers the entire response defeats the purpose of streaming |
-| Client streaming | The device sends a series of readings and the user needs one final calculation | The server can start processing before the last reading arrives. The client can avoid keeping the entire set in memory | A single final response cannot show intermediate results for each reading |
-| Bidirectional streaming | Both sides send messages independently within one session, as in voice input with partial transcripts | The user sees partial results while continuing to provide input | Both sides must agree on which part of the input a response refers to and how each side signals that it has finished sending |
+| Server streaming | The client selects a resource once and follows changes, such as the score of a match | Updates arrive as they happen. Infrequent user commands can use separate calls | The call stays open for the duration of the subscription. A gateway that buffers the entire response defeats the purpose of streaming |
+| Client streaming | The device sends a sequence of readings and the user needs a single aggregate result | The server can process readings as they arrive. The client need not buffer the entire set in memory | A single final response cannot provide intermediate results for individual readings |
+| Bidirectional streaming | Both sides send messages independently, as in speech recognition with partial transcripts | The user sees the transcript take shape while still speaking | The protocol must correlate each response with the right segment of input and define how each side signals the end of its stream |
 
-**What the user sees on opening the screen.** A feed of new events may need only messages sent after subscription. A scoreboard also needs the current score, even if nobody scores again. Receiving the score in the first message is convenient. Whether that happens depends on the contract of the specific [streaming method](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition).
+**Initial state on subscription.** An event feed may only need events that occur after the client subscribes. A scoreboard must also show the current score, even if neither team scores again. One option is to send the score as the first message. Specify this behavior in the [streaming method’s contract](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition).
 
-A screen that observes a local table sees someone else’s edit after the change is written to that table. If the message contains the full value, the client can write it immediately. An invalidation signal only tells the client that it may need to [read the data again](client-cache.md).
+If the UI observes a local database table, it sees an update from another device only after the client writes it to that table. A message containing the full value can be persisted immediately. An invalidation event tells the client to [fetch fresh data](client-cache.md) without supplying the replacement value.

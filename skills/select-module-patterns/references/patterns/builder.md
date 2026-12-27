@@ -2,15 +2,15 @@
 
 [Back to creational patterns](creational.md)
 
-A builder collects parameters or parts of an object and returns the finished product at the end. Callers can combine the steps in different ways.
+A builder collects the settings or parts of an object over several calls, then produces the finished object. Callers can combine the steps in different ways.
 
-**Participants.** The builder collects the team name and the limit. Once the caller invokes build, the component that runs the report receives a snapshot of those settings.
+**Participants.** The builder holds the selected team and the report limit. Calling `build` gives the code that runs the report a snapshot of those settings.
 
-The user builds a report request one step at a time and hands the completed value to the component that runs it. The builder owns the intermediate parameters.
+A user selects the mobile team and sets a limit of five. The builder keeps the intermediate settings until the user finishes configuring the request. Only the completed request goes to the report runner.
 
-**Benefit.** Named steps make the call site easy to read. The builder can validate the combination of parameters before returning the result.
+**Benefit.** Named steps make the call site easy to read. The builder can validate the combination of settings before returning the request.
 
-**Cost.** A second object needs a similar set of fields. A constructor is shorter for a couple of required parameters.
+**Cost.** The builder and the finished object have similar fields to maintain. For two required arguments, a constructor is usually shorter.
 
 ## Pseudocode
 

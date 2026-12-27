@@ -1,14 +1,14 @@
 # [Feature name]
 
-[If no independent journey is possible without clarification, use only “Return for clarification”. For independent journeys, start with “Goal” and identify the part that needs a decision.]
+[If every flow depends on a missing prerequisite, fill in only “Clarification needed”. If any flow can proceed independently, start with “Goal” and flag only the work that still needs a decision.]
 
-## Return for clarification
+## Clarification needed
 
 **The requirements are incomplete.** [Describe the user’s goal and the last step the current requirements allow.]
 
-**The journey stops here.** [Name the next required action, the missing prerequisite, and the consequence.]
+**First blocked step.** [Describe the next required action, the missing prerequisite, and the impact on the user’s goal.]
 
-**What the author needs to clarify.** [Ask one specific question about who will make this transition possible, where the necessary input comes from, and what action provides it.]
+**Question for the author.** [Ask how the missing prerequisite will be met. Who provides the input, where does it come from, and at which step does it become available?]
 
 ## Goal
 
@@ -18,9 +18,9 @@
 
 [Would meeting all the criteria below be enough to consider the task complete?]
 
-- **C1.** [State what must work, under what conditions, and which decision determines the outcome when rules overlap.]
+- **C1.** [Specify the conditions, expected behavior, and which rule takes precedence when several apply.]
 
-[For related criteria, specify an input where both rules apply, the order of precedence and its basis, and links to two BDD examples where one condition changes the result. If precedence is unknown, record the alternatives and the open question.]
+[For rules that can apply together, give a concrete input, explain which rule takes precedence and why, and link to two BDD scenarios where changing one condition changes the outcome. If precedence is unclear, record the alternatives and ask which should apply.]
 
 ## User journey
 
@@ -30,7 +30,7 @@
 
 ## Review for gaps and inconsistencies
 
-- **[Issue and related criterion or step].** [A specific case and possible outcomes.] [What this prevents you from accepting.] [What does the user need to decide?]
+- **[Ambiguity and affected criterion or step].** [Show the possible outcomes for a single input.] [Identify what cannot be verified.] [Ask which behavior the user expects.]
 
 [Check the participants’ questions against the criteria. For each question, say what remains open or link to the agreed rule and the user’s answer or explicit delegation that supports it. Keep team recommendations separate from confirmed scope.]
 
@@ -38,7 +38,7 @@
 
 ## BDD examples for business logic
 
-### E1. Rule under test — [business rule] (C1)
+### E1. [Business rule illustrated by this scenario] (C1)
 
 - **Given** [a specific initial state].
 - **When** [an action or event occurs].

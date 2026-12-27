@@ -1,4 +1,4 @@
-# From product decision to verification
+# From a product decision to verified behavior
 
 Use [Jira-flow](jira-flow.md) to choose the task type, links, owner, and transition. The sections below describe the work within each stage. For a confirmed bug, first [link the bug fix to the feature](jira-flow.md#registering-a-bug-fix). If research reveals a defect, keep the research conclusion and include it in the linked bug fix.
 
@@ -6,7 +6,7 @@ When working independently, communicate directly with the user. On a team, go th
 
 ## Restore project context
 
-For a new feature, first record the goal, scope, criteria, and BDD examples. Then prepare the project and module READMEs. For existing work, follow links from the README to the relevant area. If the user clarifies a decision, compare the old and new outcomes for the same input. Update the record of that decision and identify its consumers.
+For a new feature, start with the goal, scope, acceptance criteria, and BDD scenarios. Then prepare the project and module READMEs. For existing work, follow the README links to the affected feature. When the user clarifies a rule, compare the old and new outcomes for the same input. Update the rule where it is defined and identify everything that depends on it.
 
 When the user asks you to “continue” after a break, recover the agreed goal, the last verified result, the unfinished step, and any unanswered questions. Compare the agents’ notes with the user’s request. Resume the next unfinished part within the agreed scope. If only new team proposals remain, show them separately and finish reporting the completed work. Adding an item to your own plan does not authorize you to expand the scope.
 
@@ -19,29 +19,29 @@ Preserve the project’s established structure. If none exists yet, use the foll
 | `<module>/README.md` | Owners of data and decisions, operations and their guarantees, consumers, and links to related components. |
 | `docs/features/<feature>.md` | [Feature guide](../assets/feature-template.md) with screenshots, an entry point to the API reference, pseudocode, dependencies, a walkthrough, and the current status. |
 
-Keep each fact with its owner. Elsewhere, use a relative link to the relevant section. Mark a proposed operation as pending implementation. When resuming, check whether contracts still apply and which version of the behavior was last verified.
+Document each fact in one authoritative place and use relative links from other documents. Mark proposed APIs as pending implementation. When resuming work, check that the contracts still apply and establish which version of the behavior was last verified.
 
-The PO restores the shared context and [team chart](agent-team.md#save-the-team-chart-in-the-working-project). Each PM checks the stages of their tasks and the related decisions. Keep decisions, steps to reproduce the result, and expected outcomes in the project documents. Store assignments, run statuses, and [review materials](agent-team.md#review-materials) locally. Make sure readers can repeat the check from a clean copy of the repository.
+The PO reconstructs the shared product context and [team chart](agent-team.md#save-the-team-chart-in-the-working-project). Each PM reconciles the current status of their tasks with the decisions that affect them. Put the decisions, reproduction steps, and expected results in the project documentation. Keep assignments, agent run status, and [review materials](agent-team.md#review-materials) local. Readers must be able to repeat the verification from a clean checkout.
 
-## Record the expectation first
+## Define the expected behavior first
 
-Take one criterion, a specific initial state, and one action. Identify the visible result and the relevant state after the operation. Check boundary cases and overlapping conditions. For which input would two plausible solutions give different answers? Which part of the Then step would distinguish them?
+Choose one acceptance criterion, a specific initial state, and a single action. Specify what the user should see and which state must persist after the operation. Check boundary cases and combinations of conditions. What input would cause two plausible implementations to behave differently? Which assertion in the Then step would expose the difference?
 
 If there is no agreed rule and the choice changes the outcome for the user, describe both outcomes for the same input and [identify who decides](agent-team.md#decision-boundaries). Keep the confirmed part of the scenario and specify what depends on the answer. Neither an existing test nor a convenient implementation is enough to confirm a product hypothesis.
 
-## Document business logic with DDD
+## Document business logic before coding (DDD)
 
-Before implementing a rule change, describe the business operation in the feature document separately from screen transitions, network calls, and storage. Identify the decision owner, input, state, invariant, and possible outcomes. Show the order of checks, significant boundaries, state changes, and the reason for each return. In comments on the branches, explain why they differ and cite the criterion and example. Another person must be able to work out the outcome from this description without consulting Kotlin code or the expected result in the BDD example.
+Before changing a rule, describe the business operation in the feature document. Keep it separate from navigation, network calls, and persistence. Identify the component that makes the decision, its inputs, current state, invariants, and possible outcomes. Spell out the order of checks, boundary conditions, state transitions, and reason for each return. Explain each conditional branch in a comment that points to the relevant criterion and example. A reader must be able to compute the outcome without looking at the Kotlin implementation or the expected result in the BDD scenario.
 
 Write each operation as a separate `FUNCTION name(inputs) ... END FUNCTION` block. Use assignment `←` for calculations, `IF ... THEN ... ELSE ... END IF` for decisions, and `FOR EACH ... DO ... END FOR` when you need to iterate over a collection. Specify the exact exit condition and a `RETURN` for each outcome. Define values before reading them. State what changes in place and what gets copied. If a helper operation makes a business decision, explain its algorithm or link to its existing contract.
 
-A user journey, a list of calls, or a phrase such as “check constraints” leaves the decision to the reader. Verify that a reader can evaluate every condition and compute the result by hand for a specific input. Explain in a comment why the steps occur in this order and how that affects the result.
+A user journey, a list of calls, or an instruction to “check constraints” can still leave the business decision up to the reader. Include enough detail to evaluate every condition and compute the result by hand for a concrete input. Explain in a comment why the order of the checks matters and what would change if they ran in a different order.
 
 Link operations to specific contract sections in the step descriptions or in a table. If an experiment reveals a new constraint that affects the result, revisit the criterion, example, and pseudocode before introducing it. When analyzing existing code, clearly label any description reconstructed from the implementation.
 
-Open every link. Identify the provider, the required guarantee, and how the consumer uses it. For different outcomes, compare the data the consumer receives. If the consumer cannot distinguish its inputs, identify the missing information and the owner who can provide it. Distinguish calling an operation, owning a contract, and importing a type. A backlink in documentation alone creates no build dependency.
+Follow each link. Identify which component provides the operation, what it guarantees, and how the caller uses that guarantee. Compare the data the caller receives for outcomes it must distinguish. If two outcomes look identical to the caller, identify the missing information and which component can supply it. Calling an operation, owning its contract, and importing a type are distinct relationships. A link back to the caller in the documentation creates no build dependency.
 
-Follow the branches using the Given and When steps and compare the computed result with the recorded Then step. For interacting rules, the [PM checks the combined case with the PO](agent-team.md#when-to-check-in). Before implementation, show the user a short commented excerpt of the pseudocode, the input, and the result of the walkthrough directly in the message. Link to the full document. Report a manual walkthrough separately from running code. If the agreed rule is unambiguous, continue without waiting for approval.
+Start with the initial state in Given and the action in When. Trace the pseudocode by hand, then compare your result with Then. When rules interact, the [PM walks the PO through the combined case](agent-team.md#when-to-check-in). Before coding, include a short, commented excerpt of the pseudocode, the input, and the result of that comparison in the message to the user. Link to the full document. Report the walkthrough separately from any code you ran. If the agreed rule leaves no ambiguity, proceed without waiting for approval.
 
 ### Mirror stroke
 
@@ -81,37 +81,37 @@ If the meaning of the counter is undefined, ask the decision maker, “Cell 2 al
 
 After each change, compare the expected and observed results. Find the first decision that conflicts with the rule or evidence behind it. If several causes are plausible, choose a check that distinguishes them.
 
-| Observation | Local action |
+| Observation | What to change or check next |
 |---|---|
 | The expected outcome is undefined or two rules conflict | Route the question [according to the decision rules](agent-team.md#decision-boundaries). After the answer, update the criterion and dependent examples. |
-| The rule is clear, but an example misrepresents it or misses a combination | Refine the BDD example. Check related branches and verification steps. |
-| The example is unambiguous, but the pseudocode gives a different result | Correct the specific decision in the DDD pseudocode. Repeat the example and check adjacent branches. |
-| A component does not guarantee the necessary behavior | Check usage and the contract with the owner. Find consumers through links and code. |
+| The rule is clear, but an example misstates it or misses a combination of conditions | Correct the BDD scenario. Check the related code paths and verification steps. |
+| The BDD scenario is unambiguous, but the pseudocode gives a different result | Fix the decision that caused the mismatch in the pseudocode. Trace the same example and the alternative paths through that decision. |
+| A component does not guarantee what its caller needs | Check the call site and review the contract with its owner. Follow documentation links and search the code for other consumers. |
 | The test and example express different expectations | Compare the test data, action, and assertions with the BDD example. |
-| The test reproduces the agreed example, but the result is wrong | Locate the error in the business logic, data, presentation, or the connections between them. |
+| The test reproduces the agreed example, but the result is wrong | Isolate the fault in the business logic, data layer, presentation layer, or wiring between them. |
 | Repeating the same edit explained nothing | Reconsider the hypothesis, request the missing information, or run a different experiment. |
 
 If the chosen approach violates a confirmed constraint, record why you rejected it. Try a different implementation of the same operation and check it against the original example. Extend the review to neighboring components when their guarantees change.
 
 ## Implementation and verification
 
-Implement the agreed rule in Kotlin. Connect the necessary implementations in the data and presentation layers. Verify the result through the usual entry point. For parts that are still changing, build the project, run suitable existing checks, walk through the scenario manually, and show a demo. State what you observed with test doubles and what you reproduced with the real implementation. Keep the project’s existing checks. Do not remove or disable them to comply with a new policy.
+Implement the agreed rule in Kotlin and wire in the necessary data and presentation components. Exercise the feature through its normal entry point. For parts that are still evolving, build the project, run relevant existing checks, try the scenario manually, and demo it. Distinguish results observed with test doubles from those reproduced with the real implementation. Keep the project’s existing checks enabled even if the guidance for adding new tests differs.
 
 ### When to add an automated test
 
 After implementation, add a test only when all three conditions hold.
 
-1. The team has agreed on the rule in the business core. Its input and observable outcome are stable enough for the check to remain useful through upcoming changes. Replacing the UI, storage, or transport would leave the rule intact. Placing code in `domain` or `shared` alone guarantees nothing.
-2. There is a specific risk of a significant error, such as a double charge, an incorrect calculation, or a failure to give a blocking rule precedence. You can check the expectation through the core’s contract without specifying internal calls.
-3. Existing checks miss this risk. First see whether refining an existing test example would suffice.
+1. The business rule is agreed and stable. The same input and observable outcome will remain meaningful through the next changes, even if the UI, storage, or transport is replaced. A file’s location in `domain` or `shared` alone does not establish that the rule is stable.
+2. A specific, consequential failure is possible, such as charging twice, computing the wrong amount, or accepting an action that another rule should veto. You can verify the expected behavior through the public contract of the business logic without asserting the internal call sequence.
+3. Existing checks miss this risk. First see whether you can cover it by refining a case in an existing test.
 
 Choose the smallest example that distinguishes the outcomes. Do not create a test for every branch, class, BDD row, or edit. If any condition is missing, add no tests. The absence of a new test is not a defect in itself. Do not write automated tests, including screenshot or one-off tests, for experimental rules, code about to be rewritten, Compose, ViewModel, screen reducers, navigation, DI, DTOs, DAOs, SDKs, network adapters, or temporary stubs.
 
-In the [mosaic example](#mirror-stroke), a single call to `paint` in E3 checks for a partial stroke when the mirror cell is locked. If existing checks miss this case, verify that the operation rejects the stroke and leaves the entire strip unchanged. The question about the counter remains open. If you move a button, just open the screen, apply a stroke, and update the screenshot.
+In the [mosaic editor](#mirror-stroke), a bug could paint the tapped cell even though its mirror cell is locked. If existing tests miss that risk, one call to `paint` with the input from E3 is enough. Verify that the stroke is rejected and the entire strip stays unchanged. Leave the counter question open. If the change only moves a button, open the screen, apply a stroke, and update the screenshot.
 
 ## Business layer documentation
 
-For the same input, compare the pseudocode, the actual call, and the description in the generated HTML. If a reader cannot predict the result from the documentation, expand the contract. If the result differs from the criterion, fix the cause and repeat the check. Follow the [documentation guide](documentation.md) to build and deliver the reference.
+For one concrete input, compare the result predicted by the pseudocode, the return value of the actual call, and the contract in the generated HTML. If readers cannot predict the result, clarify the contract. If the behavior violates the acceptance criterion, fix the cause and repeat the check. Follow the [documentation guide](documentation.md) to build and deliver the reference.
 
 The following KDoc and signature describe [the same rule](#mirror-stroke). All types belong to the rules module.
 
@@ -119,12 +119,12 @@ The following KDoc and signature describe [the same rule](#mirror-stroke). All t
 /**
  * Paints the selected cell and its mirror image in one stroke.
  *
- * The center counts as one target. A lock on any target blocks the entire stroke.
- * Repeating the same color on an unlocked pair leaves [Applied.changed] empty.
+ * The center cell counts once. If any target is locked, [paint] returns [Blocked] without painting any cells.
+ * Applying the same color again to an unlocked pair leaves [Applied.changed] empty.
  *
- * @param strip the original strip. Its colors stay unchanged regardless of the outcome.
- * @param position the selected cell’s position from left to right, from 1 to 5.
- * @param color the color to apply to both targets.
+ * @param strip the input strip, which this function never modifies.
+ * @param position the selected cell’s one-based position, counted from the left (1 to 5).
+ * @param color the color to apply to every target.
  * @return [Applied] with a new strip, or [Blocked] if at least one target is locked.
  * @throws IllegalArgumentException if [position] is out of range.
  */
@@ -137,7 +137,7 @@ Show a call for position 2 in the guide and explain what happens when cell 4 is 
 
 As soon as the first agreed end-to-end scenario works, show it to the user before final packaging. Provide access to the demo and explain how to repeat the example. Identify the input, observed result, and limits of verification. Ask whether the result fits the user’s real scenario. If the answer changes a rule, show the options using the same example. Show an updated example if the result changes significantly.
 
-The PM runs the [Funnel](agent-team.md#funnel) during an interactive demo. Keep the participant’s unprompted feedback separate from the user’s answer.
+The PM runs the [Funnel usability check](agent-team.md#funnel) during an interactive demo. Keep the participant’s unaided feedback separate from the user’s decision.
 
 Continue independent checks while the user looks at the demo. The demo itself requires no pause or approval. An open product choice blocks only the work that depends on it. Respect explicit user preferences for feedback.
 
@@ -150,11 +150,11 @@ For every completed task, deliver a result the recipient can open, run, or verif
 | Requirements analysis | A requirements specification with criteria, BDD examples, and open questions. |
 | Research | A conclusion with observations, the verification method, and limitations. |
 | UX | A scenario with actions, interface states, and responses to errors. |
-| Design | A diagram of modules and contracts or a description of operations with the rationale for decisions. |
-| Developing or fixing an Android app | The APK containing the change, the build variant, and a short verification scenario. |
+| Technical design | A diagram of modules and contracts or a description of the operations and the rationale for the design. |
+| Android feature or bug fix | The APK containing the change, its build variant, and a short set of steps to verify the behavior. |
 | Library development | A library build in the project’s usual format and an example call. |
 | Product documentation for a Kotlin feature | A [verified ZIP of the Dokka reference](documentation.md#build-and-deliver-the-dokka-reference) and a link to the guide. |
-| Review | A conclusion and evidence for each criterion in chat or in the PR description. [Internal reports](agent-team.md#review-materials) stay local. |
+| Review | Findings and supporting evidence for each criterion, shared in chat or in the PR description. [Internal reports](agent-team.md#review-materials) stay local. |
 
 Link directly to each file you prepared and identify what to check in it. For work without edits, the analysis or diagram in chat is the result. If you could not produce a deliverable, state what is missing, why, and what you verified. Leave that part incomplete.
 
@@ -173,6 +173,6 @@ When handing over a working product, the PO shows one complete journey from the 
 1. Explain the goal, what to open or install, and what is needed to run it.
 2. Walk through one example from input to visible result. Show what the person does, what the system does automatically, which data passes between stages, and where to find the result.
 3. Explain how to repeat the example and recognize success. Link to the [deliverables](#deliverables) and README with screenshots, and give the rebuild command. If there are multiple modes, explain when and how to switch between them.
-4. Show a significant boundary case, a refusal, and how the user can recover. Distinguish observations from expectations and plans. Then report the acceptance results.
+4. Show a meaningful edge case, what happens when the operation is rejected, and how the user can recover. Distinguish observed behavior from expectations and future plans. Then report which acceptance criteria were met.
 
-Use Markdown by default. A chat response is enough for a short example. For a complex path, put the presentation in a `.md` guide with actual screenshots and give a direct link. Avoid duplicating an existing guide. Create PowerPoint or other slides only if the user explicitly requests them. Check that a person can repeat the path without the chat history. An early demo requesting feedback remains a separate stage.
+Use Markdown by default. A short walkthrough can go directly in chat. For a more involved workflow, link to a `.md` guide with screenshots of the working product. Reuse an existing guide if it already covers the workflow. Prepare PowerPoint or other slides only on explicit request. Check that the reader can reproduce the example without the chat history. Keep the earlier demo and request for feedback separate from the final walkthrough.

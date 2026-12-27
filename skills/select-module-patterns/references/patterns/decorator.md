@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-A decorator implements the same contract as the component it wraps and adds behavior before or after a call.
+A decorator implements the same interface as the component it wraps and adds behavior before or after delegating a call.
 
-**Participants.** A counting reader wraps the underlying source and records every call to read.
+**Participants.** A counting reader wraps the document reader. On each call it increments a counter and then delegates the read.
 
-The decorator counts how often a document is read. The wrapper and the original client support the same read contract.
+A caller requests document “A” through the usual reader interface. The wrapper counts the call and returns the underlying reader’s result.
 
-**Benefit.** You can add the behavior at the composition root and combine it with other wrappers.
+**Benefit.** You can add the counter at the composition root and combine it with other wrappers.
 
-**Cost.** Nesting order affects the result. A counter outside the cache includes hits. A counter inside it sees only misses.
+**Cost.** Wrapper order changes what you measure. A counter outside a cache counts hits and misses. A counter behind the cache sees only misses.
 
 ## Pseudocode
 

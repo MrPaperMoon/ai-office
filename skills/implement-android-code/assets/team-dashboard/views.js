@@ -92,7 +92,7 @@ export class Dashboard {
       : button("demo", "", "Demo", "sample-mark", 'aria-label="Open demo"');
     return `<h1>${pages[this.view.page]}</h1><div class="sample-line">
       ${this.demo ? '<span class="demo-label">Demo</span>' : ""}
-      ${time ? `<span class="hour" title="Snapshot time">${ico("time")}${time}</span>` : ""}
+      ${time ? `<span class="hour" title="Last updated">${ico("time")}${time}</span>` : ""}
       ${switcher}</div>`;
   }
 
@@ -120,11 +120,11 @@ export class Dashboard {
   intro() {
     const recorded = this.data.mode === "legacy";
     const copy = recorded
-      ? "Viewing the team.md log. Entries without an explicit status do not show whether an agent is currently running."
+      ? "This view shows entries from team.md. If an entry has no status, AI Office can’t tell whether the agent is running."
       : "Once the PO adds data to team.md, you’ll see who’s working on each task, what’s holding it up, and any open questions.";
     return panel(empty("team", text(this.data.project), copy,
       button("copy", "", "Copy prompt for Codex", "main-action")), "intro") +
-      panel(empty("answers", "How it works", "The podcast demo has seven agents and two questions. Your choices stay in this tab.",
+      panel(empty("answers", "How it works", "Try making two decisions for a team of seven agents building a podcast app. Your choices stay in this tab.",
         button("demo", "", "Try the demo" + icon("next"), "soft-action")), "intro");
   }
 
@@ -132,7 +132,7 @@ export class Dashboard {
     const q = this.question;
     if (!q) {
       const records = this.data.mode === "legacy";
-      return panel(empty("done", records ? "No dashboard questions in the log" : "No decisions needed yet",
+      return panel(empty("done", records ? "No questions in the team log" : "No decisions needed yet",
         records ? "To make decisions here, ask the PO to add questions to team.md."
           : "When the team needs a decision, you’ll see the options here and what each one would change.",
         records ? button("copy","","Copy prompt for Codex","main-action")
@@ -151,7 +151,7 @@ export class Dashboard {
        <span class="caption">${text(o.effect)}</span></span>`, "option", pressed(index === j))).join("");
     const advice = q.advice ? `<div class="tip">${ico("bulb")}<span><b>PO recommendation</b><br>${text(q.advice)}</span></div>` : "";
     const saved = this.demo ? "Demo choice saved in this tab." :
-      "Reply saved for the PO. The status will change when the team updates the task.";
+      "Your reply is saved. The PO will update the task after reviewing it.";
     const body = confirmed
       ? `<div class="answer-info"><span class="caption">Decision saved · ${clock(q.answer.at, this.demo)}</span>
         <b>${text(q.options[j].label)}</b></div>${tip("ok", saved)}`
@@ -341,7 +341,7 @@ export class Dashboard {
     const actions = question ? button("question", question.id,
       (question.answer ? "View decision" : "Reply") + icon("next"), "main-action") : "";
     const notice = this.data.mode === "legacy"
-      ? tip("time", "This is a team.md entry. The current run status is unknown.")
+      ? tip("time", "This is a team.md entry. The agent’s current status is unknown.")
       : status === "answered" ? tip("ok", "Reply saved. Waiting for the PO to update the task.") : "";
     const stage = task.stage ? `<div class="caption">${text(task.stage)}</div>` : "";
     const facts = assignments + events + (task.next && task.state !== "done" ? fact("open", text(task.next)) : "");

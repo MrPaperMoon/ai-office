@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-Each element type passes itself to the appropriate visitor method. The operation depends on both the concrete element and the visitor in use.
+Each element passes itself to the visitor method for its concrete type. The operation that runs depends on both the element type and the visitor.
 
-**Participants.** Text and numeric cells implement the accept method. The Preview visitor formats both kinds of cell.
+**Participants.** Text and numeric cells each implement `accept`. The `Preview` visitor knows how to format both kinds of cells.
 
-A document editor contains text and numeric cells. Each cell accepts a visitor and calls the visitor operation for its concrete type.
+To render a document preview, the editor passes a visitor to each cell. A text cell calls the visitor’s text method, which returns its contents. A numeric cell calls the number method, which converts its value to a string.
 
-**Benefit.** You can add a new operation over known types as a separate visitor. All the code for a given formatting task stays together.
+**Benefit.** You can add an operation over the existing cell types by writing another visitor. All the formatting logic for a given purpose stays together.
 
-**Cost.** Adding a cell type changes the visitor contract and every implementation. Visitors need access to the elements’ data.
+**Cost.** Adding a cell type requires updating the visitor interface and every implementation. Visitors also need access to the relevant cell data.
 
 ## Pseudocode
 

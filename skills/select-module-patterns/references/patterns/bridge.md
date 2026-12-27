@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-An abstraction holds an implementation through a contract. Extensions to the abstraction’s behavior can evolve independently of concrete implementations.
+A Bridge separates an abstraction from its implementation. The abstraction holds a reference to the implementation through an interface, so the two can evolve independently.
 
-**Participants.** Standard and urgent notices control the message content. The channel determines how to deliver it.
+**Participants.** A notice determines the message content, including whether to mark it urgent. A delivery channel decides where the message goes.
 
-Notice format (standard or urgent) and delivery channel (screen or log) vary independently. The notice receives a channel through a contract.
+The same urgent notice can appear on screen or go to a log. The notice receives a channel through a common interface, so choosing the format is independent of choosing the destination.
 
-**Benefit.** Adding a channel requires no new subclass for each format.
+**Benefit.** You can add a delivery channel without creating a subclass for every notice format.
 
-**Cost.** The implementation needs a stable set of basic operations. With only one dimension of variation, this split makes the call more complicated.
+**Cost.** The channel interface needs a stable set of basic operations. If only one aspect varies, the extra layer can make a simple call harder to follow.
 
 ## Pseudocode
 

@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-A proxy accepts calls through the original object’s contract and controls access to that object. Here it does so by deferring creation.
+A proxy implements the same interface as another object and controls access to it. This example uses a virtual proxy to defer construction.
 
-**Participants.** The client uses Covers. LazyCovers keeps the real catalog after the first request.
+**Participants.** The caller depends on `Covers`. The `LazyCovers` proxy holds a factory and retains the real catalog after the first request.
 
-A cover catalog is expensive to create. A virtual proxy accepts requests through the same contract and creates the real catalog on the first read.
+A catalog of cover images is expensive to create. When a caller first asks for a title, the proxy creates the catalog and forwards the request. Subsequent reads reuse that catalog.
 
-**Benefit.** Wiring through DI is inexpensive for consumers that may never need a cover.
+**Benefit.** Injecting the proxy is cheap. Callers that never request a cover avoid the cost of constructing the catalog.
 
-**Cost.** Creation time and any initialization errors surface on the first read. Concurrent access requires coordinated initialization. This example is single-threaded.
+**Cost.** The first read incurs the delay and can fail if initialization fails. If several callers can access the proxy concurrently, coordinate initialization. This example is single-threaded.
 
 ## Pseudocode
 

@@ -28,7 +28,7 @@ async function fetchLocal(url, options = {}) {
     headers: { ...apiHeaders, ...options.headers } });
   if (res.ok || res.status === 304) return res;
   const body = await res.json().catch(() => ({}));
-  const error = new Error(body.error || "Data unavailable. Check the project.");
+  const error = new Error(body.error || "Couldn’t load the project data. Check the project folder.");
   error.status = res.status;
   throw error;
 }
@@ -39,7 +39,7 @@ async function loadPreview() {
   if (!image) return;
   const missing = () => {
     image.replaceWith(Object.assign(document.createElement("span"), {
-      textContent: "Screenshot unavailable. Check the file in previews.",
+      textContent: "Can’t load the screenshot. Check the file in .codex-agents/previews/.",
     }));
   };
   try {
@@ -134,7 +134,7 @@ async function refresh(force = false) {
     if (id !== requestId) return;
     root.dataset.stale = "true";
     const reason = error.status ? error.message : "Can’t connect to the local dashboard.";
-    message(reason + (ui ? " Showing the last available version." : " Reconnecting…"), true);
+    message(reason + (ui ? " Showing the last known task status." : " Reconnecting…"), true);
     if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Checking the project</h2>
       <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="demo">Open demo</button></div></section>`;
   }
@@ -169,7 +169,7 @@ async function submit() {
     clearDraft();
     announce.textContent = demo ? "Demo choice saved." : "Reply saved for the PO.";
   } catch (error) {
-    message(error.status ? error.message : "Couldn’t confirm the save. Checking the current status.");
+    message(error.status ? error.message : "Couldn’t verify that your reply was saved. Checking for updates…");
     if (error.status === 409) clearDraft();
   } finally {
     view.saving = false;
@@ -179,8 +179,8 @@ async function submit() {
 }
 
 async function copyPrompt() {
-  const prompt = "Use $implement-android-code. Update AI Office to reflect the actual assignments in this project. " +
-    "Keep the existing team.md entries. Include assignees, stages, reasons for delays, known timestamps, and open questions with options. " +
+  const prompt = "Use $implement-android-code. Update AI Office with the current agent assignments for this project. " +
+    "Preserve existing entries in team.md. Include assignees, workflow stages, reasons for delays, known timestamps, and options for each open question. " +
     "Check for replies with --answers. Do not start any new agents.";
   try {
     await navigator.clipboard.writeText(prompt);

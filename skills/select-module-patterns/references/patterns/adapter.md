@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-An adapter implements the consumer’s contract and translates calls and data into the form the existing implementation expects.
+An adapter implements the interface a caller expects and translates between that interface and an existing implementation.
 
-**Participants.** A scheduler uses a port that expresses delays in milliseconds. The adapter reads the delay from a driver that reports seconds and converts it to milliseconds.
+**Participants.** The scheduler reads delays in milliseconds through a port. A device driver reports whole seconds. The adapter implements the port and handles the unit conversion.
 
-The scheduler’s port expects a delay in milliseconds, while the driver provides whole seconds. The adapter implements the port, calls the driver, and converts the result.
+The driver returns a delay of three seconds. The adapter calls the driver, multiplies the result by 1,000, and returns 3,000 milliseconds to the scheduler.
 
-**Benefit.** The scheduler keeps its contract when you replace the driver.
+**Benefit.** You can replace the driver without changing the scheduler’s contract.
 
-**Cost.** Conversion may lose precision. Check error formats and units at the boundary.
+**Cost.** Conversions can lose precision. Check the units and how errors are represented on both sides of the adapter.
 
 ## Pseudocode
 

@@ -1,12 +1,12 @@
-# Important notes
+# Pinning notes
 
-This sample project shows how a user pins important notes in a local session and gets feedback after each command.
+This sample follows the Pin command through a single local session. It shows how the user can tell whether a note was pinned, was already on the list, or could not be added because the list was full.
 
-The current feature is [Pin](docs/features/pin-note.md). Its [status and next step](docs/features/pin-note.md#status) are recorded alongside the feature description.
+Start with the [Pin feature](docs/features/pin-note.md). Its [status and next step](docs/features/pin-note.md#status) explain where to resume development.
 
 ## How the rule works
 
 1. The [requirements](docs/requirements.md) define the scope and three acceptance criteria. The [six BDD examples](docs/requirements.md#bdd-examples) specify the expected message and note order for each action.
-2. The [command model](docs/features/pin-note.md#command-model) and [pseudocode](docs/features/pin-note.md#pseudocode) show which branch applies to each example.
-3. The [notes module](notes/README.md) describes the proposed operations. The [relationships between operations](docs/features/pin-note.md#relationships-between-operations) show which operation maintains the order, which determines the outcome, and which selects the message.
-4. The [manual walkthrough](docs/features/pin-note.md#manual-walkthrough) shows the result of each example and two errors you can catch independently by checking the message and the order.
+2. Follow the [command model](docs/features/pin-note.md#command-model) and [pseudocode](docs/features/pin-note.md#pseudocode) to see which condition determines the outcome in each example.
+3. The [notes module](notes/README.md) defines the proposed API. The [call flow](docs/features/pin-note.md#how-the-operations-work-together) shows how the session, the pinning rule, and the message function divide responsibility for storing the list, deciding the outcome, and displaying the right text.
+4. The [manual walkthrough](docs/features/pin-note.md#manual-walkthrough) traces all six examples. It shows how the list can be correct while the message is wrong, and vice versa.

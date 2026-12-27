@@ -40,21 +40,21 @@
   "tasks": [
     {
       "id": "CAT-12",
-      "title": "Filter on launch",
+      "title": "Filter on app launch",
       "stage": "Analysis",
-      "note": "Waiting for a rule for a fresh launch. NAV-7 already covers returning from the details screen.",
-      "next": "Lyra will update the launch criterion and add an example to the requirements.",
+      "note": "Which filter should appear when the app reopens? NAV-7 covers navigating back from a detail screen.",
+      "next": "Lyra will update the acceptance criterion for app launch and add an example to the specification.",
       "state": "ask",
       "history": [
         {
           "at": "2026-01-15T13:45:00Z",
           "state": "work",
-          "text": "Reviewed the existing catalog scenarios."
+          "text": "Reviewed the current catalog flows."
         },
         {
           "at": "2026-01-15T14:12:00Z",
           "state": "ask",
-          "text": "Raised the question about a fresh launch."
+          "text": "Asked which filter to show when the app reopens."
         }
       ]
     },
@@ -62,28 +62,28 @@
       "id": "SLP-4",
       "title": "Sleep timer",
       "stage": "UX",
-      "note": "Seven minutes of the episode remain when the timer goes off.",
-      "next": "Orion will show the player state and send the mockup to the analyst.",
+      "note": "The sleep timer expires with 7 minutes left in the episode.",
+      "next": "Orion will show how the player looks when the timer expires and share the mockup with the analyst.",
       "state": "ask",
       "history": [
         {
           "at": "2026-01-15T13:57:00Z",
           "state": "work",
-          "text": "Prepared two player states."
+          "text": "Prepared mockups of both player states."
         },
         {
           "at": "2026-01-15T14:23:00Z",
           "state": "ask",
-          "text": "Confirming when playback should stop."
+          "text": "Asked when playback should stop."
         }
       ]
     },
     {
       "id": "QA-21",
-      "title": "Back navigation check",
+      "title": "Check the filter on return",
       "stage": "Verification",
-      "note": "The emulator has an older version. Testing the fix requires APK #184.",
-      "next": "Pix will check whether Favorites stays selected when returning from the details screen.",
+      "note": "The emulator is running an older build. Pix needs APK #184 to verify the fix.",
+      "next": "Pix will check that Favorites is still selected after navigating back from a detail screen.",
       "state": "block",
       "history": [
         {
@@ -102,7 +102,7 @@
       "id": "BLD-18",
       "title": "Build APK #184",
       "stage": "Build",
-      "note": "Byte is building the debug version with the fix for returning to a filtered list.",
+      "note": "Byte is building the debug APK with the fix that preserves the list filter on back navigation.",
       "next": "Byte will send the APK to Pix for testing.",
       "state": "work",
       "history": [
@@ -122,8 +122,8 @@
       "id": "REV-8",
       "title": "Review the fix",
       "stage": "Technical review",
-      "note": "Reef is checking the fix against the back navigation criterion. The review can continue while the app builds.",
-      "next": "Reef will also check what happens when the user switches sections.",
+      "note": "Reef can review the back navigation fix against the acceptance criterion while the APK builds.",
+      "next": "Reef will also check what happens when the listener switches sections.",
       "state": "work",
       "history": [
         {
@@ -150,9 +150,9 @@
     },
     {
       "id": "NAV-8",
-      "title": "Return to the filtered list",
+      "title": "Preserve the list filter",
       "stage": "Bug fix",
-      "note": "Favorites stays selected when the listener returns from the details screen. Relaunch behavior is a separate question in CAT-12.",
+      "note": "Navigating back from a detail screen now keeps Favorites selected. CAT-12 covers reopening the app.",
       "state": "done",
       "history": [
         {
@@ -163,7 +163,7 @@
         {
           "at": "2026-01-15T14:16:00Z",
           "state": "done",
-          "text": "Sent the changes for a build and review."
+          "text": "Submitted the fix for build and code review."
         }
       ]
     },
@@ -171,14 +171,14 @@
       "id": "NAV-7",
       "title": "Feature acceptance",
       "stage": "Acceptance",
-      "note": "Acceptance requires the result of an on-device check and a code review verdict.",
-      "next": "After both checks, the PO will verify the return to Favorites against criterion C2.",
+      "note": "To accept the feature, we need both the device test result and the code review findings.",
+      "next": "The PO will check both results against C2. Favorites must still be selected on return.",
       "state": "block",
       "history": [
         {
           "at": "2026-01-15T14:16:00Z",
           "state": "block",
-          "text": "Waiting for both checks on the same version."
+          "text": "Waiting for both checks to run against the same build."
         }
       ]
     }
@@ -206,7 +206,7 @@
       "from": "QA-21",
       "to": "NAV-7",
       "type": "blocks",
-      "reason": "The return to Favorites needs confirmation on a device."
+      "reason": "QA must verify on a device that Favorites stays selected on return."
     },
     {
       "from": "REV-8",
@@ -218,7 +218,7 @@
       "from": "NAV-8",
       "to": "NAV-7",
       "type": "fixes",
-      "reason": "The filter reset when the listener returned from the details screen."
+      "reason": "Navigating back from a detail screen used to reset the filter."
     }
   ],
   "questions": [
@@ -226,7 +226,7 @@
       "id": "cat",
       "task": "CAT-12",
       "tab": "Filter",
-      "title": "What should open on the next launch?",
+      "title": "Which filter should the app show when it reopens?",
       "context": "The listener selects Favorites, closes the app, and opens it again.",
       "advice": "Keep the filter so the listener returns to the same list.",
       "options": [
@@ -244,13 +244,13 @@
       "id": "sleep",
       "task": "SLP-4",
       "tab": "Sleep timer",
-      "title": "When should the episode stop?",
-      "context": "The 20-minute timer goes off with 7 minutes left in the episode.",
+      "title": "When should playback stop?",
+      "context": "The 20-minute timer expires with 7 minutes left in the episode.",
       "advice": "Pause right away to stay within the 20 minutes the listener chose.",
       "options": [
         {
           "label": "Pause immediately",
-          "effect": "Playback pauses at 20 minutes."
+          "effect": "Playback pauses at 20:00."
         },
         {
           "label": "Finish the episode",

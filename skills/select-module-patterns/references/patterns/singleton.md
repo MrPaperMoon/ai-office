@@ -2,15 +2,15 @@
 
 [Back to creational patterns](creational.md)
 
-A singleton provides one access point to a single instance within a defined scope. In an app with multiple processes or class loaders, define that scope explicitly.
+A singleton provides a common point of access to one instance within a defined scope. In an app with multiple processes or class loaders, specify exactly where that guarantee holds.
 
-**Participants.** A module or type creates a shared registry. Clients receive the same reference.
+**Participants.** A module or type creates a shared tag registry and returns a reference to it on every request.
 
-Code running in one process uses one tag registry. The example checks that two lookups return the same instance.
+Callers in the same process need to use the same registry. The example checks object identity by comparing the references returned by two separate lookups.
 
-**Benefit.** Consumers share a consistent access point and a common object lifetime.
+**Benefit.** All callers access the registry the same way and share the same instance for its entire lifetime.
 
-**Cost.** A global dependency makes tests harder to isolate. Mutable fields need their own synchronization policy. If all you need is a shared lifetime, you can pass the instance through DI.
+**Cost.** A global dependency makes tests harder to isolate. You still need to synchronize access to mutable state. If you only need a shared lifetime, consider injecting the same instance into callers.
 
 ## Pseudocode
 

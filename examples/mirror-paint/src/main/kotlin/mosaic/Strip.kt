@@ -13,14 +13,14 @@ enum class Color {
  * One cell in the mosaic.
  *
  * @property color the current fill color.
- * @property locked whether to block the entire stroke if it targets this cell.
+ * @property locked whether targeting this cell blocks the entire stroke.
  */
 data class Cell(val color: Color = Color.WHITE, val locked: Boolean = false)
 
 /**
- * A snapshot of five cells, numbered from 1 to 5 from left to right.
+ * A snapshot of five cells. Positions run from 1 on the left to 5 on the right.
  *
- * @param cells the initial cells. Later changes to the list do not affect the snapshot.
+ * @param cells the cells to copy into the snapshot. Later changes to the list have no effect.
  * @throws IllegalArgumentException if the list does not contain exactly five cells.
  */
 class Strip(cells: List<Cell>) {
@@ -31,7 +31,7 @@ class Strip(cells: List<Cell>) {
     }
 
     /**
-     * Returns the cell at [position], from 1 to 5.
+     * Returns the cell at the one-based [position] (1 to 5).
      * @throws IndexOutOfBoundsException if the position is outside the strip.
      */
     operator fun get(position: Int): Cell = snapshot[position - 1]

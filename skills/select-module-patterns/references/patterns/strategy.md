@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-The context receives an algorithm through a shared contract. You can substitute another algorithm when wiring the objects while keeping the context’s public operation unchanged.
+A context delegates an algorithm to a strategy through a common interface. You can choose a different strategy when wiring the objects together without changing the context’s public API.
 
-**Participants.** The repository is the context. The CacheFirst and Refresh policies decide how to use the supplied network and database clients.
+**Participants.** The repository is the context. The `CacheFirst` and `Refresh` strategies decide when to call the network client and when to read or update the database.
 
-The repository takes a network client, a local database client, and a cache policy in its constructor. Its caller sees one read operation. This example has one resource. The database row initially contains “old”, and the network client returns “fresh”.
+Both repositories expose the same read operation. Their constructors receive the same network and database clients but different cache policies. The example uses one resource. Its database row starts with the value “old” and the network returns “fresh”.
 
-**Benefit.** CacheFirst returns a cached value from the database on a hit and populates the database on a miss. Refresh always reads from the network and replaces the local value. You can swap the policy in DI and test it with the same two clients.
+**Benefit.** `CacheFirst` returns the stored value on a hit and fills the cache on a miss. `Refresh` always fetches from the network and overwrites the local value. Inject either policy and test it with the same clients. After a refresh, the next cache hit returns “fresh”.
 
-**Cost.** The policy contract must define how to handle misses, stale values, and errors. The example shows a successful read. In an application, add a resource key and the failure rule from the requirements.
+**Cost.** Define how each policy handles misses, stale values, and errors. The example covers successful reads. In an app, add the resource key and apply the failure behavior specified in the requirements.
 
 ## Pseudocode
 

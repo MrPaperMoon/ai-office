@@ -1,10 +1,10 @@
-# Document publication and repository boundaries
+# Publishing a document without creating duplicates
 
-Only the author can publish a document. The connection may drop after a local write or after the server processes the request. If the client retries the same publication, the server must receive the original ID.
+Only the author can publish a document. The connection can fail after the app saves a local record or after the server processes the request. When retrying the same publication, the client must send the original publication ID in either case.
 
-## Order of operations
+## Persist the key before sending the request
 
-For this exercise, use an immutable revision of a document. The external service accepts a repeated `put` with the same key without creating another publication. The repository receives a data store, a service implementation, and a key generator.
+In this example, the document revision is immutable. The publishing service treats the key passed to `put` as an idempotency key. Repeating the call with the same key creates no duplicate. Inject a document store, a publisher, and a key generator into the repository.
 
 ```kotlin
 data class Document(val id: String, val isAuthor: Boolean, val content: String,
@@ -38,18 +38,18 @@ class DocumentRepository(
 }
 ```
 
-The authorship check comes before key creation. If the local write fails, the client sends no request. If sending fails, the next call finds the previously stored value. The external service also checks the user’s permissions.
+The repository verifies authorship before generating a key. If the local write fails, the request never leaves the device. If the network call fails, the next attempt reads the saved key from the document. The service also checks the user’s permissions.
 
-## How to verify a partial failure
+## Reproduce a partial failure
 
-In a debug build, open the author’s draft. Interrupt the request after the key is saved locally but before the service writes the record. Record the key, reopen the document, restore connectivity, and try to publish again. Use the saved record and the service response to verify that the client used the same key and that only one publication exists. A fresh repository instance rules out dependence on a field of the previous instance.
+In a debug build, open a draft as its author. Interrupt publication after the app saves the key locally but before the service writes the record. Note the key. Reopen the document with a fresh repository instance, restore connectivity, and retry. Compare the stored record with the service response. Verify that the client reused the original key and the service created exactly one publication. Recreating the repository rules out a key held only in an instance field.
 
-An attempt to publish another author’s document should be rejected without creating a new publication. A demo with two users is enough for this check.
+Now try to publish the same draft as another user. Expect a rejection and no new publication. A demo with two accounts is enough for this check.
 
-## Where to draw the boundary
+## What belongs in the repository
 
-The composition root connects `Publisher` to an in-memory implementation in the debug configuration and to a network client in production. The rule for persisting the key stays in one place in both cases. If a public operation returns a row from a specific table, changing the storage schema will affect callers. In KMP, check the direction of imports against the operation’s own contracts. A `:app → :shared` dependency shows where code lives but cannot by itself tell you where the rule is enforced.
+In the composition root, bind `Publisher` to an in-memory implementation for debug builds and a network client for production. The repository enforces the same key persistence rule in both configurations. If its public API returns a database row, a schema change can force callers to change too. In KMP, trace the imports of the types in the operation’s contract. The dependency `:app → :shared` tells you where code lives. You still need to locate the code that enforces the rule.
 
-- A `Mutex` serializes calls within one instance, including the network wait. Multiple writers require atomic key assignment in shared storage.
-- A `CoroutineDispatcher` is useful for a blocking source. For example, an implementation can read through `withContext(dispatcher) { storage.contains(id) }`. Evaluate this choice independently of mutual exclusion.
-- A `CacheStrategy` makes sense when different read operations need to consult the network and cache in different orders. A test double for the service is enough to check the publication key.
+- The `Mutex` serializes calls on one repository instance. The lock stays held while the network call is in progress. Multiple writers must assign the key atomically in the shared store.
+- Use a `CoroutineDispatcher` when the data source blocks the calling thread. For instance, the implementation might read from storage via `withContext(dispatcher) { storage.contains(id) }`. Decide where to run blocking work separately from how to enforce mutual exclusion.
+- Consider a `CacheStrategy` if different reads require a different order of access to the cache and network. To test key reuse on publication, a test double for the publishing service suffices.

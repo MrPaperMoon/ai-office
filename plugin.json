@@ -2,14 +2,14 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "modern-android-patterns",
   "version": "2.0.0",
-  "description": "Build an Android or Kotlin Multiplatform feature, fix a bug, or test an idea with a demo. Describe the task in your own words, use examples to settle open questions, and try the result in the app.",
+  "description": "Build an Android or Kotlin Multiplatform feature, fix a bug, or test an idea in a working demo. Describe your goal in your own words, use examples to settle open questions, and try the result in the app.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Modern Android Patterns",
-        "shortDescription": "From an idea to a working demo for Android and KMP",
+        "shortDescription": "From an idea to a working Android or KMP demo",
         "category": "Productivity",
-        "defaultPrompt": "Use $implement-android-code. Check my request against the current state of the project. Show me an example of what will change for the user. If more than one outcome is possible, ask me to choose. During development, show me the first working demo as soon as I can try it. Before handing over the feature, tell me what you verified, what limitations remain, and how I can reproduce the result."
+        "defaultPrompt": "Use $implement-android-code. Compare my request with what the project does today. Walk me through an example of what will change for the user. If the same action could lead to different outcomes, ask me which one I want. Show me the first working demo as soon as I can try it. Before handing over the feature, tell me what you verified, what limitations remain, and how I can reproduce the result."
       }
     }
   }

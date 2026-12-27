@@ -2,15 +2,15 @@
 
 [Back to creational patterns](creational.md)
 
-The client asks an already configured instance to make a copy. The object’s type determines how to reproduce its state.
+The client asks an existing, configured object to copy itself. The object’s type determines how to reproduce its state.
 
-**Participants.** A template creates a draft with its own collection of tags.
+**Participants.** A template acts as the prototype. Its copy operation creates a draft with a separate list of tags.
 
-Copying a template yields a draft with its own tags. The template owns the copying rules, including how to copy mutable collections.
+The template starts with one tag. Adding a tag to the draft should leave the template unchanged. The template’s copy operation therefore copies the mutable list as well as the object that holds it.
 
-**Benefit.** The client receives a configured copy through a common contract without having to reconstruct it.
+**Benefit.** The client can request a configured copy through a common interface without knowing how to construct one.
 
-**Cost.** You must decide which fields to copy and which to share. A shallow copy that shares the tag list would let edits to one draft affect the other.
+**Cost.** Decide which fields to copy and which to share. A shallow copy of the template that retained the same mutable list would let edits to the draft change the original.
 
 ## Pseudocode
 

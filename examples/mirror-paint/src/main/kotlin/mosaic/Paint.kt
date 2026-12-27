@@ -3,13 +3,13 @@ package mosaic
 /**
  * Paints the selected cell and its mirror image in one stroke.
  *
- * Position 2 mirrors position 4. The center cell (3) counts as a single target.
- * A lock on any target blocks the entire stroke, even when the center is the only target.
- * Repeating the same color on an unlocked pair leaves [Applied.changed] empty.
+ * Selecting position 2 also targets position 4. The center cell (3) is its own mirror and counts once.
+ * If any target is locked, this function returns [Blocked] without painting any cells. This also applies to the center.
+ * Applying the same color again to an unlocked pair leaves [Applied.changed] empty.
  *
- * @param strip the original strip. Its colors stay unchanged regardless of the outcome.
- * @param position the selected cell’s position from left to right, from 1 to 5.
- * @param color the color to apply to both targets.
+ * @param strip the input strip, which this function never modifies.
+ * @param position the selected cell’s one-based position, counted from the left (1 to 5).
+ * @param color the color to apply to every target.
  * @return [Applied] with a new strip, or [Blocked] if at least one target is locked.
  * @throws IllegalArgumentException if [position] is out of range.
  * @sample samples.mirrorStroke

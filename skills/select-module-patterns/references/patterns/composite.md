@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-A leaf and a group implement the same contract. The group applies an operation to its children, which can include other groups.
+Leaves and groups implement the same interface. A group delegates an operation to its children, which can themselves be groups.
 
-**Participants.** A track holds a duration. A playlist sums the durations of its items through a shared interface.
+**Participants.** A track stores its own duration. A playlist asks each item for its duration and adds the results.
 
-A playlist can contain individual recordings and nested playlists. The same duration operation works on a leaf or on a node that traverses its children.
+A playlist contains a three-second track and another playlist with a four-second track. The outer playlist calls the same duration operation on both children. The nested playlist computes its own subtotal.
 
-**Benefit.** The client can calculate the duration of a tree of any depth through one contract.
+**Benefit.** The caller can ask for the total duration through one interface, regardless of how deeply playlists are nested.
 
-**Cost.** Define what each operation means for a group and for a leaf, and preserve the tree structure.
+**Cost.** Define what the operation means for both a leaf and a group, and keep the structure a tree.
 
 ## Pseudocode
 

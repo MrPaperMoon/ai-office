@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-The data owner creates a snapshot and knows how to restore it. The code managing history can treat the snapshot as a single value.
+The object that owns the data creates a snapshot and knows how to restore it. The code that manages undo history can store the snapshot as a single opaque value.
 
-**Participants.** The editor creates a snapshot of the text. The client keeps it until the edit is undone and then returns it to the editor.
+**Participants.** The editor captures the current text. The caller holds on to the snapshot and passes it back to the editor when the user requests an undo.
 
-The editor saves the current draft before a change. The history stores the snapshot and returns it to the editor for restoration.
+The editor takes a snapshot before changing the text from “draft” to “published”. Undo retrieves that snapshot from the history and asks the editor to restore “draft”.
 
-**Benefit.** The history can support undo without knowing the internal structure of the edited object.
+**Benefit.** The undo history can store and return snapshots without knowing how the editor represents a document internally.
 
-**Cost.** Large snapshots consume memory. The owner of the snapshot format determines retention and compatibility.
+**Cost.** Large snapshots consume memory. The owner of the snapshot format must decide how long to retain them and which versions are compatible.
 
 ## Pseudocode
 

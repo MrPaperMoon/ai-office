@@ -1,14 +1,14 @@
-# Refreshing data in one iteration
+# Refreshing rainfall readings by plot and date
 
-In this sample app, a gardener checks rainfall for a selected date. The source publishes readings by plot and sometimes corrects past readings. Forecasts and watering recommendations are under separate discussion.
+A gardener uses the app to check rainfall on a particular date. The data source publishes readings for each plot and sometimes corrects earlier measurements. Forecasts and watering recommendations are separate product discussions.
 
 ## Scope of verification
 
-In this iteration, the gardener opens a plot, chooses a past date, and refreshes the reading. The screen shows the rainfall in millimeters and the date of the observation. Switching plots displays data for the new plot. Forecasting and starting irrigation are outside the scope of the task.
+For this iteration, the gardener selects a plot and a past date, then refreshes the reading. The screen shows the date and rainfall in millimeters. Switching plots must show the newly selected plot’s data. Forecasting and starting irrigation are out of scope.
 
-- **C1.** After a successful refresh, save the reading for the combination of plot and date. It must remain available when the screen is closed and reopened.
-- **C2.** If the source is unavailable, show the last reading for that plot and date with a warning. If there is no previous reading, indicate that data is unavailable. A reading of 0 mm is a measured value.
-- **C3.** Save a late response for another plot under its own key. Keep the current selection unchanged.
+- **C1.** On a successful refresh, save the reading under the selected plot and date. Closing and reopening the screen must preserve that reading.
+- **C2.** If the source is unavailable, show a warning and the last saved reading for that plot and date. If there is no saved reading, show “No data” with the warning. A reading of 0 mm is a valid measurement.
+- **C3.** If a response arrives after the gardener switches plots, save the reading under the plot and date that were requested. Leave the current selection unchanged.
 
 ## BDD examples
 
@@ -19,6 +19,6 @@ All examples use the same date.
 | E1 · C1 | A has a saved reading of 4 mm | Refresh returns 0 mm | The screen shows 0 mm. Reopening A still shows 0 mm |
 | E2 · C2 | A has a saved reading of 4 mm | Refreshing A fails | The screen shows 4 mm and a warning |
 | E3 · C2 | Only A has data | Refreshing B fails | B shows “No data” and a warning |
-| E4 · C3 | A was requested, then B was selected with a reading of 1 mm | A response of 7 mm arrives for A | B still shows 1 mm. Returning to A shows 7 mm |
+| E4 · C3 | A refresh for A is in flight. The gardener switches to B, which shows 1 mm | The response for A arrives with 7 mm | B still shows 1 mm. Switching back to A shows 7 mm |
 
-Repeat E4 with two dates for the same plot. This catches a missing second part of the key. If the same plot and date can be refreshed concurrently, clarify separately which version takes precedence.
+Repeat E4 with two dates for the same plot to catch a key that omits the date. If two requests for the same plot and date can overlap, ask which response should take precedence.

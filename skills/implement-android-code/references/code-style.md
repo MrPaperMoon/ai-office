@@ -1,8 +1,8 @@
-# Declaration and modifier order in Kotlin
+# Ordering Kotlin declarations and modifiers
 
-## Class structure
+## Order of declarations in a class
 
-After the class header and primary constructor, place declarations in the following order. Skip any sections that do not apply.
+After the class header and primary constructor, group declarations in the following order. Skip any groups that do not apply.
 
 1. Properties in the order `private` → `protected` → `internal` → `public`.
 2. `init` blocks.
@@ -11,13 +11,13 @@ After the class header and primary constructor, place declarations in the follow
 5. Nested types, including `inner` classes.
 6. `companion object`.
 
-For an `override` with no explicit visibility modifier, use the visibility of the original declaration to determine its group. Keep overloads of the same function together.
+If an `override` omits the visibility modifier, use the visibility of the declaration it overrides to determine its group. Keep overloads of the same function together.
 
-Preserve initialization order even when that means departing from this layout. Property initializers and `init` blocks run from top to bottom. Moving a property across an `init` block can change class behavior.
+Preserve initialization order even if you have to depart from this layout. Property initializers and `init` blocks run from top to bottom. Moving a property across an `init` block can change how the class behaves.
 
 ## Related properties
 
-Place related properties together without a blank line, even when they have different visibility. Declare the mutable source first, immediately followed by the read-only property. Leave one blank line between unrelated properties or groups.
+Keep related properties together with no blank line between them, even if their visibility differs. Put the mutable backing property immediately before its read-only counterpart. Leave one blank line between unrelated properties or groups.
 
 ```kotlin
 private var searchJob: Job? = null
@@ -29,9 +29,9 @@ private val _query = MutableStateFlow("")
 val query = _query.asStateFlow()
 ```
 
-## When to use a region
+## When to use a folding region
 
-You can group related declarations in a collapsible `//region Name` … `//endregion` block even when they have different visibility. Name the block for the shared task. Start with functions called from outside, then place their helpers. For a pair of related properties, keeping them adjacent is enough.
+You can group related declarations in a collapsible `//region Name` … `//endregion` block even when their visibility differs. Name the region after the task the declarations perform together. Put the functions called from outside the class first, followed by their helpers. A pair of related properties only needs to sit together.
 
 ```kotlin
 //region Zoom
@@ -49,7 +49,7 @@ fun clearSelection() {
 }
 ```
 
-Here `changeZoom` stays next to both zoom commands. The group of public functions continues after `//endregion`. If several independent operations need a helper, keep it in the general `private` group.
+Here `changeZoom` stays next to the two commands that call it. The group of public functions resumes after `//endregion`. If a helper serves several unrelated operations, keep it with the other `private` functions.
 
 ## Declaration modifiers
 

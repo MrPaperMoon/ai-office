@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A request travels through a configurable sequence of handlers. Each handler decides whether to pass it on or finish processing with its own result.
+A request passes through a configurable sequence of handlers. Each handler can return a result immediately or pass the request to the next handler.
 
-**Participants.** The length and empty-string checks call the next handler only if they pass. The final handler accepts the request.
+**Participants.** One handler checks the length of a note and another checks for an empty string. Each forwards the text only if its check passes. The final handler accepts the note.
 
-Before a note is sent, several rules check the text in sequence. Each handler can reject the request or pass it on.
+Before sending a note, the app runs the checks in order. An empty string passes the length limit of ten characters but fails the next check. The final handler never sees it.
 
-**Benefit.** You can choose the rules and their order when wiring the chain and test the reason for the first rejection separately.
+**Benefit.** You can choose and order the checks when assembling the chain and test which check rejects a request first.
 
-**Cost.** The result depends on the order. Define what happens when a request reaches the end of the chain.
+**Cost.** The order of the checks affects the result. Define what happens when a request reaches the end of the chain.
 
 ## Pseudocode
 

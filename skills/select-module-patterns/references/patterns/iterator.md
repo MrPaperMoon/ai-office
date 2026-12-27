@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A cursor keeps track of the traversal position and returns the next item through a common protocol. The collection controls how independent cursors are created.
+An iterator tracks a position in a collection and provides a standard way to retrieve the next element. The collection creates independent iterators on request.
 
-**Participants.** An archive contains entries. Each request to iterate over it creates a cursor with its own position.
+**Participants.** The archive stores the entries. Each iterator over the archive keeps its own cursor.
 
-Several readers browse the same archive. Each needs a separate cursor to resume from its own position independently of the others.
+Two readers open the same archive. The first reads entry A and advances to B. The second can still start at A because advancing one cursor leaves the other untouched.
 
-**Benefit.** Clients use the iteration protocol to traverse the collection. Two traversals share no mutable index.
+**Benefit.** Callers use the same iteration protocol without sharing a mutable index.
 
-**Cost.** Define how traversal ends and what happens if the underlying collection changes. The example uses data that stays unchanged during traversal.
+**Cost.** Define how the iterator signals the end of the collection and what happens if the collection changes during iteration. In this example, the entries stay fixed.
 
 ## Pseudocode
 

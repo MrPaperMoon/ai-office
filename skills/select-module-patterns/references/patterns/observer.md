@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A publisher manages subscriptions and notifies registered observers of a change. The set of recipients depends on who subscribes.
+A publisher manages subscriptions and notifies all registered observers when something changes. The set of observers depends on who has subscribed.
 
-**Participants.** A player session calls both the screen and panel handlers for a single title change.
+**Participants.** The playback session publishes episode title changes. The player screen and the system panel each register a handler.
 
-The player informs subscribers that the title of an episode has changed. It keeps references to subscribers through one contract.
+When an episode title changes, the session emits one event. Both handlers receive the new title through the same callback contract.
 
-**Benefit.** The screen and system panel can subscribe independently. The publisher only needs to emit one event.
+**Benefit.** The screen and panel can subscribe independently. The publisher only needs to emit the change once.
 
-**Cost.** Tie each registration to the subscriber’s lifetime. Notification order and the execution thread matter for UI consistency.
+**Cost.** Keep each registration within its subscriber’s lifetime. To keep the UI consistent, decide in which order and on which thread notifications run.
 
 ## Pseudocode
 

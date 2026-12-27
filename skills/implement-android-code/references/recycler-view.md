@@ -1,10 +1,10 @@
-# RecyclerView row delegate
+# Delegating row binding in a RecyclerView
 
-The task is to place a static divider between two rows without adding a branch to the shared adapter. A delegate describes the layout and binding for a particular row. The adapter selects the delegate by position, creates a holder, and notifies the delegate when the row is unbound.
+Suppose you need a static divider between two rows without adding a special case to the shared adapter. Each row delegate specifies the layout and how to bind the row. The adapter looks up the delegate by position, creates a view holder, and notifies the delegate when its binding ends.
 
-## From position to layout
+## Map a position to a layout
 
-In this design, the XML resource ID serves as the view type. The base delegate allows binding to do nothing. A static item only needs to specify a resource.
+Use the XML layout resource ID as the view type. The base delegate provides a no-op binding method, so a static divider only needs to specify a layout.
 
 ```kotlin
 abstract class RowDelegate {
@@ -18,9 +18,9 @@ class DividerRow : RowDelegate() {
 }
 ```
 
-## Who receives the unbind event
+## Unbind the delegate that populated the view
 
-When a holder is reused, the position may already refer to another item. Keep a reference to the delegate that actually populated the view. This lets you remove handlers even when rebinding without an intervening call to `onViewRecycled`.
+By the time a holder is reused, the same position may refer to a different item. Store a reference to the delegate that last bound the view. That lets you remove its listeners even if the holder is rebound without a call to `onViewRecycled` in between.
 
 ```kotlin
 class Rows(
@@ -63,6 +63,6 @@ class Rows(
 }
 ```
 
-During a full bind, a text delegate sets every mutable field. On unbind, it cancels work owned by the row. The click handler must reference the current model. If the delegate changes, partial data from the previous row is insufficient.
+On a full bind, the text row delegate must set every field that can change. On unbind, it cancels any work scoped to the row. Clicks must act on the current model. When the delegate changes, discard the previous row’s payloads and perform a full bind.
 
-**Verification.** Insert `DividerRow()` between two rows. Scroll them off screen and back. Labels and actions must match the current items. Reuse one holder for two different rows of the same type. Check that the first received `unbind` and that tapping triggers only the second row’s action.
+**Test holder reuse.** Insert a `DividerRow()` between two rows. Scroll them off screen and back. Check that the labels and click actions match the current items. Bind two different rows of the same view type to one holder in succession. Verify that the first delegate receives `unbind` and that a tap triggers only the second row’s action.

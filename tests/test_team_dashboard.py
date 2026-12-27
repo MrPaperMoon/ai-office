@@ -282,7 +282,7 @@ NAV-8 · po/lead/android · Android · app/ · Restore the filter
         self.path.write_bytes(source.read_bytes())
         self.team.decide(self.selection(choice=1))
         answer, = replies(self.team.read())
-        self.assertEqual(("NOTE-1", "Add to the end"), (answer["task"], answer["answer"]))
+        self.assertEqual(("NOTE-1", "Pin to the bottom"), (answer["task"], answer["answer"]))
 
     def test_tracked_folder_rejected_even_with_ignore_rule(self):
         self.publish()

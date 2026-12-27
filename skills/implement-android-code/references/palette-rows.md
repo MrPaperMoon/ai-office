@@ -1,6 +1,6 @@
-# Palette rows in RecyclerView
+# Binding color swatches in a RecyclerView
 
-The sample palette contains color swatches and a static divider. Each row type specifies which XML layout to use and how to populate the resulting view. The adapter delegates binding to the current item.
+The sample palette contains color swatches and a static divider. Each row specifies an XML layout and how to bind its data to the inflated view. The adapter delegates binding to the item at the current position.
 
 ```kotlin
 sealed interface PaletteRow {
@@ -23,7 +23,7 @@ object Gap : PaletteRow {
 }
 ```
 
-In this example, the view type matches the layout ID. All rows of a given type must support the same method of creating a view holder.
+The adapter uses the layout resource ID as the view type. All rows with the same view type must be able to use a holder created the same way.
 
 ```kotlin
 class PaletteAdapter(private val rows: List<PaletteRow>) :
@@ -45,6 +45,6 @@ class PaletteAdapter(private val rows: List<PaletteRow>) :
 }
 ```
 
-Bind a selected “Ochre” swatch to a holder, then bind an unselected “Indigo” swatch to the same holder. Both the label and the selection state must change. A condition that only sets `isSelected` to true would leave the second row looking selected.
+Bind a selected “Ochre” swatch, then reuse the same holder for an unselected “Indigo” swatch. Check both the label and the selection highlight. If the binding code only ever sets `isSelected` to true, Indigo will inherit Ochre’s highlight.
 
-Insert a `Gap` between the swatches and check the types at all three positions. The divider has its own layout, so it never receives a swatch holder. This version uses a fixed list. If the data changes, also verify binding after reordering and check that any handlers you added are reset.
+Insert a `Gap` between the swatches and check the view type at all three positions. The divider has its own layout, so RecyclerView never gives it a holder inflated for a swatch. This example uses a fixed list. For a mutable list, also test rebinding after reordering and check that any listeners you add are cleared when the holder is reused.

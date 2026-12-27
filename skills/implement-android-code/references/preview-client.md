@@ -1,10 +1,10 @@
-# Thumbnail generation client
+# Wrapping a thumbnail SDK in a cancellable client
 
-The sample SDK renders a thumbnail from a sketch number. The first call may return “Busy”. This example allows one retry after a short pause. Selecting another sketch cancels the previous operation.
+The sample SDK takes a sketch number and renders a thumbnail. If the first call returns “Busy”, the app can retry once after a short delay. Selecting another sketch cancels the previous request.
 
-## SDK boundary
+## Adapt a single callback to a suspending function
 
-The SDK takes one result handler per call and returns a cancellation handle. `Ready` contains the finished thumbnail, `Busy` means the SDK is temporarily busy, and `Invalid` signals an input error. Assume that cancellation is thread-safe and that the SDK releases the handler on completion or cancellation.
+Each SDK call takes a result callback and returns a cancellation handle. A `Ready` response carries the thumbnail. `Busy` means the SDK is temporarily unavailable, and `Invalid` means the input is invalid. Assume that cancellation is thread-safe and that the SDK releases the callback when the call completes or is canceled.
 
 ```kotlin
 suspend fun PreviewClient.render(sketch: Int): Reply =
@@ -14,9 +14,9 @@ suspend fun PreviewClient.render(sketch: Int): Reply =
     }
 ```
 
-This example uses `kotlin.coroutines.resume`. The SDK contract guarantees a single call to the handler. If the actual SDK also reports progress, use a different contract that supports multiple events.
+The client uses `kotlin.coroutines.resume` because the SDK promises to invoke the callback only once. If the real SDK also reports progress, use a contract that can deliver multiple events.
 
-## Who owns the retry
+## Decide when to retry
 
 ```kotlin
 suspend fun loadPreview(
@@ -31,16 +31,16 @@ suspend fun loadPreview(
 }
 ```
 
-The client wraps the SDK call in a suspending function. The loading operation decides when to retry. In production code, `pause` uses a cancellable delay. In a debug build, you can extend the pause manually. The screen owner cancels the previous work when the selection changes and accepts results only for the current request.
+The client exposes the SDK call as a suspending function. The loading operation retries only when the first reply indicates that the SDK is busy. In production, `pause` uses a cancellable delay. In a debug build, you can extend that delay manually. When the selection changes, the screen’s state owner cancels the previous job and accepts only results for the current request.
 
-## Verification with a test double
+## Test the retry policy with a fake client
 
-| Responses or event | SDK calls | Result |
+| SDK replies or user action | SDK calls | Expected outcome |
 | --- | --- | --- |
-| Ready immediately | 1 | Thumbnail without waiting |
-| Invalid sketch | 1 | Error without retry |
-| Busy, then ready | 2 | Thumbnail after one pause |
-| Busy twice | 2 | Busy, no further attempts |
-| Selection changes during the pause | 1 for the previous sketch | The retry for the previous sketch is canceled |
+| Ready on the first call | 1 | Show the thumbnail immediately |
+| Invalid sketch | 1 | Report an error without retrying |
+| Busy, then ready | 2 | Show the thumbnail after one delay |
+| Busy on both calls | 2 | Return the second busy response and stop |
+| User selects another sketch during the delay | 1 for the original sketch | Cancel the pending retry for the original sketch |
 
-As a separate check, stop work during the first call and verify that the client cancels it through the handle. Replacing the entire `render` function lets you check only the retry policy. Verify SDK integration in a running client.
+Test cancellation separately in the real client. Cancel the coroutine while the first call is in progress and verify that the SDK receives cancellation through the handle. Replacing `render` with a fake tests the retry policy but bypasses that integration.

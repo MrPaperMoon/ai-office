@@ -7,68 +7,68 @@
 | Term | Meaning in this plugin |
 |---|---|
 | CEO | The user who sets the product goal, scope, and priorities. |
-| PO · Product Owner | Owns the product and shared context. Manages the backlog and maintains a single team chart. |
-| PM · Product Manager | Manages the team in one area. Tracks tasks and dependencies and communicates decisions. |
-| TL · Team Lead | Leads a technical branch. Assigns development work and is responsible for technical review. |
-| Team branch | A manager and everyone who reports to them, including nested subteams. People at level C-2 report directly to the PO. C-3 is the next level. [Example structure](agent-team.md#who-owns-the-product-and-the-team) |
+| PO · Product Owner | Owns the product, keeps teams aligned on decisions, and maintains the backlog and shared team chart. |
+| PM · Product Manager | Manages a team responsible for one area of the product. Tracks tasks and dependencies and communicates decisions. |
+| TL · Team Lead | Leads an engineering team, assigns implementation work, and oversees technical review. |
+| Reporting tree | A manager and all the agents who report to them directly or through subteam leads form a subtree. Agents at level C-2 report directly to the PO. C-3 is the next level down. [Example team chart](agent-team.md#who-owns-the-product-and-the-team) |
 
 ## Working on a task
 
-| Term | How to tell them apart |
+| Term | Meaning in this workflow |
 |---|---|
-| Jira-flow | A [workflow diagram](jira-flow.md) with named transitions between stages. You can maintain it locally without connecting to Jira. |
-| [Status and transition](jira-flow.md#sending-work-back) | Status is a task’s current stage. A transition is an action shown by an arrow in the diagram. “Fix implementation” sends a feature from review back to development, while “Revise after demo” keeps it in development. |
-| Task | An outcome with a stable ID, [type](jira-flow.md#task-types), owner, and [links](jira-flow.md#task-links). A feature changes behavior, a bug fix restores it, and research answers a question. |
+| Jira-flow | The plugin’s [issue workflow](jira-flow.md). Each transition between statuses has a name. You can track tasks locally without a Jira connection. |
+| [Status and transition](jira-flow.md#sending-work-back) | A status tells you where a task is in the workflow. A transition is a named action on an arrow. “Fix implementation” sends a feature from review back to development. “Revise after demo” keeps it in development for another iteration. |
+| Task | A unit of work with a stable ID, [type](jira-flow.md#task-types), owner, and [links to related tasks](jira-flow.md#task-links). A feature changes behavior, a bug fix restores agreed behavior, and research answers a question. |
 | [Defect and new request](jira-flow.md#after-task-completion) | A defect violates agreed behavior. A bug fix linked to the feature corrects it. A new request changes the expectation itself and gets its own feature. |
-| Assignment | Part of a task for one agent in one role. A task may have several assignments. |
-| Run | A period of agent activity. A [revision](agent-team.md#revisions-and-new-assignments) can continue an existing assignment after the run ends. |
-| Return | Moving an open task back to [the stage where the cause can be fixed](jira-flow.md#return-transitions-by-cause). Reopening a closed defect preserves the bug fix ID. |
+| Assignment | One agent’s part of a task, performed in a single role. A task may have several assignments. |
+| Agent run | One period of execution. An agent can resume the same assignment in a later run to [address feedback](agent-team.md#revisions-and-new-assignments). |
+| Rework | For an open task, go back to [the stage responsible for the problem](jira-flow.md#which-stage-should-handle-the-fix). If a closed defect recurs, reopen its original bug fix under the same ID. |
 
 ## Requirements
 
 | Term | Meaning in this plugin |
 |---|---|
-| Requirements specification | Describes what the user should receive and the criteria for verifying it. |
+| Requirements specification | Defines what the product must do for the user and how to verify it against acceptance criteria. |
 | [User journey and prerequisite](../../define-business-requirements/references/map-scale.md) | A journey is a sequence of steps from an initial situation to a goal. A prerequisite is a condition for a specific step. Measuring a distance on a floor plan in meters requires a scale. The journey description states where the scale comes from. |
-| MVP in requirements and architecture | In [requirements](../../define-business-requirements/references/template-editor-mvp.md#where-the-agreed-journey-ends), Minimum Viable Product is the smallest viable version of a product. In [screen architecture](../../select-module-patterns/references/presentation.md#available-approaches), Model–View–Presenter divides responsibilities among the model, view, and presenter. |
+| MVP | In [product requirements](../../define-business-requirements/references/template-editor-mvp.md#where-does-the-first-release-end), Minimum Viable Product is the smallest version that delivers the intended value. In [presentation architecture](../../select-module-patterns/references/presentation.md#compare-the-options), Model–View–Presenter describes how the model, view, and presenter share responsibilities. |
 | BDD · Behavior-Driven Development | The team describes expected behavior with Given / When / Then examples. |
 | [Acceptance criterion and BDD example](../../define-business-requirements/references/mirror-paint.md#acceptance-criteria) | A criterion defines a verifiable rule. An example demonstrates it with specific data. In the mosaic, C3 blocks the whole stroke if any target is locked. E3 checks what happens when the mirror cell is locked and E4 when the center cell is locked. |
-| DDD · Documentation-Driven Development | Before implementation, the team describes a business rule in pseudocode and checks it against BDD examples. |
-| [Pseudocode and manual walkthrough](feature-workflow.md#document-business-logic-with-ddd) | Pseudocode expresses an algorithm independently of a programming language. In a manual walkthrough, take the data from Given and When, compute the result step by step, and compare it with Then without running the app. |
+| DDD · Documentation-Driven Development | In this plugin, DDD means writing the business rule in pseudocode and tracing BDD scenarios through it before implementation. |
+| [Pseudocode and manual walkthrough](feature-workflow.md#document-business-logic-before-coding-ddd) | Pseudocode expresses the algorithm independently of any programming language. For a manual walkthrough, take the initial state from Given and the action from When. Work through the algorithm without running the app, then compare the computed outcome with Then. |
 
 ## User interface
 
 | Term | What it means for the user |
 |---|---|
-| [First useful step](../../design-product-ux/SKILL.md#what-to-show-immediately) | The first action that moves the user toward their goal using data already available. Users can find and select a contact by name and number while photos load. |
-| [Skeleton](../../design-product-ux/SKILL.md#what-to-show-immediately) | A temporary placeholder matching the shape and dimensions of the content being loaded. For example, it reserves space for a photo so the contact row stays under the user’s finger. |
+| [First useful step](../../design-product-ux/SKILL.md#make-the-first-useful-action-available-early) | The first action that moves the user toward their goal using data already available. Users can find and select a contact by name and number while photos load. |
+| [Skeleton](../../design-product-ux/SKILL.md#make-the-first-useful-action-available-early) | A temporary placeholder matching the shape and dimensions of the content being loaded. For example, it reserves space for a photo so the contact row stays under the user’s finger. |
 
 ## Architecture and data
 
-| Term | How to tell them apart |
+| Term | How the concepts relate |
 |---|---|
-| [Module, package, and build boundary](../../systeam-design/references/ribbon-cut.md#one-feature-and-two-packages) | A module is a build unit. A package groups code. The `:app → :cut` dependency crosses a build boundary, while an import from `cut.rule` in `cut.form` connects two packages within `:cut`. |
+| [Module, package, and build boundary](../../systeam-design/references/ribbon-cut.md#one-feature-and-two-packages) | A module is a unit of the build. A package groups related declarations. The Gradle dependency `:app → :cut` crosses a module boundary. Importing a type from `cut.rule` into `cut.form` connects packages within `:cut`. |
 | [Contract, guarantee, and consumer](../../systeam-design/references/mirror-paint.md#owners-and-contracts) | A contract defines an operation’s input and possible outcomes. A guarantee is a property the operation promises its consumer. In the mosaic, the screen is the consumer. It can keep the previous drawing because `paint` leaves every cell unchanged when it rejects a stroke. |
-| [Port, implementation, and composition root](../../systeam-design/references/rainfall.md#application-build-graph) | A port describes the required operations. An implementation performs them. The composition root selects the implementation and passes it to the consumer. In the rainfall example, `RainStore` is declared in the domain layer, implemented in the data layer, and wired up in `:rain:entry`. |
-| [Use case and Interactor](../../select-module-patterns/references/domain.md#available-approaches) | In this plugin, a use case handles a single repository operation and receives its dependencies. An Interactor groups several methods that share setup and dependencies. |
-| [Operation key and retry after a lost response](score-retry.md#how-to-reproduce-a-lost-response) | A key uniquely identifies one operation. If a response is lost, the client retries with the same key. The scoreboard recognizes attempt 17 and avoids a duplicate entry. It counts attempt 18 separately even if the score is the same. |
+| [Port, implementation, and composition root](../../systeam-design/references/rainfall.md#application-build-dependencies) | A port describes the required operations. An implementation performs them. The composition root selects the implementation and passes it to the consumer. In the rainfall example, `RainStore` is declared in the domain layer, implemented in the data layer, and wired up in `:rain:entry`. |
+| [Use case and Interactor](../../select-module-patterns/references/domain.md#compare-component-roles) | In this plugin, a use case encapsulates one repository operation and takes the dependencies it needs. An Interactor groups several methods that share setup logic and dependencies. |
+| [Idempotency key and retry after a lost response](score-retry.md#how-to-reproduce-a-lost-response) | An idempotency key identifies one logical operation across retries. If the response for attempt 17 is lost, the scoreboard recognizes the same key and avoids recording the score twice. Attempt 18 gets its own key even if the score is identical. |
 
 ## State and events
 
-| Term | How to tell them apart |
+| Term | How the concepts relate |
 |---|---|
-| [MVVM, UDF, and MVI](presentation.md#where-state-changes) | MVVM (Model–View–ViewModel) describes roles. In UDF (Unidirectional Data Flow), state flows to the screen and actions go to the state owner. MVI (Model–View–Intent) describes a loop of event-driven transitions. It can run inside a ViewModel. |
-| [Reducer, event, and effect](kmp-presentation.md#how-an-event-flows-through-the-system) | An event reports an action or the result of an operation. A Reducer uses the event and current state to determine the next state and required effects. An effect is a one-time action, such as showing an error message. |
-| Actor in the domain layer and KMP | In the [domain layer example](../../select-module-patterns/references/domain.md#synchronize-asynchronous-operations), an Actor processes commands for one cart in order and discards stale calculations. In the [Kotlin Multiplatform screen example](kmp-presentation.md#how-an-event-flows-through-the-system), an Actor runs a request and returns an event stream. The ViewModel holds the screen state. |
+| [MVVM, UDF, and MVI](presentation.md#find-the-code-that-changes-state) | MVVM (Model–View–ViewModel) separates responsibilities. UDF (unidirectional data flow) describes direction. State flows to the UI and actions flow back to the state owner. In MVI (Model–View–Intent), events drive a state transition loop that can run inside a ViewModel. |
+| [Reducer, event, and effect](kmp-presentation.md#follow-one-event-from-the-ui-back-to-the-ui) | An event reports an action or the result of an operation. A Reducer uses the event and current state to determine the next state and required effects. An effect is a one-time action, such as showing an error message. |
+| Actor in domain logic and in the KMP presentation layer | In the [cart example](../../select-module-patterns/references/domain.md#coordinate-concurrent-updates), an actor processes one cart’s commands in order and rejects totals calculated for an earlier cart version. In the [Kotlin Multiplatform screen example](kmp-presentation.md#follow-one-event-from-the-ui-back-to-the-ui), the Actor runs each request in its own cold flow and emits events. The native ViewModel owns the screen state. |
 
 ## Verification and handoff
 
 | Term | Meaning in this plugin |
 |---|---|
-| [Stable business core](feature-workflow.md#when-to-add-an-automated-test) | Agreed rules that produce the same result for the same input even after replacing the UI, storage, or transport. A new automated test also requires a significant risk that existing checks miss. |
+| [Stable core business logic](feature-workflow.md#when-to-add-an-automated-test) | Agreed rules that produce the same output for the same input even if the UI, storage, or transport changes. Adding an automated test also requires a significant risk that existing checks miss. |
 | [KDoc](documentation.md#kdoc) and [Dokka](documentation.md#build-and-deliver-the-dokka-reference) | A KDoc comment alongside the code describes an operation’s contract. Dokka generates an API reference from these comments. |
-| [`region` and code folding](code-style.md#when-to-use-a-region) | A `region` is a named section of code between `//region Name` and `//endregion` comments. You can collapse and expand it in the editor. Its boundaries leave declaration visibility unchanged. |
+| [`region` and code folding](code-style.md#when-to-use-a-folding-region) | A `region` is a named section of code between `//region Name` and `//endregion` comments. You can collapse and expand it in the editor. Its boundaries leave declaration visibility unchanged. |
 | [Demo](feature-workflow.md#demo) | The PO shows the user the first working end-to-end scenario and asks for feedback. |
-| [Funnel](agent-team.md#funnel) | A UX check during the first interactive demo. A new agent tries the product without an explanation of the intent. The agent’s actions and feedback reveal what they understood, where they stopped, and what value they saw. |
-| [Independent review](agent-team.md#independent-review) | Two new agents receive the source materials and the same version of the result. The reviewer in the TL branch checks the implementation against the contracts. The reviewer in the PM branch checks behavior against the user’s request, requirements, and BDD examples. A Funnel participant cannot be a reviewer. |
-| [Deliverable](feature-workflow.md#deliverables) | A verifiable result for each completed task. For an app, provide the APK, the build variant, and a verification scenario. For product documentation of a Kotlin feature, provide the Dokka reference as a ZIP and a link to the guide. Feature handoff includes a separate check of [screenshots in the root README](documentation.md#screenshots). |
+| [Funnel](agent-team.md#funnel) | A first-use usability check during the first interactive demo. A new agent tries the product without hints. The team observes what the agent tries, where they get stuck, and what benefit they see. |
+| [Independent review](agent-team.md#independent-review) | Two new agents receive the original task materials and the same version to review. The TL’s technical reviewer checks the implementation against its contracts. The PM’s product reviewer checks behavior against the user’s request, requirements, and BDD scenarios. Anyone who participated in the Funnel is ineligible to review the result. |
+| [Deliverable](feature-workflow.md#deliverables) | A result the recipient can verify. For an app, provide the APK, build variant, and steps to verify the change. For Kotlin feature documentation, provide the Dokka API reference as a ZIP and a link to the guide. Before handing off the feature, also check the [screenshots in the root README](documentation.md#screenshots). |

@@ -1,15 +1,15 @@
-# Message template editor and MVP scope
+# Defining the MVP for a message template editor
 
-A user often writes similar messages. They want to fill in a template once, find it in a list by name and color, and reuse the text. The first-launch description explains how to open the editor and see the card. What happens to the completed form after the editor closes is still unclear.
+A user frequently sends similar messages. They want to create a template once, find it by name and color in a list, and reuse its text. The first-run flow explains how to open the editor and preview a card. It leaves one question unanswered. What happens to the draft when the user closes the editor?
 
 ## What the first iteration can demonstrate
 
-For this analysis, assume a preview is enough. That scope still needs confirmation. Reusing the template needs a separate check.
+For this walkthrough, assume the first release only needs a live preview. Confirm that scope with the user. Reusing a saved template requires a separate acceptance scenario.
 
 1. The user opens the app for the first time and chooses guest mode.
 2. They tap “Create” in the empty list. A dialog opens with input fields and a card.
 3. They choose green and enter “Books” as the name. The card reflects both changes immediately.
-4. They enter “Returns” in the subject field and “I’ll bring the books back on Saturday” in the message field. They check that the card still has the same name.
+4. They enter “Returning the books” as the subject and “I’ll bring the books back on Saturday” as the message. The card should still be named “Books”.
 
 ## Acceptance criteria
 
@@ -22,16 +22,16 @@ For this analysis, assume a preview is enough. That scope still needs confirmati
 
 | Example | Given | When | Then |
 | --- | --- | --- | --- |
-| E1 · C1 | No one has signed in on this installation | Open the app | Guest mode is available |
+| E1 · C1 | The app is installed and no one has signed in on this device since installation | Open the app | Guest mode is available |
 | E2 · C1, C2 | The first screen is open | Continue as a guest | The list contains no cards and the “Create” action is visible |
 | E3 · C3 | The guest tapped “Create” | Fill in the three fields with the values from steps 3 and 4 | Each field holds its own value. Changing the subject preserves the message and name |
 | E4 · C4 | The dialog is open with the name “Books” | Choose green | The card turns green, the name stays the same, and the dialog stays open |
-| E5 · C4 | A green preview is visible | Change the name to “Library” | The card shows “Library” in the same color without a separate confirmation |
+| E5 · C4 | The preview card is green | Rename the template to “Library” | The preview immediately shows “Library” and stays green. No confirmation is required |
 
-## Where the agreed journey ends
+## Where does the first release end?
 
-Close the dialog after E5. If the list is empty, the preview has been demonstrated, but the user still cannot select the template again. What must the first release let them do — check the appearance, save the card, or send a message using it?
+Close the dialog after E5. If the list is empty, the user has seen the live preview but cannot reuse the template. Which outcome is required in the first release? Is previewing the card enough, should the user be able to save it, or must they also be able to send a message from it?
 
-If saving is required, ask whether the guest should see the card after restarting the app. For the preview, decide whether showing the subject and message in their fields is enough or whether the user needs to see how the sent message would look. For KMP, agree separately on which clients are in scope for acceptance.
+If saving is required, ask whether the guest should still see the card after restarting the app. For the preview, clarify whether the subject and body fields are enough or the user needs a preview of the message as the recipient would see it. For KMP, agree on which clients must pass acceptance.
 
-**Proposal.** Include saving and reopening the list as the first complete journey. The [module analysis for the list](../../systeam-design/references/template-list.md) explores the case where that decision has already been made.
+**Proposed scope.** Let the guest save a template and find it again after reopening the list. That would give them one complete workflow. The [module design for the template list](../../systeam-design/references/template-list.md) assumes this proposal has been accepted.

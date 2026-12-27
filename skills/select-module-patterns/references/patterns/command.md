@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A request becomes a self-contained object or callable that holds everything needed for a specific action.
+A command packages a request as an object or callable that holds everything needed to carry out the action.
 
-**Participants.** AddTrack holds the receiver and the track title. The invoker runs the stored command later.
+**Participants.** `AddTrack` holds a reference to the playback queue and the title of the track to add. The invoker keeps the command until it is time to run it.
 
-A playback queue editor defers adding a track. The command bundles the receiver and parameters, while the scheduler decides when to run it.
+The user chooses a track called “demo”. The queue editor creates the command immediately, but the track only appears in the queue when the scheduler runs that command.
 
-**Benefit.** You can queue the command, pass it to another invoker, and test it independently of the button.
+**Benefit.** You can enqueue the command, hand it to another invoker, or test it independently of the button that created it.
 
-**Cost.** Retries, persistence, and undo require explicit decisions about identity, serialization, and the inverse operation.
+**Cost.** For retries, decide how to identify a command. For persistence, define how to serialize it. For undo, define the inverse operation.
 
 ## Pseudocode
 

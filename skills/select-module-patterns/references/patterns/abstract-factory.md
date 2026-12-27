@@ -2,15 +2,15 @@
 
 [Back to creational patterns](creational.md)
 
-The client receives a factory that creates several kinds of products from one family. Replacing the factory switches the entire set to a different family.
+An abstract factory gives a client one interface for creating several related types of objects. Switching factories changes the entire family of products together.
 
-**Participants.** A theme factory creates a label and a separator. The report renderer uses both products through their contracts.
+**Participants.** The theme factory creates labels and separators. The report renderer uses both through their interfaces.
 
-A report’s label style and separator must belong to the same theme. The consumer receives a factory that creates matching elements.
+A report needs labels and separators that match. For example, the bracket theme surrounds each label with square brackets and supplies a dashed separator. The renderer gets both from the same factory.
 
-**Benefit.** You can switch themes at the composition root without changing the report assembly code.
+**Benefit.** You can switch themes at the composition root without changing the report renderer.
 
-**Cost.** Adding a new kind of element requires changing the contract of every factory.
+**Cost.** Adding a new kind of report element requires extending the factory interface and updating every implementation.
 
 ## Pseudocode
 

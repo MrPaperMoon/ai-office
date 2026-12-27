@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-Many instances share immutable data while their individual state stays outside the shared object. A pool looks up that object by key.
+A flyweight holds immutable data shared by many objects. Each object keeps its individual state separately. A pool looks up the shared instance by key.
 
-**Participants.** An icon holds the type of place. Each marker stores its own coordinates and a reference to an icon from the pool.
+**Participants.** An icon represents a type of place. Each map marker stores its own coordinates and a reference to an icon from the pool.
 
-Map markers have different coordinates but can share an icon for the same type of place. The pool returns one immutable icon per key. Each marker stores its position separately.
+Two cafés appear at different positions on a map. Both markers request an icon using the same key. The pool returns the same immutable icon to both markers, while each keeps its own position.
 
-**Benefit.** When many markers repeat, memory use for the expensive shared part depends on the number of icon types.
+**Benefit.** Memory use for the expensive icon data scales with the number of distinct icon types, even when the map contains many markers of each type.
 
-**Cost.** The key must cover all shared state. The pool needs a lifetime policy and is worth keeping when the savings are measurable.
+**Cost.** The key must account for all shared state. Decide how long the pool should retain icons and verify that the memory savings justify it.
 
 ## Pseudocode
 

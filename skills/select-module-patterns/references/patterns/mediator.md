@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-Participants send events to a coordinator. The coordinator decides which other participants should respond.
+Components send events to a mediator, which decides which other components should respond.
 
-**Participants.** The list reports an episode selection and the coordinator updates the details panel.
+**Participants.** An episode list reports selections. The screen coordinator acts as the mediator and updates the details panel.
 
-Selecting an episode in a list must update the details panel. The list reports the selection to a mediator that coordinates the screen components.
+When the user selects an episode, the list passes its ID to the coordinator. The coordinator tells the panel which episode to display. The list needs no reference to the panel.
 
-**Benefit.** You can replace the list independently of the panel and check the interaction rules through one event.
+**Benefit.** You can replace the list independently of the panel and test the interaction by sending a single selection event.
 
-**Cost.** Routing unrelated scenarios through the mediator makes it grow. A shared mediator needs an explicit scope.
+**Cost.** A mediator can grow unwieldy if it handles unrelated interactions. Give a shared mediator an explicit lifetime.
 
 ## Pseudocode
 

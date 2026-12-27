@@ -2,15 +2,15 @@
 
 [Back to creational patterns](creational.md)
 
-A base workflow defines an overridable step for creating a product. The workflow depends on the product contract, and the concrete creator selects the implementation.
+A creator defines the steps of an operation and delegates object creation to an overridable method. The operation depends on the product’s interface. Each concrete creator chooses which implementation to return.
 
-**Participants.** The exporter defines the steps for processing a report. Its factory method creates a heading formatter. The Markdown exporter chooses a style that adds a prefix.
+**Participants.** The report exporter defines the export workflow. Its factory method creates a heading formatter. The Markdown exporter supplies a formatter that prefixes the title with Markdown heading syntax.
 
-An exported report needs a heading in the chosen document format.
+When exporting a report titled “Notes”, the exporter asks the formatter chosen for that document format to render the heading. The rest of the export process stays the same.
 
-**Benefit.** You can add a format to the existing export workflow.
+**Benefit.** You can support a new document format without rewriting the export workflow.
 
-**Cost.** Each way of creating the product needs its own creator implementation. For a simple choice of format, passing a function is often enough.
+**Cost.** Each new way of creating a formatter needs a corresponding creator implementation. If choosing a format is the only decision, passing a function may suffice.
 
 ## Pseudocode
 

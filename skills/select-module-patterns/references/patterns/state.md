@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-The context forwards an event to its current state object. The response depends on that state and may cause a transition to another one.
+A context delegates each event to its current state object. That object decides how to respond and whether to transition to another state.
 
-**Participants.** The player receives a button press. Paused and Playing choose the next state based on the current mode.
+**Participants.** The player receives button presses. The `Paused` and `Playing` states each define what the next press does.
 
-The same player button starts or pauses playback depending on the current state. Each state defines how to respond to a press.
+The player starts paused. Pressing the button once starts playback. Pressing it again pauses playback. The same event triggers a different action because the player has changed state.
 
-**Benefit.** Transition rules live with the relevant state. A sequence of events makes a transition easy to check.
+**Benefit.** Each state defines its own transitions. You can verify them by replaying a sequence of events.
 
-**Cost.** The number of types grows with the number of states. An enum and an explicit table are enough for a couple of simple transitions.
+**Cost.** Each state adds a type. For two simple transitions, an enum and a transition table may suffice.
 
 ## Pseudocode
 

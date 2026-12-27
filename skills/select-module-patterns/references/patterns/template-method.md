@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A common method fixes the sequence of an algorithm and calls customizable steps. A subclass overrides a step, or a component supplies its implementation when using composition.
+A template method fixes the order of the steps in an algorithm and lets subclasses override selected steps. With composition, a caller can supply the implementation of a step instead.
 
-**Participants.** The importer prepares the input string. A concrete decoder determines the format of the result.
+**Participants.** The importer prepares the input string. A concrete decoder determines how to format the result.
 
-Importing a note always trims leading and trailing whitespace before decoding the value. The subtype defines only the decoding step.
+Every note import trims leading and trailing whitespace before decoding the input. The tagged importer customizes only the decoding step, so the input “ A ” becomes “note/A”.
 
-**Benefit.** You can verify the steps that share common guarantees and their order in one place.
+**Benefit.** You can verify the shared behavior and the order of the steps in one place.
 
-**Cost.** The subclass depends on the call order. In languages that favor composition, the same algorithm can be a function that takes the variable step as an argument.
+**Cost.** Subclasses depend on that call order. In languages that favor composition, you can implement the same algorithm as a function that takes the variable step as an argument.
 
 ## Pseudocode
 

@@ -1,15 +1,15 @@
 # Structural patterns
 
-[All groups](catalog.md)
+[All categories](catalog.md)
 
-Start at the boundary between participants. Adapter reconciles interfaces, Facade simplifies a sequence of calls, and Bridge separates two aspects that vary independently. Decorator adds behavior. Proxy controls access. Composite suits a tree with a common operation, while Flyweight suits state shared by many objects.
+Start with how the objects fit together. An Adapter reconciles incompatible interfaces. A Facade simplifies a sequence of calls. A Bridge lets an abstraction and its implementation evolve independently. A Decorator adds behavior, while a Proxy controls access. Use Composite to apply one operation across a tree and Flyweight to share data repeated across many objects.
 
 | Pattern | Scenario |
 |---|---|
 | [Adapter](adapter.md) | The scheduler’s port expects a delay in milliseconds, while the driver reports whole seconds. |
-| [Bridge](bridge.md) | The notice format (standard or urgent) and delivery channel (screen or log) vary independently. |
-| [Composite](composite.md) | A playlist contains individual recordings and nested playlists. |
-| [Decorator](decorator.md) | A call counter adds behavior to document reads. |
-| [Facade](facade.md) | Publishing a clip requires obtaining an upload URL, sending the content, and confirming the result. |
+| [Bridge](bridge.md) | A notice can be standard or urgent, and either kind can appear on screen or go to a log. |
+| [Composite](composite.md) | A playlist contains individual tracks and nested playlists. |
+| [Decorator](decorator.md) | Count calls to a document reader without changing its interface. |
+| [Facade](facade.md) | Publishing a clip requires obtaining an upload URL, uploading the content, and confirming the result. |
 | [Flyweight](flyweight.md) | Map markers have different coordinates but share an icon when they represent the same type of place. |
-| [Proxy](proxy.md) | A cover catalog is expensive to create. |
+| [Proxy](proxy.md) | A catalog of cover images is expensive to create and may never be used. |

@@ -1,10 +1,10 @@
-# Scoping the first version of a calculator for cutting ribbon
+# Scoping an MVP for a ribbon cutting calculator
 
-Imagine a workshop that wants to know in advance how many equal lengths it can cut from a roll of ribbon. The broader idea includes selecting rolls, tracking offcuts, and calculating costs. For today’s task, entering two lengths and seeing the yield from a single roll is enough.
+A workshop wants to know how many equal pieces it can cut from a roll of ribbon. The full product could select rolls, track offcuts, and calculate costs. The immediate need is simpler. Enter the roll length and the desired piece length to see how many pieces one roll yields.
 
 ## Proposed first iteration
 
-The user enters the roll length and the length of one piece in whole centimeters. The result shows the number of complete pieces and the length left over. The user can change one length and immediately repeat the calculation. Assume that cutting consumes no material. Confirm that assumption before agreeing on the criteria.
+The user enters both lengths in whole centimeters. The calculator shows the number of complete pieces and the length left over. The user can edit either value and recalculate immediately. The examples below assume that no ribbon is lost at each cut. Confirm that assumption before agreeing on the acceptance criteria.
 
 | Criterion | Given | When | Then |
 | --- | --- | --- | --- |
@@ -17,4 +17,4 @@ Both lengths must be positive. Check C3 for the roll length as well. For C1 and 
 
 ## Questions to discuss
 
-With rolls of 9 cm and 8 cm, there is enough material for a 12 cm piece only if joining pieces is allowed. Selecting multiple rolls needs a separate decision. Ask whether the first calculation can be accepted without roll selection and cost estimates. Until the user answers, this scope remains a proposal.
+A 9 cm roll and an 8 cm roll can yield a 12 cm piece only if the workshop allows joining offcuts. Supporting multiple rolls requires a separate product decision. Ask whether a single-roll calculation without roll selection or pricing would meet the user’s needs for the first iteration. Keep that scope provisional until the user answers.

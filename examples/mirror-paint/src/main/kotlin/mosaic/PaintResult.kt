@@ -4,18 +4,18 @@ package mosaic
 sealed interface PaintResult
 
 /**
- * At least one target is locked. Use the original strip for the next stroke.
+ * A locked target prevented the entire stroke. Reuse the original strip for the next call.
  *
  * @sample samples.protectedReflection
  */
 data object Blocked : PaintResult
 
 /**
- * The stroke was allowed, even if every target already had the selected color.
+ * The stroke succeeded. If all targets already had the requested color, [changed] is empty.
  *
  * @property strip the new strip to use for the next stroke.
- * @property targets the distinct positions of the selected cell and its mirror image.
- * @property changed the positions in [targets] where the color actually changed.
+ * @property targets the positions of the selected cell and its mirror, counting the center only once.
+ * @property changed the subset of [targets] whose cells changed color.
  */
 data class Applied(
     val strip: Strip,

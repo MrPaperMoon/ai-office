@@ -1,10 +1,10 @@
-# Drawing export events
+# Tracking export progress across screens
 
-In this example, an editor displays export progress. The last event from a previous attempt may arrive after a new attempt starts. The export continues when the user navigates to another screen. The drawing list and the details screen use the same command to start an export.
+A drawing editor shows export progress on both the drawing list and the details screen. Both screens use the same command to start an export. Navigating away leaves the export running. If the user tries again, the final callback from the previous attempt may arrive after the new one has started.
 
-## From handler to event
+## Map SDK callbacks to events for the correct attempt
 
-The SDK adapter translates a numeric status into an app event. Each attempt gets a new number. The handler captures that number at registration. Looking up the current number when the callback arrives would let an old result mark the new attempt as complete.
+The SDK adapter maps a numeric status to an application event. Assign each export attempt a new ID and capture it when registering the callback. Looking up the active ID when the callback fires would let a late result mark the wrong export as complete.
 
 ```kotlin
 data class Export(val attempt: Long, val percent: Int, val finished: Boolean)
@@ -26,14 +26,14 @@ fun reduce(current: Export, event: Update): Export {
 }
 ```
 
-In this example, 100 percent alone does not confirm that the file is ready. Only the `Done` event lets the user open it. The example contract covers progress and successful completion. If the SDK returns an error, describe it as a separate outcome.
+A progress report of 100% still leaves the file unavailable. Only `Done` means it is ready to open. This example models progress and successful completion. If the SDK can report a failure, give that outcome its own representation.
 
-## Who owns the work
+## Keep the export alive when the user changes screens
 
-For the lifetime of the editor session, the manager keeps one command handler per drawing. When an export starts, the handler first publishes `Export(attempt, 0, false)`, then calls the adapter. Even a synchronous response enters the queue after the start command. Commands from both screens and events from the adapter go through a single queue in the drawing’s actor. Guarantee delivery of the completion event. When the session ends, the manager removes SDK handlers and closes the queue.
+During an editor session, the manager keeps one command handler per drawing. The actor for that drawing processes commands from both screens and events from the adapter on the same queue. On start, the handler publishes `Export(attempt, 0, false)` before invoking the adapter. Even if the SDK calls back synchronously, its event is queued after the start command. Make sure the completion event cannot be dropped. When the session ends, the manager unregisters the SDK callbacks and closes the queue.
 
-The screen subscribes to the current snapshot, sends the command to the manager, and displays the result. When the user reopens the details screen, just restore the subscription. There is no need to restart the export.
+Each screen observes the current export state, sends commands to the manager, and renders the result. When the user reopens the details screen, resubscribe to the existing state without starting another export.
 
-## Verification
+## Test out-of-order events
 
-Start attempt 8 after attempt 7. Send progress values of 60 and then 40 for attempt 8, followed by the completion event for attempt 7. The state remains `Export(8, 60, false)`. Send 100 for attempt 8 and verify that the user still cannot open the file. Once attempt 8 completes, both screens let the user open the file. Late progress events no longer change the snapshot.
+Start attempt 7, then attempt 8. Report 60% progress for attempt 8, followed by 40%. Deliver the completion event for attempt 7. The state should still be `Export(8, 60, false)`. Report 100% for attempt 8 and verify that the file is still unavailable. Once the completion event for attempt 8 arrives, both screens should let the user open the file. Further progress events must leave the state unchanged.

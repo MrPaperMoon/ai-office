@@ -88,11 +88,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(403)
             length = self.headers.get("Content-Length", "")
             require(length.isdecimal() and len(length) <= 4 and 0 < int(length) <= 2048,
-                    "Invalid reply size.")
+                    "Expected a reply body of 1 to 2048 bytes.")
             try:
                 request = json.loads(self.rfile.read(int(length)))
             except (ValueError, RecursionError):
-                return self.json(400, {"error": "Invalid reply format."})
+                return self.json(400, {"error": "The reply body must be valid JSON."})
             team.decide(request)
             return self.send(204)
         self.send(404)
@@ -116,15 +116,15 @@ def replies(data):
 def main():
     parser = argparse.ArgumentParser(description="AI Office · Local team dashboard for Modern Android Patterns")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="project root directory")
-    parser.add_argument("--port", type=int, default=0, help="port on 127.0.0.1 (default is any free port)")
+    parser.add_argument("--port", type=int, default=0, help="listen on this port at 127.0.0.1 (default: choose an available port)")
     parser.add_argument("--open", action="store_true", help="open the dashboard in your browser")
     parser.add_argument("--demo", action="store_true", help="start with the demo project")
     parser.add_argument("--choose", action="store_true", help="open a dialog to choose the project folder")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="validate the snapshot without starting the server")
+    mode.add_argument("--check", action="store_true", help="validate the project snapshot and previews without starting the server")
     mode.add_argument("--answers", action="store_true", help="list replies to current questions")
     mode.add_argument("--wait", type=int, metavar="SEC", help="wait up to SEC seconds for a new reply")
-    parser.add_argument("--after", type=int, default=0, help="show replies after this revision number")
+    parser.add_argument("--after", type=int, default=0, help="return only replies with a revision number greater than this value")
     args = parser.parse_args()
     if args.choose:
         from tkinter import Tk, filedialog

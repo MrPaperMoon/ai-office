@@ -1,26 +1,26 @@
 # [Feature name]
 
-[Describe the task the participant is trying to accomplish. Link to the relevant acceptance criteria in the requirements and to their BDD examples. Use relative links to existing project sections.]
+[Describe what the user or API caller needs to accomplish. Link to the corresponding acceptance criteria and BDD scenarios. Use relative links to existing sections of the project documentation.]
 
 ## How to use it
 
-[State the prerequisites and guide the reader from a specific input through an action or call to the actual result. Explain what remains after a rejection and how to continue.]
+[List the prerequisites. Start with a concrete input, show the user action or API call, and walk the reader through the actual result. If the operation is rejected, explain what stays intact and how to proceed.]
 
-[Use Markdown to place real screenshots from the repository next to the steps, with relative paths, informative alt text, and captions. For a library, show an example you ran or its Dokka page. Do not invent screenshots before implementation. Remove template instructions before handoff.]
+[Place screenshots of the working version next to the steps they illustrate. Use Markdown with relative paths to repository files, descriptive alt text, and captions. For a library, show the output of a sample you ran or its page in the generated Dokka reference. Do not fabricate screenshots before the implementation exists. Remove these instructions before handoff.]
 
 ## API reference
 
-[Group links to changed operations and types with KDoc by task. Give a short example call and its result. Include the command for building the Dokka HTML archive, the ZIP filename, the path from index.html to the symbol, and a stable link to the artifact if available.]
+[Group links to the KDoc for changed functions and types by the task each API supports. Include a short call and its result. Provide the command that packages the Dokka HTML, the ZIP filename, how to navigate from index.html to the symbol, and a stable artifact link if available.]
 
 ## Rule
 
-- **Input.** [Event, initiator, and relevant state before the action.]
-- **Result.** [What the participant observes and what the next call receives.]
-- **Invariant.** [What must hold across outcomes.]
+- **Input.** [What triggers the operation, who initiates it, and which state matters before it runs.]
+- **Result.** [What the user or caller observes and what state the next call sees.]
+- **Invariant.** [What must hold for every outcome.]
 
-## Business layer pseudocode
+## Pseudocode for the business logic
 
-[Identify the decision owner and link to the contract. Separate the rule from calls to the UI, network, and storage. Keep only the branches that exist in this operation.]
+[Identify the component responsible for the decision and link to its contract. Keep UI updates, network calls, and persistence separate from the rule itself. Show only the control flow that applies to this operation.]
 
 ```text
 FUNCTION operation(event, state)
@@ -28,7 +28,7 @@ FUNCTION operation(event, state)
     IF [precise condition on event and state] THEN
         RETURN (state, [reason for rejection])
     END IF
-    // [Why a similar case has a different outcome. Criterion and BDD example]
+    // [Why changing one condition changes the outcome. Criterion and BDD example]
     next ← [compute the new state from state and event]
     RETURN (next, [outcome])
 END FUNCTION
@@ -40,13 +40,13 @@ END FUNCTION
 
 | Step and operation | Owner and contract | Required guarantee | Where it is used and how to check it |
 |---|---|---|---|
-| [Step] | [Relative link to a README section or component] | [Required data or behavior] | [Consumer and an example that distinguishes the outcomes] |
+| [Step] | [Relative link to the README section or component] | [Data or behavior the caller relies on] | [Caller and an example that distinguishes the outcomes] |
 
 ## Walkthrough
 
-[For overlapping rules, include an input that triggers both and a comparable case that differs by one condition. Show intermediate values, early returns, changes of state, and the reason the user sees. Identify an example that exposes incorrect precedence.]
+[When rules overlap, trace an input that triggers both and a second case that differs by one condition. Show intermediate values, any early return, the state change, and the reason shown to the user. Identify a scenario that would fail if the checks ran in the wrong order.]
 
-| Criterion and BDD example | Input, selected branch, and computed result | Comparison with Then |
+| Criterion and BDD example | Input, path through the algorithm, and computed result | Does it match the Then step? |
 |---|---|---|
 | [Link to the example] | [Which check triggered, what was returned, and what changed] | [What matched or needs a decision] |
 

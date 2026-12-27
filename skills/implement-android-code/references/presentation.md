@@ -1,18 +1,18 @@
-# MVVM, MVI, and UDF
+# Recognizing MVVM, MVI, and UDF in code
 
-The TypeScript example shows how to identify the architecture from the code. For native ViewModels in KMP, use the [Kotlin example](kmp-presentation.md), where the logic for handling results and starting work lives outside the ViewModel.
+The TypeScript examples below show how to identify each pattern by tracing what the code does. For native ViewModels in KMP, see the [Kotlin example](kmp-presentation.md), which moves the decision to start work and the handling of results out of the ViewModel.
 
-## Where state changes
+## Find the code that changes state
 
-**Where does the result of an operation go, and who decides how it changes state?** Trace one scenario from the user’s action through the response to the updated view. Distinguish three properties of the implementation.
+**Where does an operation’s result go, and who decides how it changes state?** Follow one user action through the request, the response, and the next UI update. Look for three distinct aspects of the implementation.
 
-- **MVVM** describes roles. The ViewModel provides the view with data to display and commands to interact with the application model.
-- **UDF** describes the direction of flow. State goes to the view and actions return to the state owner.
-- **MVI** describes a transition loop. User actions and operation results enter it as events. The loop uses the current state and event to determine the next state and necessary effects. It can run inside a ViewModel.
+- **MVVM** describes roles. The ViewModel gives the View data to display and commands for interacting with the application model.
+- **UDF** describes the direction of data flow. State flows to the View and actions flow back to the state owner.
+- **MVI** describes a loop that processes user actions and operation results as events. Given the current state and an event, the loop determines the next state and any effects to run. The whole loop can live inside a ViewModel.
 
-### One save scenario
+### Two ways to handle a tap on Save
 
-The user taps “Save”. In this example, repeating the command before the response arrives does not create another request. The `saving` state lets you check this rule. Use the scenario to determine how users know the command was accepted and what they can do before the response arrives. In both TypeScript versions, `save()` makes the request and `render(state)` displays the state. They share the same state definition.
+A user taps Save twice before the first request finishes. In this example, the second tap must leave the original request in progress without starting another one. The `saving` state gives you a way to test that rule. Check how users know the first tap registered and what they can do while waiting. Both TypeScript implementations call `save()` to send the request and `render(state)` to update the UI. They use the same state definition.
 
 ```ts
 type State = "idle" | "saving" | "saved" | "failed";
@@ -44,7 +44,7 @@ class SaveViewModel {
 }
 ```
 
-The `submit()` command decides whether saving can start and chooses the state after the response. On failure, it calls `setState("failed")` directly.
+Here `submit()` decides both whether to start a save and how to update the screen when the request finishes. If the request fails, the command calls `setState("failed")` directly.
 
 #### MVI inside a ViewModel
 
@@ -93,10 +93,10 @@ class SaveViewModel {
 }
 ```
 
-The function that performs the save, `runSave()`, reports an error through `dispatch("saveFailed")`. The same `update` function that handled the tap computes the next state. You can check two rules by calling the function directly.
+Here `runSave()` reports failure by calling `dispatch("saveFailed")`. The same `update` function that handled the tap now computes the next state. You can test both rules by calling that function directly.
 
 - `update("saving", "saveFailed")` returns `{ state: "failed" }`.
-- `update("saving", "submitted")` returns `{ state: "saving" }` without an effect that would repeat the request.
+- `update("saving", "submitted")` returns `{ state: "saving" }` with no effect, so a second tap cannot trigger a duplicate request.
 
 In both versions, the view calls the same command.
 
@@ -105,23 +105,23 @@ const vm = new SaveViewModel();
 button.onclick = () => void vm.submit();
 ```
 
-A single entry point can route events to independent handlers. Several methods can feed a common loop. If all you see is a call to `vm.submit()`, trace the implementation to where it handles the response. Limit the conclusion to the transitions you could verify.
+A single entry point can dispatch events to independent handlers, and several methods can feed a single event loop. Seeing `vm.submit()` at the call site tells you little about which design is in use. Follow the call to the response handler and limit your conclusion to the transitions you actually traced.
 
-## State and subscription boundaries
+## Decide which state to share and what to observe
 
-In a document editor, text and zoom change independently. Zooming preserves the text. Editing the text preserves the zoom level. The toolbar and preview can get their titles from the same document. If both components hold their own editable copies of the title, find out which value gets saved in the document.
+In a document editor, typing should leave the zoom level unchanged, and zooming should preserve the text. The toolbar and preview can both read the title from the document. If each keeps its own editable copy, trace which title actually gets saved.
 
-Examine three questions separately.
+Consider ownership, consistency, and observation separately.
 
-- **Who owns each fact?** Route title changes to a single owner. Other consumers get the current value from that owner.
-- **What must change together?** If the preview shows text and a revision number, they must come from the same version of the document. Pass them together in a consistent snapshot. Zoom can update separately.
-- **What does the consumer read?** The toolbar needs the title. The preview needs both the document and the zoom level. Read data where it is used. If a consumer needs only a derived value, check how often it changes relative to the source data.
+- **Who owns the value?** Route all title edits to one owner. Other consumers read the latest title from that owner.
+- **What must change together?** If the preview shows text and a revision number, publish both in a single snapshot of the same document version. Zoom can change independently.
+- **Which values does each component read?** The toolbar needs the title. The preview needs the document and the zoom level. Read each value where it is used. If a component only needs a derived value, check how often that value changes relative to its inputs.
 
-A shared transition loop can route events to several reducers. When checking MVI, trace who applies the transition rules and where operation results return. When checking for a single source of truth, look for competing writes to the same fact.
+A single event loop can dispatch events to several reducers. To identify MVI, trace where transition rules run and where results reenter the loop. To verify a single source of truth, look for competing writes to the same value.
 
 ## Independent subscriptions in Compose
 
-Consider a document editor. Editing the text preserves the zoom level. Zooming preserves the text. Both operations can go through a single entry point even though the UI observes two independent values. If you need shared presentation logic, a [reducer](kmp-presentation.md) can delegate document edits and zoom changes to different handlers. Each value still has a single owner responsible for writes.
+The editor can route text edits and zoom changes through one entry point while observing the document and zoom level separately. If the screen needs shared presentation logic, a [reducer](kmp-presentation.md) can delegate edits and zoom changes to separate handlers. Each value still has one writer. Changing either value must leave the other intact.
 
 ```kotlin
 @Composable
@@ -133,12 +133,12 @@ fun EditorScreen(viewModel: EditorViewModel) {
 }
 ```
 
-A component that needs only the zoom level can take just `scale`. Read `.value` where it affects rendering. If the document changes frequently but the title rarely changes, check whether observing only a derived value helps.
+If a component only displays the zoom level, pass it just `scale`. Read `.value` in the composable that uses it for rendering. When the document changes much more often than its title, check whether observing a derived title reduces unnecessary updates.
 
 ```kotlin
 val title by remember(document) { derivedStateOf { document.value.title } }
 ```
 
-Before saving, capture a consistent snapshot of the document and its version. If the user can keep typing, an acknowledgment that an older version was saved must leave newer edits intact. If input is locked, check that an error releases the lock.
+Before saving, capture the document and its revision in one consistent snapshot. If the user can keep typing, a response confirming an earlier save must preserve all subsequent edits. If the UI disables input while saving, verify that it re-enables input after a failure.
 
-Check emissions separately from rendering. When the zoom level changes, use the debugger to check whether the document stayed intact and whether it was emitted again. To draw conclusions about the number of recompositions, measure them in a running UI.
+Check state emissions separately from rendering. Change the zoom level and use the debugger to verify that the document remains unchanged and to see whether it is emitted again. To count recompositions, measure them in the running UI.

@@ -1,36 +1,36 @@
-# Sleep timer in an audio player
+# Sleep timer for an audio player
 
-A listener starts a long recording and locks the screen. They want the sound to fade gently to silence as the timer runs out. If they are still awake, they want to extend the timer with a gesture. Next time they listen, they want to hear the part that was already playing quietly.
+A listener starts a long recording and locks their phone. They want the audio to fade out as the sleep timer expires. If they are still awake, they want to extend the timer with a gesture. When they resume playback, they want to hear the part they may have missed as the volume dropped.
 
-## Listener journey
+## Listening flow
 
-1. Open recording A, start playback, and set the timer interval.
-2. Lock the phone. Shake it before the fade begins and check that playback continues past the original deadline.
-3. Let the extended timer run out without further action. Listen for a gradual drop in volume before playback stops.
+1. Open recording A, start playback, and set the sleep timer.
+2. Lock the phone and shake it before the fade-out begins. Check that the audio is still playing when the original timer would have expired.
+3. Let the extended timer expire without further input. Listen for a gradual decrease in volume before playback stops.
 4. The next day, reopen A and tap “Resume”. Check the starting position.
 
 ## Acceptance criteria
 
-- **C1. Stopping.** As the interval ends, the volume gradually decreases while the recording is still playing. The player stops at the deadline.
-- **C2. Extension.** A shake detected before the fade begins moves the deadline later. The listener can do this with the screen locked.
-- **C3. Resuming playback.** After the timer stops playback, the player returns to the start of the last completed fade for that recording.
+- **C1. Fade out and stop.** During the final part of the timer interval, the volume gradually decreases while playback continues. Playback stops when the timer expires.
+- **C2. Extend the timer.** A shake detected before the fade-out begins postpones the stop time without requiring the listener to unlock the phone.
+- **C3. Resume playback.** After a timer stops playback, resuming the same recording starts at the beginning of its most recent completed fade-out.
 
 ## BDD examples
 
-Clock time and playback position are different quantities. The numbers below are test values only.
+The examples use two different time scales. The timer expires at a wall-clock time, while the resume position is an offset into the recording. The values below are illustrative.
 
 | Example | Given | When | Then |
 | --- | --- | --- | --- |
-| E1 · C1 | The recording lasts longer than the interval and the volume is steady | The interval enters its final stretch without an extension | The listener hears the volume decrease gradually before playback stops. At the deadline the player has stopped |
-| E2 · C2 | The phone is locked, the deadline is 22:20, and the fade has yet to begin | The listener shakes the phone at 22:18 | The new deadline is later than 22:20. The recording is still playing at 22:20 |
-| E3 · C3 | The sound began fading at playback position 08:32 and the player stopped at 08:50 | The next day, the listener resumes A in a new session | Playback starts at 08:32 |
+| E1 · C1 | The recording lasts longer than the timer interval and the volume is steady | The timer enters its final phase without an extension | The volume falls gradually as playback continues. Playback stops when the timer expires |
+| E2 · C2 | The phone is locked, the timer is set to expire at 22:20, and the fade-out has yet to begin | The listener shakes the phone at 22:18 | The new stop time is later than 22:20. The recording is still playing at 22:20 |
+| E3 · C3 | Recording A started fading out at playback position 08:32 and stopped at 08:50 | The next day, the listener resumes A in a new session | Playback starts at 08:32 |
 
-Also check E3 with a second recording B that has its own bookmark. The position for A must never overwrite the position for B.
+Repeat E3 with a second recording B that already has a saved resume position. Saving the position for A must leave B’s position unchanged.
 
 ## Decisions still needed
 
-- **C1.** Over what interval or against what reference should we judge the smoothness of the fade? Two volume readings can show a difference between the start and end while missing an abrupt change in the middle.
-- **C2.** With an initial interval of 10 minutes and 2 minutes left, restarting gives the listener another 10 minutes. Adding the interval to the remaining time gives them 12. Which behavior should apply? E2 works for both.
-- **C1–C3.** What happens if the listener shakes the phone after the fade begins? If extension is allowed, decide how to restore the volume and which bookmark to keep the next time playback stops. E2 leaves this case uncovered.
+- **C1.** How long should the fade-out last, or what reference should we use to judge whether it sounds smooth? Measuring just the initial and final volume would miss a sudden drop in the middle.
+- **C2.** Suppose the listener sets a 10-minute timer and shakes the phone with 2 minutes left. Should the timer restart at 10 minutes or add a full interval for a total of 12 minutes remaining? E2 passes under either rule.
+- **C1–C3.** What should a shake do once the fade-out is underway? If it can still extend the timer, specify how to restore the volume and which resume position to save at the next stop. E2 covers only a shake before the fade-out.
 
-[Dividing timer logic and position storage between modules](../../systeam-design/references/sleep-timer.md) · [Choosing patterns for these modules](../../select-module-patterns/references/sleep-timer.md)
+[Separating timer logic from resume position storage](../../systeam-design/references/sleep-timer.md) · [Choosing patterns for the player modules](../../select-module-patterns/references/sleep-timer.md)

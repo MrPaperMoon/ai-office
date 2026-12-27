@@ -1,18 +1,18 @@
 # Design pattern catalog
 
-Use this local reference to choose a group by the problem you need to solve. Open the pattern entry and map its participants to project types. In your decision, state the benefit, the cost, and how to verify it in a specific scenario.
+Use this local catalog to find a pattern for a specific design problem. Pick a category, read the example, and map each participant to a type in your project. Explain what the pattern buys you, what it costs, and how you would verify the decision in a concrete scenario.
 
-| Group | When to use it | Patterns |
+| Category | When to consult it | Patterns |
 |---|---|---:|
 | [Creational](creational.md) | You need to control how objects are created or copied | 5 |
-| [Structural](structural.md) | You need to connect a client, port, and implementation or assemble a subsystem from parts | 7 |
-| [Behavioral](behavioral.md) | You need to distribute operations, coordinate objects, or vary an algorithm | 10 |
+| [Structural](structural.md) | You need to connect a client to a port and its implementation, or compose several objects into a subsystem | 7 |
+| [Behavioral](behavioral.md) | You need to assign responsibilities, coordinate interactions between objects, or swap algorithms | 10 |
 
-The selection and grouping follow the `Refactoring.Guru` catalog. The descriptions, pseudocode, and implementations were written for Modern Android Patterns. Each entry illustrates one scenario in pseudocode and four programming languages. The [Strategy example](strategy.md) uses a repository with a network client, a database client, and a cache policy.
+The selection and grouping of patterns follow the `Refactoring.Guru` catalog. The descriptions, pseudocode, and implementations are original to Modern Android Patterns. Each entry walks through the same scenario in pseudocode and four programming languages. For example, [Strategy](strategy.md) shows how a repository uses a cache policy with a network client and a database client.
 
 ## Run an example
 
-Each code block is self-contained. Copy it into its own directory. The pattern entry gives the expected output.
+Each implementation is self-contained. Copy one code block into the file listed below in a directory of its own. Compare the output with the expected value in the pattern entry.
 
 | Language | File | Command |
 |---|---|---|
