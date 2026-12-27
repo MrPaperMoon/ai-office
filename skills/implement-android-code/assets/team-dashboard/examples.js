@@ -104,7 +104,7 @@ export class Examples {
     const symbol = personal ? "award" : remove ? "remove" : "down";
     const hint = personal ?
       "Agents can reuse this example across all your projects on this computer. Remove names, links, and private code." :
-      remove ? "Agents will no longer find this example in your library. Your project will stay unchanged." :
+      remove ? "This example will disappear from your library and from agent search results. Your project will stay unchanged." :
       "Remove project names, personal information, and private code. You can apply the .patch file after review to add the example to the shared catalog. Nothing is sent to GitHub.";
     const owner = personal ? `<div class="agent-info">${avatar(target.index)}
       <div class="owner-meta"><b>${text(target.name)}</b><span class="caption">${text(target.role)} · ${text(target.task)}</span></div></div>` : "";

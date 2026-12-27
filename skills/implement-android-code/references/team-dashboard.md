@@ -2,9 +2,9 @@
 
 ## How to open the dashboard
 
-Identify the project root from the current workspace. Follow the [rules for storing the team chart locally](agent-team.md#save-the-team-chart-in-the-working-project). AI Office can display entries it recognizes in a legacy log without modifying the file. Confirm assignments with the relevant managers before marking them as active.
+Identify the project root from the current context. Follow the [rules for storing the team chart locally](agent-team.md#save-the-team-chart-in-the-working-project). AI Office can display entries it recognizes in a legacy log without modifying the file. Confirm assignments with the relevant managers before marking them as active.
 
-Run the commands below from the skill directory. Replace `PROJECT` with the path to the project root. For a standalone build, replace `python -B scripts/team_dashboard.py` with `./scripts/ai-office.exe` on Windows or `./scripts/ai-office` on macOS and Linux. To run from source, use Python 3.10 or later with the `sqlite3` module. If you run the commands from another directory, use the absolute path to the executable or script.
+For the standalone build, run `./scripts/ai-office.exe` on Windows or `./scripts/ai-office` on macOS and Linux. In the examples below, replace `python -B scripts/team_dashboard.py` with that path. To run from source, use Python 3.10 or later with the `sqlite3` module. Replace `PROJECT` with the project path. Outside the skill directory, use the absolute path to the executable or script.
 
 ```sh
 python -B scripts/team_dashboard.py --project "PROJECT" --check
@@ -21,7 +21,7 @@ Once the user confirms a choice, [read the reply](#how-to-process-a-reply) from 
 
 ## What to update in team.md
 
-Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the existing history and verification results. Update the JSON object whenever an assignment, task state, question, or dependency changes. Use the team’s regular status updates. You don’t need a separate agent to monitor progress.
+Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the existing history and verification results. Update the block when you assign work, a task changes status, a question arises, or a dependency changes. Use the team’s regular status updates. You don’t need a separate agent to monitor progress.
 
 ```team-dashboard
 {
@@ -32,12 +32,12 @@ Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the exi
       "stage": "Analysis", "next": "Document the acceptance criterion for app launch.",
       "history": [
         {"at": "2026-01-15T13:45:00Z", "state": "work", "text": "Reviewed the current catalog flows."},
-        {"at": "2026-01-15T14:12:00Z", "state": "ask", "text": "Asked which filter to show when the app reopens."}
+        {"at": "2026-01-15T14:12:00Z", "state": "ask", "text": "Raised the question of what to show on relaunch."}
       ]
     },
     {
       "id": "QA-12", "title": "Verify the filter on app launch", "state": "block",
-      "note": "QA needs to know which filter to expect when the app reopens."
+      "note": "First, we need to agree on which filter to show at launch."
     }
   ],
   "agents": [
@@ -52,7 +52,7 @@ Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the exi
     }
   ],
   "links": [
-    {"from": "CAT-12", "to": "QA-12", "type": "blocks", "reason": "QA can verify the filter once the team agrees on the launch behavior."}
+    {"from": "CAT-12", "to": "QA-12", "type": "blocks", "reason": "Verification requires an acceptance criterion for app launch."}
   ],
   "questions": [
     {
@@ -69,14 +69,14 @@ Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the exi
 }
 ```
 
-- Give each task a unique `id`, a `title`, and a `state`. Valid states are `queue`, `work`, `ask`, `block`, and `done`. For `block`, explain the reason in `note`. For `ask`, include a question that references the task. Record the Jira workflow stage in `stage`. Append only observed transitions to `history`, in chronological order. Include a time zone in each timestamp. The last entry must match the current task state.
-- Set `name`, `role`, and `task` for each agent. When several agents work on one task, describe each assignment in `activity` and set `path` to the agent’s actual path in the team hierarchy. Agents inherit the task state by default. If an agent can continue work independently, set that agent’s `state` explicitly.
-- Record each [task link](jira-flow.md#task-links) once and specify its `reason`. For `blocks`, state what must happen to unblock the work. A link can block a single transition. Set the task’s overall state separately.
-- Give each new question a unique `id`. Provide at least two `options` with distinct labels. Use the same input to illustrate the effect of each option. To attach a screenshot, save a PNG file of up to 5 MB in `.codex-agents/previews/` and add `"image": "first.png"` to the option. Use a new filename whenever you replace an image.
+- Give each task a unique `id`, a `title`, and a `state`. Valid states are `queue`, `work`, `ask`, `block`, and `done`. For `block`, explain the reason in `note`. For `ask`, include a question that references the task. Record the Jira workflow stage in `stage`. Append only known transitions to `history`, in chronological order. Include a time zone in each timestamp. The last entry must match the current task state.
+- Set `name`, `role`, and `task` for each agent. Several agents can work on one task. Describe each assignment in `activity` and set `path` to the agent’s actual path in the team hierarchy. Agents inherit the task state by default. If an agent continues working independently, set that agent’s `state` explicitly.
+- Record each [task link](jira-flow.md#task-links) once and specify its `reason`. For `blocks`, state what must happen to unblock the work. A link can block just one transition. Set the task’s overall state separately.
+- Give each new question a unique `id`. Provide at least two options and show their consequences using the same example. If a screenshot is available, save it as a PNG file of up to 5 MB in `.codex-agents/previews/` and add `"image": "first.png"` to the option. Use a new filename whenever you replace an image.
 
 ## How to praise an agent
 
-When an agent reports a reusable approach they have verified, add it to that agent’s `agents[].example` at the next check-in. Include the task (`title`), what the agent did (`approach`), how to verify it and what to expect (`check`), and optionally a short code sample (`snippet`). Remove names, links, paths, secrets, and private code. Use `path` to distinguish agents with the same name on the same assignment. Preparing a draft does not require changing the task status, launching an agent, or waiting for a reply.
+When an agent shares a verified approach, record it at the next check-in. Set `agents[].example` only for the agent who did the work. Include the task (`title`), what the agent did (`approach`), how to verify it and what to expect (`check`), and optionally a short code sample (`snippet`). Remove names, links, paths, secrets, and private code. Use `path` to distinguish agents with the same name on the same assignment. Preparing a draft does not require changing the task status, launching an agent, or waiting for a reply.
 
 1. In “Team”, the user selects an agent and clicks “Praise”. If there is no draft, the user can fill in the fields or copy a prompt into the project chat. When you receive this prompt, verify the agent’s contribution and update that agent’s entry.
 2. “Praise and save” adds the example to the user’s personal library at `~/.ai-office/examples.sqlite3`. All of the user’s projects on this computer share that library. [Searching before a similar task](examples.md#личные-примеры) retrieves approved examples without retraining the model. The user can remove an example under “Team → My examples”.
@@ -84,14 +84,14 @@ When an agent reports a reusable approach they have verified, add it to that age
 
 ## How to process a reply
 
-Before resuming a task that depends on a decision, read the latest replies to the project’s open questions.
+Before resuming a task with an open question, read the current replies from that project.
 
 ```sh
 python -B scripts/team_dashboard.py --project "PROJECT" --answers
 ```
 
-Continue any work that is independent of the decision. To wait for a reply in the current session, replace `--answers` with `--wait 60 --after 3`. This command waits up to one minute for a reply with a revision greater than 3. Pass the last revision you processed to `--after`. Omit it on the first read. Both commands return a JSON array with the latest matching reply to each open question. An empty array means no reply met the filter. Keep the question open if you still need an answer.
+Continue any independent work. If you need to wait for a decision in the current session, `--wait 60 --after 3` waits up to one minute for a reply with a revision number greater than 3. Substitute the last revision number you processed, or omit `--after` on the first read. The commands return JSON. An empty list means the decision is still pending.
 
-AI Office stores only the reply history and the corresponding questions in `.codex-agents/team-answers.sqlite3`. Continue to maintain tasks, assignments, and dependencies in `team.md`.
+AI Office stores only the reply history and the corresponding questions in `.codex-agents/team-answers.sqlite3`. Continue to maintain tasks, assignees, and links in `team.md`.
 
 The user can change a reply until the PO processes it. Check the latest revision, record the decision in the requirements, and [notify the affected PMs](agent-team.md#how-to-share-a-decision). Remove the resolved question from the JSON block and record the transition and the new task state. Before clearing a blocker, verify that its condition has been met. If the question or its options change, the previous reply no longer applies.
