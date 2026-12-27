@@ -1,74 +1,74 @@
-# Глоссарий
+# Glossary
 
-[Команда](#команда) · [Задачи](#работа-над-задачей) · [Требования](#требования) · [Интерфейс](#интерфейс) · [Архитектура и данные](#архитектура-и-данные) · [Состояние и события](#состояние-и-события) · [Проверка и сдача](#проверка-и-сдача)
+[Team](#team) · [Tasks](#working-on-a-task) · [Requirements](#requirements) · [User interface](#user-interface) · [Architecture and data](#architecture-and-data) · [State and events](#state-and-events) · [Verification and handoff](#verification-and-handoff)
 
-## Команда
+## Team
 
-| Термин | Что означает в плагине |
+| Term | Meaning in this plugin |
 |---|---|
-| CEO | Пользователь, который определяет цель, границы и приоритеты продукта. |
-| PO · Product Owner | Владелец продукта и общего контекста. Ведёт бэклог и единую схему команды. |
-| PM · Product Manager | Руководитель команды в своём направлении. Отвечает за задачи, зависимости и передачу решений. |
-| TL · Team Lead | Руководитель технической ветки. Распределяет разработку и отвечает за техническое ревью. |
-| Ветка команды | Руководитель и его исполнители, включая вложенные подкоманды. Уровень C-2 означает прямое подчинение PO, C-3 — следующий уровень. [Пример структуры](agent-team.md#кто-отвечает-за-продукт-и-команду) |
+| CEO | The user who sets the product goal, scope, and priorities. |
+| PO · Product Owner | Owns the product and shared context. Manages the backlog and maintains a single team chart. |
+| PM · Product Manager | Manages the team in one area. Tracks tasks and dependencies and communicates decisions. |
+| TL · Team Lead | Leads a technical branch. Assigns development work and is responsible for technical review. |
+| Team branch | A manager and everyone who reports to them, including nested subteams. People at level C-2 report directly to the PO. C-3 is the next level. [Example structure](agent-team.md#who-owns-the-product-and-the-team) |
 
-## Работа над задачей
+## Working on a task
 
-| Термин | Как различить |
+| Term | How to tell them apart |
 |---|---|
-| Jira-flow | [Схема процессов](jira-flow.md) с именованными переходами между этапами. Её можно вести локально без подключения Jira. |
-| [Статус и переход](jira-flow.md#возвраты) | Статус — текущий этап задачи. Переход — действие, обозначенное стрелкой на схеме. «Исправить реализацию» возвращает фичу с ревью в разработку, а «Доработать по демо» оставляет её в разработке. |
-| Задача | Результат с устойчивым ID, [типом](jira-flow.md#типы-задач), ответственным и [связями](jira-flow.md#связи-задач). Фича меняет поведение, багфикс восстанавливает его, исследование отвечает на вопрос. |
-| [Дефект и новое пожелание](jira-flow.md#после-завершения-задачи) | Дефект нарушает согласованное поведение. Его исправляют багфиксом с привязкой к фиче. Новое пожелание меняет само ожидание. Для него заводят отдельную фичу. |
-| Поручение | Часть задачи для одного агента в одной роли. У задачи бывает несколько поручений. |
-| Запуск | Период работы агента. [Доработка](agent-team.md#доработка-и-новое-поручение) может продолжить прежнее поручение после завершения запуска. |
-| Возврат | Переход открытой задачи к [этапу, где устраняют причину](jira-flow.md#таблица-возвратов). При повторном открытии уже закрытого дефекта сохраняется ID багфикса. |
+| Jira-flow | A [workflow diagram](jira-flow.md) with named transitions between stages. You can maintain it locally without connecting to Jira. |
+| [Status and transition](jira-flow.md#sending-work-back) | Status is a task’s current stage. A transition is an action shown by an arrow in the diagram. “Fix implementation” sends a feature from review back to development, while “Revise after demo” keeps it in development. |
+| Task | An outcome with a stable ID, [type](jira-flow.md#task-types), owner, and [links](jira-flow.md#task-links). A feature changes behavior, a bug fix restores it, and research answers a question. |
+| [Defect and new request](jira-flow.md#after-task-completion) | A defect violates agreed behavior. A bug fix linked to the feature corrects it. A new request changes the expectation itself and gets its own feature. |
+| Assignment | Part of a task for one agent in one role. A task may have several assignments. |
+| Run | A period of agent activity. A [revision](agent-team.md#revisions-and-new-assignments) can continue an existing assignment after the run ends. |
+| Return | Moving an open task back to [the stage where the cause can be fixed](jira-flow.md#return-transitions-by-cause). Reopening a closed defect preserves the bug fix ID. |
 
-## Требования
+## Requirements
 
-| Термин | Что означает в плагине |
+| Term | Meaning in this plugin |
 |---|---|
-| ТЗ · техническое задание | Описывает, что должен получить пользователь и по каким критериям это проверить. |
-| [Пользовательский путь и предпосылка](../../define-business-requirements/references/map-scale.md) | Путь — последовательность шагов от исходной ситуации до цели. Предпосылка — условие для конкретного шага. Чтобы измерить расстояние на плане в метрах, нужен масштаб. В описании пути указывают, откуда он берётся. |
-| MVP в требованиях и в архитектуре | В [требованиях](../../define-business-requirements/references/template-editor-mvp.md#где-кончается-согласованный-путь) Minimum Viable Product — минимально жизнеспособная версия продукта. В [архитектуре экрана](../../select-module-patterns/references/presentation.md#знания-о-вариантах) Model–View–Presenter — способ разделить обязанности модели, представления и презентера. |
-| BDD · Behavior-Driven Development | Команда описывает ожидаемое поведение на примерах «Дано / Когда / Тогда». |
-| [Критерий приёмки и BDD-пример](../../define-business-requirements/references/mirror-paint.md#критерии-приёмки) | Критерий задаёт проверяемое правило, пример показывает его на конкретных данных. В мозаике К3 запрещает весь мазок, если защищена хотя бы одна цель. П3 проверяет защиту отражения, П4 — защиту центра. |
-| DDD · Documentation-Driven Development | До реализации команда описывает бизнес-правило в псевдокоде и сверяет его с BDD-примерами. |
-| [Псевдокод и ручная сверка](feature-workflow.md#ddd-опиши-решение-бизнес-слоя) | Псевдокод описывает алгоритм без привязки к языку программирования. При ручной сверке берут данные из «Дано / Когда», вычисляют результат по шагам и сравнивают его с «Тогда» без запуска приложения. |
+| Requirements specification | Describes what the user should receive and the criteria for verifying it. |
+| [User journey and prerequisite](../../define-business-requirements/references/map-scale.md) | A journey is a sequence of steps from an initial situation to a goal. A prerequisite is a condition for a specific step. Measuring a distance on a floor plan in meters requires a scale. The journey description states where the scale comes from. |
+| MVP in requirements and architecture | In [requirements](../../define-business-requirements/references/template-editor-mvp.md#where-the-agreed-journey-ends), Minimum Viable Product is the smallest viable version of a product. In [screen architecture](../../select-module-patterns/references/presentation.md#available-approaches), Model–View–Presenter divides responsibilities among the model, view, and presenter. |
+| BDD · Behavior-Driven Development | The team describes expected behavior with Given / When / Then examples. |
+| [Acceptance criterion and BDD example](../../define-business-requirements/references/mirror-paint.md#acceptance-criteria) | A criterion defines a verifiable rule. An example demonstrates it with specific data. In the mosaic, C3 blocks the whole stroke if any target is locked. E3 checks what happens when the mirror cell is locked and E4 when the center cell is locked. |
+| DDD · Documentation-Driven Development | Before implementation, the team describes a business rule in pseudocode and checks it against BDD examples. |
+| [Pseudocode and manual walkthrough](feature-workflow.md#document-business-logic-with-ddd) | Pseudocode expresses an algorithm independently of a programming language. In a manual walkthrough, take the data from Given and When, compute the result step by step, and compare it with Then without running the app. |
 
-## Интерфейс
+## User interface
 
-| Термин | Что означает для пользователя |
+| Term | What it means for the user |
 |---|---|
-| [Первый полезный шаг](../../design-product-ux/SKILL.md#что-можно-показать-сразу) | Первое действие, которое приближает пользователя к цели и для которого уже хватает данных. Контакт можно найти и выбрать по имени и номеру, пока фотографии загружаются. |
-| [Скелетон](../../design-product-ux/SKILL.md#что-можно-показать-сразу) | Временная заглушка, которая повторяет форму и размеры загружаемого содержимого. Например, она занимает место фотографии, чтобы строка контакта не сдвинулась под пальцем. |
+| [First useful step](../../design-product-ux/SKILL.md#what-to-show-immediately) | The first action that moves the user toward their goal using data already available. Users can find and select a contact by name and number while photos load. |
+| [Skeleton](../../design-product-ux/SKILL.md#what-to-show-immediately) | A temporary placeholder matching the shape and dimensions of the content being loaded. For example, it reserves space for a photo so the contact row stays under the user’s finger. |
 
-## Архитектура и данные
+## Architecture and data
 
-| Термин | Как различить |
+| Term | How to tell them apart |
 |---|---|
-| [Модуль, пакет и граница сборки](../../systeam-design/references/ribbon-cut.md#одна-фича-и-два-пакета) | Модуль — единица сборки. Пакет группирует код. Зависимость `:app → :cut` пересекает границу сборки, а импорт из `cut.rule` в `cut.form` связывает два пакета внутри `:cut`. |
-| [Контракт, гарантия и потребитель](../../systeam-design/references/mirror-paint.md#владельцы-и-контракты) | Контракт определяет вход и возможные исходы операции. Гарантия — свойство, которое операция обещает потребителю. В мозаике потребитель — экран. Он может оставить прежний рисунок, потому что при отказе `paint` не меняет ни одной клетки. |
-| [Порт, реализация и точка композиции](../../systeam-design/references/rainfall.md#граф-сборки-приложения) | Порт описывает нужные операции. Реализация выполняет их. В точке композиции выбирают реализацию и передают её потребителю. В примере с осадками `RainStore` объявлен в доменном слое, реализован в слое данных и подключён в `:rain:entry`. |
-| [Use case и Interactor](../../select-module-patterns/references/domain.md#знания-о-вариантах) | В этом плагине use case обслуживает одну операцию репозитория и получает её зависимости. Interactor объединяет несколько методов с общей подготовкой и зависимостями. |
-| [Ключ операции и повтор после потери ответа](score-retry.md#проверка-потери-ответа) | Ключ — уникальный идентификатор одной операции. При потере ответа клиент повторяет запрос с прежним ключом. Табло узнаёт попытку № 17 и не дублирует запись. Попытку № 18 с теми же баллами учитывает отдельно. |
+| [Module, package, and build boundary](../../systeam-design/references/ribbon-cut.md#one-feature-and-two-packages) | A module is a build unit. A package groups code. The `:app → :cut` dependency crosses a build boundary, while an import from `cut.rule` in `cut.form` connects two packages within `:cut`. |
+| [Contract, guarantee, and consumer](../../systeam-design/references/mirror-paint.md#owners-and-contracts) | A contract defines an operation’s input and possible outcomes. A guarantee is a property the operation promises its consumer. In the mosaic, the screen is the consumer. It can keep the previous drawing because `paint` leaves every cell unchanged when it rejects a stroke. |
+| [Port, implementation, and composition root](../../systeam-design/references/rainfall.md#application-build-graph) | A port describes the required operations. An implementation performs them. The composition root selects the implementation and passes it to the consumer. In the rainfall example, `RainStore` is declared in the domain layer, implemented in the data layer, and wired up in `:rain:entry`. |
+| [Use case and Interactor](../../select-module-patterns/references/domain.md#available-approaches) | In this plugin, a use case handles a single repository operation and receives its dependencies. An Interactor groups several methods that share setup and dependencies. |
+| [Operation key and retry after a lost response](score-retry.md#how-to-reproduce-a-lost-response) | A key uniquely identifies one operation. If a response is lost, the client retries with the same key. The scoreboard recognizes attempt 17 and avoids a duplicate entry. It counts attempt 18 separately even if the score is the same. |
 
-## Состояние и события
+## State and events
 
-| Термин | Как различить |
+| Term | How to tell them apart |
 |---|---|
-| [MVVM, UDF и MVI](presentation.md#где-меняется-состояние) | MVVM (Model–View–ViewModel) описывает роли. При UDF (Unidirectional Data Flow) состояние идёт к экрану, действия — к владельцу состояния. MVI (Model–View–Intent) описывает цикл переходов по событиям. Он может работать внутри ViewModel. |
-| [Reducer, событие и эффект](kmp-presentation.md#как-проходит-событие) | Событие сообщает о действии или результате операции. Reducer по событию и текущему состоянию определяет следующее состояние и нужные эффекты. Эффект — разовое действие, например показ сообщения об ошибке. |
-| Actor в доменном слое и в KMP | В [примере из доменного слоя](../../select-module-patterns/references/domain.md#синхронизация-асинхронных-операций) Actor упорядочивает команды одной корзины и отбрасывает устаревшие расчёты. В [примере экрана Kotlin Multiplatform](kmp-presentation.md#как-проходит-событие) Actor выполняет запрос и возвращает поток событий. Состояние экрана хранит ViewModel. |
+| [MVVM, UDF, and MVI](presentation.md#where-state-changes) | MVVM (Model–View–ViewModel) describes roles. In UDF (Unidirectional Data Flow), state flows to the screen and actions go to the state owner. MVI (Model–View–Intent) describes a loop of event-driven transitions. It can run inside a ViewModel. |
+| [Reducer, event, and effect](kmp-presentation.md#how-an-event-flows-through-the-system) | An event reports an action or the result of an operation. A Reducer uses the event and current state to determine the next state and required effects. An effect is a one-time action, such as showing an error message. |
+| Actor in the domain layer and KMP | In the [domain layer example](../../select-module-patterns/references/domain.md#synchronize-asynchronous-operations), an Actor processes commands for one cart in order and discards stale calculations. In the [Kotlin Multiplatform screen example](kmp-presentation.md#how-an-event-flows-through-the-system), an Actor runs a request and returns an event stream. The ViewModel holds the screen state. |
 
-## Проверка и сдача
+## Verification and handoff
 
-| Термин | Что означает в плагине |
+| Term | Meaning in this plugin |
 |---|---|
-| [Стабильное бизнес-ядро](feature-workflow.md#когда-нужен-автотест) | Согласованные правила, которые при одинаковых входных данных дают тот же результат даже после замены интерфейса, хранилища или транспорта. Для нового автотеста также нужен существенный риск, который упускают текущие проверки. |
-| [KDoc](documentation.md#kdoc) и [Dokka](documentation.md#сборка-и-передача-dokka) | В комментарии KDoc рядом с кодом описывают контракт операции. Dokka собирает из таких комментариев справочник API. |
-| [`region` и сворачивание кода](code-style.md#когда-использовать-region) | `region` — именованный участок кода между комментариями `//region Название` и `//endregion`. В редакторе его можно свернуть и развернуть (code folding). Границы блока не меняют видимость объявлений. |
-| [Демо](feature-workflow.md#демо) | PO показывает пользователю первый работающий сквозной сценарий и запрашивает обратную связь. |
-| [Воронка](agent-team.md#воронка) | UX-проверка на первом интерактивном демо. Новый агент пробует продукт без объяснения замысла. По его действиям и отзыву выясняют, что он понял, где остановился и какую пользу увидел. |
-| [Независимое ревью](agent-team.md#независимое-ревью) | Два новых агента получают исходные материалы и одну версию результата. Агент из ветки TL сверяет реализацию с контрактами, агент из ветки PM — поведение с запросом пользователя, ТЗ и BDD. Участник «Воронки» не проводит ревью. |
-| [Артефакт работы](feature-workflow.md#артефакты-работы) | Проверяемый результат каждой выполненной работы. После разработки приложения передают APK, вариант сборки и сценарий проверки. После подготовки продуктовой документации Kotlin-фичи — ZIP справочника Dokka и ссылку на руководство. При сдаче фичи отдельно проверяют [скриншоты в корневом README](documentation.md#скриншоты). |
+| [Stable business core](feature-workflow.md#when-to-add-an-automated-test) | Agreed rules that produce the same result for the same input even after replacing the UI, storage, or transport. A new automated test also requires a significant risk that existing checks miss. |
+| [KDoc](documentation.md#kdoc) and [Dokka](documentation.md#build-and-deliver-the-dokka-reference) | A KDoc comment alongside the code describes an operation’s contract. Dokka generates an API reference from these comments. |
+| [`region` and code folding](code-style.md#when-to-use-a-region) | A `region` is a named section of code between `//region Name` and `//endregion` comments. You can collapse and expand it in the editor. Its boundaries leave declaration visibility unchanged. |
+| [Demo](feature-workflow.md#demo) | The PO shows the user the first working end-to-end scenario and asks for feedback. |
+| [Funnel](agent-team.md#funnel) | A UX check during the first interactive demo. A new agent tries the product without an explanation of the intent. The agent’s actions and feedback reveal what they understood, where they stopped, and what value they saw. |
+| [Independent review](agent-team.md#independent-review) | Two new agents receive the source materials and the same version of the result. The reviewer in the TL branch checks the implementation against the contracts. The reviewer in the PM branch checks behavior against the user’s request, requirements, and BDD examples. A Funnel participant cannot be a reviewer. |
+| [Deliverable](feature-workflow.md#deliverables) | A verifiable result for each completed task. For an app, provide the APK, the build variant, and a verification scenario. For product documentation of a Kotlin feature, provide the Dokka reference as a ZIP and a link to the guide. Feature handoff includes a separate check of [screenshots in the root README](documentation.md#screenshots). |

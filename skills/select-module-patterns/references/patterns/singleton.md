@@ -1,26 +1,26 @@
-# Singleton — Одиночка
+# Singleton
 
-[К группе «Порождающие»](creational.md)
+[Back to creational patterns](creational.md)
 
-Предоставляет общую точку доступа к единственному экземпляру в заданной области. Для приложения с несколькими процессами или загрузчиками классов границу определяют отдельно.
+A singleton provides one access point to a single instance within a defined scope. In an app with multiple processes or class loaders, define that scope explicitly.
 
-**Участники.** Модуль или тип создаёт общий реестр, а клиенты получают одну ссылку.
+**Participants.** A module or type creates a shared registry. Clients receive the same reference.
 
-Внутри одного процесса код обращается к одному реестру меток. Пример проверяет идентичность двух полученных ссылок.
+Code running in one process uses one tag registry. The example checks that two lookups return the same instance.
 
-**Выигрыш.** У потребителей одна согласованная точка доступа и единый срок жизни объекта.
+**Benefit.** Consumers share a consistent access point and a common object lifetime.
 
-**Цена.** Глобальная зависимость осложняет изоляцию тестов. Для изменяемых полей отдельно решается синхронизация. Если нужна лишь общая область жизни, экземпляр можно передать через DI.
+**Cost.** A global dependency makes tests harder to isolate. Mutable fields need their own synchronization policy. If all you need is a shared lifetime, you can pass the instance through DI.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-хранить единственный registry в области процесса
-getRegistry() возвращает registry
-print getRegistry() и getRegistry() указывают на один объект
+keep one registry instance per process
+getRegistry() returns registry
+print whether getRegistry() and getRegistry() refer to the same object
 ```
 
-Ожидаемый вывод примеров — `shared`.
+Each example prints `shared`.
 
 ## Java
 
@@ -79,7 +79,7 @@ int main() {
 ## Python
 
 ```python
-# Один экземпляр создаётся при импорте модуля.
+# Importing the module creates one instance.
 _registry = {}
 
 

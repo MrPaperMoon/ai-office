@@ -1,37 +1,37 @@
-# Редактор шаблонов сообщений и граница MVP
+# Message template editor and MVP scope
 
-Человек регулярно пишет похожие сообщения. Он хочет однажды заполнить шаблон, находить его в списке по названию и цвету и использовать готовый текст. Из описания первого запуска понятно, как попасть в редактор и увидеть карточку. Что будет с заполненной формой после закрытия, пока неизвестно.
+A user often writes similar messages. They want to fill in a template once, find it in a list by name and color, and reuse the text. The first-launch description explains how to open the editor and see the card. What happens to the completed form after the editor closes is still unclear.
 
-## Что можно показать на первой итерации
+## What the first iteration can demonstrate
 
-Для разбора предположим, что достаточно предпросмотра. Эту границу предстоит подтвердить. Возможность повторно использовать шаблон требует отдельной проверки.
+For this analysis, assume a preview is enough. That scope still needs confirmation. Reusing the template needs a separate check.
 
-1. Пользователь открывает приложение впервые и выбирает гостевой режим.
-2. В пустом списке нажимает «Создать». Открывается диалог с полями и карточкой.
-3. Выбирает зелёный цвет и вводит название «Книги». На карточке сразу видны оба изменения.
-4. В поле темы вводит «Возврат», в поле сообщения — «Занесу книги в субботу». Проверяет, что название карточки осталось прежним.
+1. The user opens the app for the first time and chooses guest mode.
+2. They tap “Create” in the empty list. A dialog opens with input fields and a card.
+3. They choose green and enter “Books” as the name. The card reflects both changes immediately.
+4. They enter “Returns” in the subject field and “I’ll bring the books back on Saturday” in the message field. They check that the card still has the same name.
 
-## Критерии приёмки
+## Acceptance criteria
 
-- **К1.** Начать работу можно без регистрации.
-- **К2.** У нового гостя пустая коллекция. Из неё доступен переход к созданию шаблона.
-- **К3.** В редакторе можно выбрать цвет и независимо изменить название для списка, тему и основной текст сообщения.
-- **К4.** Предпросмотр обновляет цвет и название в открытом диалоге при каждом изменении этих значений.
+- **C1.** The user can get started without registering.
+- **C2.** A new guest starts with an empty collection and can open the template editor from there.
+- **C3.** In the editor, the user can choose a color and edit the name shown in the list, the subject, and the message body independently.
+- **C4.** The preview in the open dialog updates whenever the color or name changes.
 
-## Примеры BDD
+## BDD examples
 
-| Пример | Дано | Когда | Тогда |
+| Example | Given | When | Then |
 | --- | --- | --- | --- |
-| П1 · К1 | Установка без предыдущего входа | Открыть приложение | Доступен гостевой режим |
-| П2 · К1, К2 | Открыт первый экран | Войти гостем | В списке нет карточек, видна команда «Создать» |
-| П3 · К3 | Гость нажал «Создать» | Заполнить три поля значениями из шагов 3 и 4 | Каждое поле содержит своё значение. Изменение темы сохраняет текст и название |
-| П4 · К4 | Открыт диалог с названием «Книги» | Выбрать зелёный цвет | Карточка стала зелёной, название сохранилось, диалог открыт |
-| П5 · К4 | Виден зелёный образец | Заменить название на «Библиотека» | Карточка показывает «Библиотека» тем же цветом без отдельного подтверждения |
+| E1 · C1 | No one has signed in on this installation | Open the app | Guest mode is available |
+| E2 · C1, C2 | The first screen is open | Continue as a guest | The list contains no cards and the “Create” action is visible |
+| E3 · C3 | The guest tapped “Create” | Fill in the three fields with the values from steps 3 and 4 | Each field holds its own value. Changing the subject preserves the message and name |
+| E4 · C4 | The dialog is open with the name “Books” | Choose green | The card turns green, the name stays the same, and the dialog stays open |
+| E5 · C4 | A green preview is visible | Change the name to “Library” | The card shows “Library” in the same color without a separate confirmation |
 
-## Где кончается согласованный путь
+## Where the agreed journey ends
 
-Закрой диалог после П5. Если список пуст, демонстрация предпросмотра состоялась. Повторно выбрать шаблон пользователь пока не может. Что он должен успеть сделать в первой версии — проверить внешний вид, сохранить карточку или отправить по ней сообщение?
+Close the dialog after E5. If the list is empty, the preview has been demonstrated, but the user still cannot select the template again. What must the first release let them do — check the appearance, save the card, or send a message using it?
 
-Если нужно сохранение, уточни, должен ли гость видеть карточку после перезапуска. Для предпросмотра реши, достаточно ли показывать тему и сообщение в полях или нужен вид отправленного сообщения. Для KMP отдельно согласуй, какие клиенты участвуют в приёмке.
+If saving is required, ask whether the guest should see the card after restarting the app. For the preview, decide whether showing the subject and message in their fields is enough or whether the user needs to see how the sent message would look. For KMP, agree separately on which clients are in scope for acceptance.
 
-**Предложение.** Добавить сохранение и повторное открытие списка как первый законченный путь. В [разборе модулей списка](../../systeam-design/references/template-list.md) рассматривается вариант, в котором это решение уже принято.
+**Proposal.** Include saving and reopening the list as the first complete journey. The [module analysis for the list](../../systeam-design/references/template-list.md) explores the case where that decision has already been made.

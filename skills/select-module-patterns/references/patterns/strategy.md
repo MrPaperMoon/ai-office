@@ -1,18 +1,18 @@
-# Strategy — Стратегия
+# Strategy
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Контекст получает алгоритм за общим контрактом. При сборке один алгоритм можно заменить другим, сохранив публичную операцию контекста.
+The context receives an algorithm through a shared contract. You can substitute another algorithm when wiring the objects while keeping the context’s public operation unchanged.
 
-**Участники.** Репозиторий — контекст. Политики CacheFirst и Refresh решают, как использовать переданные клиенты сети и БД.
+**Participants.** The repository is the context. The CacheFirst and Refresh policies decide how to use the supplied network and database clients.
 
-Репозиторий получает сетевой клиент, клиент локальной БД и политику кэша через конструктор. Клиенту репозитория доступна одна операция чтения. На этом примере ресурс один, строка в БД изначально содержит old, сетевой клиент возвращает fresh.
+The repository takes a network client, a local database client, and a cache policy in its constructor. Its caller sees one read operation. This example has one resource. The database row initially contains “old”, and the network client returns “fresh”.
 
-**Выигрыш.** CacheFirst обслуживает попадание из БД и пополняет её при промахе. Refresh всегда читает сеть и заменяет локальное значение. Политику можно сменить в DI и проверить с теми же двумя клиентами.
+**Benefit.** CacheFirst returns a cached value from the database on a hit and populates the database on a miss. Refresh always reads from the network and replaces the local value. You can swap the policy in DI and test it with the same two clients.
 
-**Цена.** Контракт политики должен определить семантику промаха, устаревания и ошибок. Образец демонстрирует успешное чтение. В прикладной реализации добавь ключ ресурса и правило отказа из ТЗ.
+**Cost.** The policy contract must define how to handle misses, stale values, and errors. The example shows a successful read. In an application, add a resource key and the failure rule from the requirements.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Refresh.read(network, db):
@@ -21,13 +21,13 @@ Refresh.read(network, db):
     return value
 CacheFirst.read(network, db):
     cached = db.read()
-    если cached присутствует: return cached
+    if cached is present: return cached
     return Refresh.read(network, db)
 Repository(network, db, policy).read() = policy.read(network, db)
 print cacheFirstRepo.read(), refreshRepo.read(), cacheFirstRepo.read()
 ```
 
-Ожидаемый вывод примеров — `old fresh fresh`.
+Each example prints `old fresh fresh`.
 
 ## Java
 

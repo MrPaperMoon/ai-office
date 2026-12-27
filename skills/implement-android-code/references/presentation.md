@@ -1,24 +1,24 @@
-# MVVM, MVI и UDF
+# MVVM, MVI, and UDF
 
-Пример на TypeScript помогает распознать архитектуру по коду. Для реализации с нативными ViewModel в KMP используй [пример на Kotlin](kmp-presentation.md), где обработка результатов и запуск работы вынесены из ViewModel.
+The TypeScript example shows how to identify the architecture from the code. For native ViewModels in KMP, use the [Kotlin example](kmp-presentation.md), where the logic for handling results and starting work lives outside the ViewModel.
 
-## Где меняется состояние
+## Where state changes
 
-**Куда попадает результат операции и кто решает, как он меняет состояние?** Проследи один сценарий от действия пользователя до ответа и обновления представления. Различай три свойства реализации.
+**Where does the result of an operation go, and who decides how it changes state?** Trace one scenario from the user’s action through the response to the updated view. Distinguish three properties of the implementation.
 
-- **MVVM** описывает роли. ViewModel предоставляет представлению данные для отображения и команды для работы с моделью приложения.
-- **UDF** описывает направление потока. Состояние идёт к представлению, действия возвращаются к владельцу состояния.
-- **MVI** описывает цикл переходов. Действия пользователя и результаты операций поступают в него как события. По текущему состоянию и событию цикл определяет следующее состояние и необходимые эффекты. Такой цикл может работать внутри ViewModel.
+- **MVVM** describes roles. The ViewModel provides the view with data to display and commands to interact with the application model.
+- **UDF** describes the direction of flow. State goes to the view and actions return to the state owner.
+- **MVI** describes a transition loop. User actions and operation results enter it as events. The loop uses the current state and event to determine the next state and necessary effects. It can run inside a ViewModel.
 
-### Один сценарий сохранения
+### One save scenario
 
-Пользователь нажимает «Сохранить». В этом примере повтор той же команды до ответа не создаёт второй запрос. Состояние `saving` позволяет проверить это правило. Определи по сценарию, как человек узнаёт о принятии команды и что может делать до ответа. В обоих вариантах на TypeScript `save()` выполняет запрос, а `render(state)` отображает состояние. Определение состояния общее.
+The user taps “Save”. In this example, repeating the command before the response arrives does not create another request. The `saving` state lets you check this rule. Use the scenario to determine how users know the command was accepted and what they can do before the response arrives. In both TypeScript versions, `save()` makes the request and `render(state)` displays the state. They share the same state definition.
 
 ```ts
 type State = "idle" | "saving" | "saved" | "failed";
 ```
 
-#### MVVM с прямой командой
+#### MVVM with a direct command
 
 ```ts
 class SaveViewModel {
@@ -44,9 +44,9 @@ class SaveViewModel {
 }
 ```
 
-Команда `submit()` решает, можно ли начать сохранение, и выбирает состояние после ответа. При ошибке она сразу вызывает `setState("failed")`.
+The `submit()` command decides whether saving can start and chooses the state after the response. On failure, it calls `setState("failed")` directly.
 
-#### MVI внутри ViewModel
+#### MVI inside a ViewModel
 
 ```ts
 type SaveEvent = "submitted" | "saveSucceeded" | "saveFailed";
@@ -93,35 +93,35 @@ class SaveViewModel {
 }
 ```
 
-Исполнитель `runSave()` сообщает об ошибке через `dispatch("saveFailed")`. Следующее состояние вычисляет та же `update`, которая обработала нажатие. Два правила можно проверить прямым вызовом функции.
+The function that performs the save, `runSave()`, reports an error through `dispatch("saveFailed")`. The same `update` function that handled the tap computes the next state. You can check two rules by calling the function directly.
 
-- `update("saving", "saveFailed")` возвращает `{ state: "failed" }`.
-- `update("saving", "submitted")` возвращает `{ state: "saving" }` без эффекта повторного запроса.
+- `update("saving", "saveFailed")` returns `{ state: "failed" }`.
+- `update("saving", "submitted")` returns `{ state: "saving" }` without an effect that would repeat the request.
 
-В обоих вариантах представление вызывает одну и ту же команду.
+In both versions, the view calls the same command.
 
 ```ts
 const vm = new SaveViewModel();
 button.onclick = () => void vm.submit();
 ```
 
-Один вход может распределять события между независимыми обработчиками. Несколько методов могут вести в общий цикл. Если виден только вызов `vm.submit()`, проследи реализацию до места, где обрабатывается ответ. Ограничь вывод теми переходами, которые удалось проверить.
+A single entry point can route events to independent handlers. Several methods can feed a common loop. If all you see is a call to `vm.submit()`, trace the implementation to where it handles the response. Limit the conclusion to the transitions you could verify.
 
-## Границы состояния и подписок
+## State and subscription boundaries
 
-В редакторе документа текст и масштаб меняются независимо. Изменение масштаба сохраняет текст. Редактирование текста сохраняет масштаб. Заголовок в панели и в предпросмотре можно получить из одного документа. Если оба компонента хранят собственные редактируемые копии заголовка, выясни, чьё значение попадёт в документ при сохранении.
+In a document editor, text and zoom change independently. Zooming preserves the text. Editing the text preserves the zoom level. The toolbar and preview can get their titles from the same document. If both components hold their own editable copies of the title, find out which value gets saved in the document.
 
-Разбери три вопроса отдельно.
+Examine three questions separately.
 
-- **Кто владеет фактом?** Направь правки заголовка одному владельцу. Остальные потребители получают актуальное значение от него.
-- **Что должно меняться согласованно?** Если предпросмотр показывает текст и номер редакции, они должны относиться к одной версии документа. Передай их согласованным снимком. Масштаб может обновляться отдельно.
-- **Что читает потребитель?** Панели нужен заголовок, предпросмотру нужны и документ, и масштаб. Сохрани чтение данных там, где они используются. Если потребителю нужно только производное значение, проверь, как часто оно меняется относительно исходных данных.
+- **Who owns each fact?** Route title changes to a single owner. Other consumers get the current value from that owner.
+- **What must change together?** If the preview shows text and a revision number, they must come from the same version of the document. Pass them together in a consistent snapshot. Zoom can update separately.
+- **What does the consumer read?** The toolbar needs the title. The preview needs both the document and the zoom level. Read data where it is used. If a consumer needs only a derived value, check how often it changes relative to the source data.
 
-Общий цикл переходов может направлять события нескольким редьюсерам. При проверке MVI проследи, кто применяет правила переходов и куда возвращаются результаты операций. При проверке единого источника истины ищи конкурирующие записи одного факта.
+A shared transition loop can route events to several reducers. When checking MVI, trace who applies the transition rules and where operation results return. When checking for a single source of truth, look for competing writes to the same fact.
 
-## Независимые подписки в Compose
+## Independent subscriptions in Compose
 
-Возьмём редактор документа. Изменение текста сохраняет масштаб. Изменение масштаба сохраняет текст. Обе операции можно передавать через один вход, хотя UI наблюдает два независимых значения. Если требуется общая презентационная логика, [редьюсер](kmp-presentation.md) может делегировать правки документа и изменения масштаба разным обработчикам. У каждого остаётся один владелец записи.
+Consider a document editor. Editing the text preserves the zoom level. Zooming preserves the text. Both operations can go through a single entry point even though the UI observes two independent values. If you need shared presentation logic, a [reducer](kmp-presentation.md) can delegate document edits and zoom changes to different handlers. Each value still has a single owner responsible for writes.
 
 ```kotlin
 @Composable
@@ -133,12 +133,12 @@ fun EditorScreen(viewModel: EditorViewModel) {
 }
 ```
 
-Компонент, которому нужен только масштаб, может принимать только `scale`. Чтение `.value` оставь там, где оно влияет на отображение. Если документ меняется часто, а заголовок редко, проверь, полезно ли ограничить наблюдение производным значением.
+A component that needs only the zoom level can take just `scale`. Read `.value` where it affects rendering. If the document changes frequently but the title rarely changes, check whether observing only a derived value helps.
 
 ```kotlin
 val title by remember(document) { derivedStateOf { document.value.title } }
 ```
 
-Перед сохранением зафиксируй согласованный снимок документа и его версии. Если пользователь может продолжать ввод, подтверждение записи старой версии должно оставить новую правку в редакторе. Если ввод блокируется, проверь, что блокировка снимается при ошибке.
+Before saving, capture a consistent snapshot of the document and its version. If the user can keep typing, an acknowledgment that an older version was saved must leave newer edits intact. If input is locked, check that an error releases the lock.
 
-Проверяй публикации отдельно от отображения. При изменении масштаба проследи в отладчике, сохранился ли документ и не возникла ли повторная публикация. Для вывода о числе рекомпозиций нужны измерения работающего UI.
+Check emissions separately from rendering. When the zoom level changes, use the debugger to check whether the document stayed intact and whether it was emitted again. To draw conclusions about the number of recompositions, measure them in a running UI.

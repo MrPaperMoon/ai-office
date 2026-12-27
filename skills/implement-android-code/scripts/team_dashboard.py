@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         except Invalid as error:
             self.json(409 if isinstance(error, Conflict) else 422, {"error": str(error)})
         except IO_ERRORS:
-            self.json(503, {"error": "Проверьте доступ к team.md, файлу ответов и Git."})
+            self.json(503, {"error": "Check access to team.md, the replies database, and Git."})
 
     do_POST = do_GET
 
@@ -75,7 +75,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "GET" and self.path.startswith("/api/preview/"):
             parts = urlsplit(self.path).path.split("/")
             require(len(parts) == 5 and parts[4].isdecimal() and len(parts[4]) < 6,
-                    "Проверьте ссылку предпросмотра.")
+                    "Check the preview link.")
             choice = int(parts[4])
             for q in team.snapshot()["questions"]:
                 if q["version"] == parts[3] and choice < len(q["options"]):
@@ -88,11 +88,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(403)
             length = self.headers.get("Content-Length", "")
             require(length.isdecimal() and len(length) <= 4 and 0 < int(length) <= 2048,
-                    "Неверный размер ответа.")
+                    "Invalid reply size.")
             try:
                 request = json.loads(self.rfile.read(int(length)))
             except (ValueError, RecursionError):
-                return self.json(400, {"error": "Неверный формат ответа."})
+                return self.json(400, {"error": "Invalid reply format."})
             team.decide(request)
             return self.send(204)
         self.send(404)
@@ -114,23 +114,23 @@ def replies(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AI Office · локальная панель команды Modern Android Patterns")
-    parser.add_argument("--project", type=Path, default=Path.cwd(), help="корень проекта")
-    parser.add_argument("--port", type=int, default=0, help="порт на 127.0.0.1 (по умолчанию свободный)")
-    parser.add_argument("--open", action="store_true", help="открыть страницу в браузере")
-    parser.add_argument("--demo", action="store_true", help="сразу показать учебный пример")
-    parser.add_argument("--choose", action="store_true", help="выбрать папку проекта в диалоге")
+    parser = argparse.ArgumentParser(description="AI Office · Local team dashboard for Modern Android Patterns")
+    parser.add_argument("--project", type=Path, default=Path.cwd(), help="project root directory")
+    parser.add_argument("--port", type=int, default=0, help="port on 127.0.0.1 (default is any free port)")
+    parser.add_argument("--open", action="store_true", help="open the dashboard in your browser")
+    parser.add_argument("--demo", action="store_true", help="start with the demo project")
+    parser.add_argument("--choose", action="store_true", help="open a dialog to choose the project folder")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="проверить снимок без запуска сервера")
-    mode.add_argument("--answers", action="store_true", help="показать ответы на текущие вопросы")
-    mode.add_argument("--wait", type=int, metavar="SEC", help="ждать нового ответа до SEC секунд")
-    parser.add_argument("--after", type=int, default=0, help="показать ответы после номера ревизии")
+    mode.add_argument("--check", action="store_true", help="validate the snapshot without starting the server")
+    mode.add_argument("--answers", action="store_true", help="list replies to current questions")
+    mode.add_argument("--wait", type=int, metavar="SEC", help="wait up to SEC seconds for a new reply")
+    parser.add_argument("--after", type=int, default=0, help="show replies after this revision number")
     args = parser.parse_args()
     if args.choose:
         from tkinter import Tk, filedialog
         dialog = Tk()
         dialog.withdraw()
-        selected = filedialog.askdirectory(title="Выберите корневую папку проекта", mustexist=True)
+        selected = filedialog.askdirectory(title="Choose the project root folder", mustexist=True)
         dialog.destroy()
         if not selected:
             return
@@ -158,7 +158,7 @@ def main():
                 print(json.dumps(answers, ensure_ascii=False, indent=2))
                 return
             time.sleep(min(1, max(0, until - time.monotonic())))
-    require(0 <= args.port <= 65535, "Порт должен быть от 0 до 65535.")
+    require(0 <= args.port <= 65535, "The port must be between 0 and 65535.")
     with make_server(team, args.port) as server:
         url = f"http://127.0.0.1:{server.server_port}/" + ("#demo" if args.demo else "")
         print(url, flush=True)

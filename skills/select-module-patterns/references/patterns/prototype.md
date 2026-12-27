@@ -1,28 +1,28 @@
-# Prototype — Прототип
+# Prototype
 
-[К группе «Порождающие»](creational.md)
+[Back to creational patterns](creational.md)
 
-Клиент вызывает операцию копирования у уже настроенного экземпляра. Тип объекта определяет, как воспроизвести его состояние.
+The client asks an already configured instance to make a copy. The object’s type determines how to reproduce its state.
 
-**Участники.** Объект шаблона создаёт черновик с собственной коллекцией меток.
+**Participants.** A template creates a draft with its own collection of tags.
 
-Копирование шаблона даёт черновик со своим набором меток. Правило копирования принадлежит шаблону и включает изменяемые коллекции.
+Copying a template yields a draft with its own tags. The template owns the copying rules, including how to copy mutable collections.
 
-**Выигрыш.** Клиент получает настроенную копию через общий контракт и не воспроизводит детали сборки.
+**Benefit.** The client receives a configured copy through a common contract without having to reconstruct it.
 
-**Цена.** Нужно явно решить, какие поля копировать, а какие разделять. Поверхностная копия списка свяжет две правки.
+**Cost.** You must decide which fields to copy and which to share. A shallow copy that shares the tag list would let edits to one draft affect the other.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-Template.copy() = Template(копия списка tags)
+Template.copy() = Template(copy of the tags list)
 a = Template(["seed"])
 b = a.copy()
 b.tags.append("new")
 print size(a.tags), size(b.tags)
 ```
 
-Ожидаемый вывод примеров — `1 2`.
+Each example prints `1 2`.
 
 ## Java
 

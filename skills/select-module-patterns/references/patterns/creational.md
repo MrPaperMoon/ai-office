@@ -1,13 +1,13 @@
-# Порождающие паттерны
+# Creational patterns
 
-[Все группы](catalog.md)
+[All groups](catalog.md)
 
-Сначала определи, какая часть создания объекта меняется. Фабричный метод подменяет один шаг создания, абстрактная фабрика связывает совместимые продукты, строитель собирает результат по шагам, а прототип копирует готовую конфигурацию. Одиночка определяет точку доступа и число экземпляров.
+First identify which part of object creation varies. Factory Method lets you replace one creation step, Abstract Factory groups compatible products, Builder assembles a result step by step, and Prototype copies an existing configuration. Singleton defines the access point and the number of instances.
 
-| Паттерн | Сценарий |
+| Pattern | Scenario |
 |---|---|
-| [Factory Method — Фабричный метод](factory-method.md) | При экспорте отчёта нужен заголовок в формате выбранного документа. |
-| [Abstract Factory — Абстрактная фабрика](abstract-factory.md) | Оформление подписи и разделитель отчёта должны принадлежать одной теме. |
-| [Builder — Строитель](builder.md) | Пользователь собирает запрос отчёта по шагам и передаёт готовое значение исполнителю. |
-| [Prototype — Прототип](prototype.md) | Копирование шаблона даёт черновик со своим набором меток. |
-| [Singleton — Одиночка](singleton.md) | Внутри одного процесса код обращается к одному реестру меток. |
+| [Factory Method](factory-method.md) | A report export needs a heading in the chosen document format. |
+| [Abstract Factory](abstract-factory.md) | The label style and the separator in a report must belong to the same theme. |
+| [Builder](builder.md) | The user builds a report request step by step and hands the completed value to the component that runs it. |
+| [Prototype](prototype.md) | Copying a template creates a draft with its own collection of tags. |
+| [Singleton](singleton.md) | Code within a process uses one tag registry. |

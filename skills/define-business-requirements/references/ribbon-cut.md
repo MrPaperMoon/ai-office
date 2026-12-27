@@ -1,20 +1,20 @@
-# Как выделить первую версию расчёта раскроя
+# Scoping the first version of a calculator for cutting ribbon
 
-Вымышленная мастерская хочет заранее знать, сколько одинаковых отрезков получится из ленты. В общем замысле есть подбор рулонов, учёт остатков и расчёт стоимости. Для сегодняшней работы достаточно ввести две длины и узнать выход из одного рулона.
+Imagine a workshop that wants to know in advance how many equal lengths it can cut from a roll of ribbon. The broader idea includes selecting rolls, tracking offcuts, and calculating costs. For today’s task, entering two lengths and seeing the yield from a single roll is enough.
 
-## Предложение для первой итерации
+## Proposed first iteration
 
-Пользователь указывает длину рулона и длину одного отрезка в целых сантиметрах. Он видит число целых отрезков и остаток. Можно изменить один размер и тут же повторить расчёт. Предположим, что рез не расходует материал. Уточни это допущение до принятия критериев.
+The user enters the roll length and the length of one piece in whole centimeters. The result shows the number of complete pieces and the length left over. The user can change one length and immediately repeat the calculation. Assume that cutting consumes no material. Confirm that assumption before agreeing on the criteria.
 
-| Критерий | Дано | Когда | Тогда |
+| Criterion | Given | When | Then |
 | --- | --- | --- | --- |
-| К1. Целые отрезки | Рулон 53 см | Выбрать 12 см | Получится 4 отрезка и останется 5 см |
-| К1. Точное деление | Рулон 48 см | Выбрать 12 см | Получится 4 отрезка, остаток 0 см |
-| К2. Короткий рулон | Рулон 9 см | Выбрать 12 см | Получится 0 отрезков, останется 9 см |
-| К3. Неверный размер | Уже виден расчёт для 53 и 12 см | Заменить 12 на 0 | Поле просит положительную длину, прежний результат больше не показывается |
+| C1. Whole pieces | A 53 cm roll | Choose 12 cm | 4 pieces with 5 cm left over |
+| C1. Exact division | A 48 cm roll | Choose 12 cm | 4 pieces with 0 cm left over |
+| C2. Short roll | A 9 cm roll | Choose 12 cm | 0 pieces with 9 cm left over |
+| C3. Invalid length | The result for 53 cm and 12 cm is visible | Replace 12 with 0 | The field asks for a positive length and the previous result disappears |
 
-Оба размера должны быть положительными. Проверь К3 также для длины рулона. Для К1 и К2 перемножь число отрезков и длину одного, затем прибавь остаток. Полученная длина должна совпасть с исходной.
+Both lengths must be positive. Check C3 for the roll length as well. For C1 and C2, multiply the number of pieces by the length of one piece and add the remainder. The result must equal the original roll length.
 
-## Что вынести на обсуждение
+## Questions to discuss
 
-Если есть рулоны 9 и 8 см, на отрезок 12 см хватит материала лишь при разрешённом соединении кусков. Подбор нескольких рулонов потребует отдельного решения. Уточни, можно ли принять первый расчёт без подбора и стоимости. До ответа граница остаётся предложением.
+With rolls of 9 cm and 8 cm, there is enough material for a 12 cm piece only if joining pieces is allowed. Selecting multiple rolls needs a separate decision. Ask whether the first calculation can be accepted without roll selection and cost estimates. Until the user answers, this scope remains a proposal.

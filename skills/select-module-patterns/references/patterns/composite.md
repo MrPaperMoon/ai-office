@@ -1,27 +1,27 @@
-# Composite — Компоновщик
+# Composite
 
-[К группе «Структурные»](structural.md)
+[Back to structural patterns](structural.md)
 
-Лист и группа реализуют общий контракт. Группа выполняет операцию над дочерними элементами, среди которых могут быть другие группы.
+A leaf and a group implement the same contract. The group applies an operation to its children, which can include other groups.
 
-**Участники.** Трек хранит длительность, а плейлист суммирует длительности элементов через общий интерфейс.
+**Participants.** A track holds a duration. A playlist sums the durations of its items through a shared interface.
 
-В плейлисте встречаются как отдельные записи, так и вложенные плейлисты. Общая операция длительности применима к листу и к узлу, который обходит детей.
+A playlist can contain individual recordings and nested playlists. The same duration operation works on a leaf or on a node that traverses its children.
 
-**Выигрыш.** Клиент вычисляет длительность дерева любой глубины через один контракт.
+**Benefit.** The client can calculate the duration of a tree of any depth through one contract.
 
-**Цена.** Нужно определить семантику операций для группы и листа и сохранять древовидную структуру.
+**Cost.** Define what each operation means for a group and for a leaf, and preserve the tree structure.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-Track.duration = длина записи
-Playlist.duration = сумма child.duration
+Track.duration = length of the recording
+Playlist.duration = sum of child.duration for all children
 mix = Playlist([Track(3), Playlist([Track(4)])])
 print mix.duration
 ```
 
-Ожидаемый вывод примеров — `7`.
+Each example prints `7`.
 
 ## Java
 

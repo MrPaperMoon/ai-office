@@ -1,22 +1,22 @@
-# Каталог паттернов проектирования
+# Design pattern catalog
 
-Используй этот справочник локально. Выбери группу по задаче, открой карточку и сопоставь участников с типами проекта. В решении укажи выигрыш, издержку и проверку на конкретном сценарии.
+Use this local reference to choose a group by the problem you need to solve. Open the pattern entry and map its participants to project types. In your decision, state the benefit, the cost, and how to verify it in a specific scenario.
 
-| Группа | Когда открыть | Карточек |
+| Group | When to use it | Patterns |
 |---|---|---:|
-| [Порождающие](creational.md) | Нужно управлять созданием или копированием объектов | 5 |
-| [Структурные](structural.md) | Нужно связать клиента, порт и реализацию либо составить подсистему из частей | 7 |
-| [Поведенческие](behavioral.md) | Нужно распределить операции, согласовать взаимодействие объектов или менять алгоритм | 10 |
+| [Creational](creational.md) | You need to control how objects are created or copied | 5 |
+| [Structural](structural.md) | You need to connect a client, port, and implementation or assemble a subsystem from parts | 7 |
+| [Behavioral](behavioral.md) | You need to distribute operations, coordinate objects, or vary an algorithm | 10 |
 
-Состав и группировка соответствуют каталогу `Refactoring.Guru`. Описания, псевдокод и реализации написаны для Modern Android Patterns. В карточке каждого паттерна один сценарий показан на четырёх языках и в псевдокоде. Репозиторий с сетевым клиентом, клиентом БД и политикой кэша разобран в [примере Strategy](strategy.md).
+The selection and grouping follow the `Refactoring.Guru` catalog. The descriptions, pseudocode, and implementations were written for Modern Android Patterns. Each entry illustrates one scenario in pseudocode and four programming languages. The [Strategy example](strategy.md) uses a repository with a network client, a database client, and a cache policy.
 
-## Как запустить пример
+## Run an example
 
-Каждый блок самодостаточен. Скопируй его в отдельный каталог. Ожидаемый вывод приведён в карточке.
+Each code block is self-contained. Copy it into its own directory. The pattern entry gives the expected output.
 
-| Язык | Файл | Команда |
+| Language | File | Command |
 |---|---|---|
 | Java 17+ | `Demo.java` | `java Demo.java` |
 | Go | `main.go` | `go run main.go` |
-| C++17 | `main.cpp` | `c++ -std=c++17 main.cpp -o demo`, затем запусти `demo` |
+| C++17 | `main.cpp` | `c++ -std=c++17 main.cpp -o demo`, then run `demo` |
 | Python 3.10+ | `main.py` | `python main.py` |

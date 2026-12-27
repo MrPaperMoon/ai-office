@@ -1,50 +1,50 @@
 ---
 name: select-module-patterns
-description: Применяй, когда уже есть ТЗ и схема модулей Android/Kotlin и нужно выбрать внутреннюю архитектуру каждого модуля. Сопоставляет масштаб и слой с паттернами presentation, domain и data, объясняет преимущества, издержки и проверку решения на сценарии.
+description: Use when you have requirements and a module diagram for an Android/Kotlin project and need to choose each module’s internal architecture. Choose presentation, domain, and data patterns that fit the module’s scope and layer. Explain the benefits and costs, and show how to verify the choice against a scenario.
 ---
 
-# Выбор архитектуры модулей
+# Choose the architecture of each module
 
-В роли Team Lead раздели фичу на проверяемые операции. Если проект ведёт README модулей, открой разделы нужных контрактов. При локальном пересмотре ограничь схему изменившейся операцией, её зависимостями и затронутыми потребителями. Сохрани принятые решения остальных модулей.
+As Team Lead, divide the feature into operations that can be verified. If the project has module READMEs, open the sections for the contracts you need. For a local revision, limit the diagram to the changed operation, its dependencies, and affected consumers. Preserve the decisions already made for other modules.
 
-В составе плагина следуй [правилам управления субагентами](../implement-android-code/references/agent-team.md). Перед независимым ревью [лично проверь решение разработчика](../implement-android-code/references/agent-team.md#как-team-lead-проверяет-решение). При делегировании верни непосредственному руководителю распределение операций и результаты проверок.
+When working as part of the plugin, follow the [rules for managing subagents](../implement-android-code/references/agent-team.md). [Check the developer’s solution yourself](../implement-android-code/references/agent-team.md#how-the-team-lead-checks-a-solution) before independent review. If the work was delegated to you, report the assignment of operations and the verification results to your direct manager.
 
-Вход — результат `define-business-requirements` (критерии, BDD, открытые вопросы) и `systeam-design` (схема, обязанности, публичные типы, зависимости и точки входа) или эквивалентные материалы. Сохрани имена модулей, обозначения критериев, владельцев портов и состояния. При наличии кода различай текущее устройство и предложение. Если для конкретного решения не хватает факта, укажи, какой ответ меняет выбор, и разбери остальные модули.
+Start with the outputs of `define-business-requirements` (criteria, BDD examples, open questions) and `systeam-design` (diagram, responsibilities, public types, dependencies, and entry points), or equivalent material. Preserve module names, criterion IDs, and ownership of ports and state. If code exists, distinguish the current design from the proposal. If a fact is missing for a particular decision, say which answer would change your choice and continue with the other modules.
 
-Если схема описывает поведение, которое в ТЗ осталось вопросом, покажи расхождение со ссылками на оба входа. Сначала подбери архитектуру для подтверждённых критериев. Решения, которые понадобятся при расширении объёма, пометь условными и укажи вопрос, от которого они зависят. Сохрани исходную нумерацию критериев.
+If the design specifies behavior that is still an open question in the requirements, highlight the discrepancy and link to both sources. Choose the architecture for the confirmed criteria first. Mark decisions that would become necessary if the scope expands as conditional and name the question each depends on. Keep the original criterion numbers.
 
-Согласуй зависимости с PM и распредели реализацию внутри своей ветки. При сдаче фичи поручай [техническое ревью](../implement-android-code/references/agent-team.md#техническое-ревью-у-team-lead) независимому проверяющему своей ветки. Передай PM вывод и точную версию результата. Доработку можно вернуть прежнему исполнителю. Для независимой перепроверки привлеки нового проверяющего.
+Coordinate dependencies with the PM and assign implementation work within your branch. At feature handoff, assign the [technical review](../implement-android-code/references/agent-team.md#technical-review-under-the-team-lead) to an independent reviewer in your branch. Give the PM the verdict and the exact version reviewed. You can return revisions to the original assignee. Use a new reviewer for an independent recheck.
 
-## Оцени масштаб по поведению
+## Assess complexity from behavior
 
-Пройди узлы схемы. Для смешанного модуля выдели строки по обязанностям, сохранив его сборочную границу. Для чистой композиции, библиотеки типов или платформенного механизма укажи роль и основание, если подбор из трёх рядов не требуется. Для простого пути без самостоятельных бизнес-правил рассмотри `no_domain` на этом пути. Если схема уже выделила доменную ответственность, покажи её владельца. Изменение границы оформи отдельным предложением с причиной.
+Go through the nodes in the diagram. For a module with mixed responsibilities, give each responsibility its own row while retaining the module’s build boundary. If a composition root, type library, or platform mechanism needs no choice from the three layers below, state its role and explain why. Consider `no_domain` for a simple path with no independent business rules. If the diagram already assigns domain responsibility, identify its owner. Propose any boundary change separately and give the reason.
 
-| Слой | Что искать в ТЗ и схеме для оценки масштаба |
+| Layer | What to look for in the requirements and diagram |
 |---|---|
-| Presentation | Какие состояния видит пользователь? Кто их меняет помимо UI? Какие переходы зависят от порядка ответов, что должно пережить пересоздание экрана? |
-| Domain | Какие решения имеют собственные инварианты? Какие точки входа используют одно правило? Какие команды могут менять один объект одновременно и как долго он живёт? |
-| Data | Откуда читается и куда пишется один факт? Кто согласует версии, форматы и частичные ошибки? Сколько клиентов должен знать потребитель для одной операции? |
+| Presentation | Which states does the user see? What besides the UI changes them? Which transitions depend on response order? What must survive screen recreation? |
+| Domain | Which decisions have their own invariants? Which entry points use the same rule? Which commands can change the same object concurrently, and how long does it live? |
+| Data | Where is a given fact read and written? Who reconciles versions, handles formats, and deals with partial failures? How many clients must a consumer know about for one operation? |
 
-Назови масштаб словами и приведи факты из сценария. Один экран, на котором пересекаются редактирование и фоновое обновление, может потребовать более строгих переходов, чем несколько экранов справки. Число классов и размер всего приложения мало говорят о таком различии.
+Describe the complexity in words and cite facts from the scenario. A single screen where editing overlaps a background refresh may need stricter transition rules than several help screens. Class count and overall app size tell you little about that difference.
 
-## Выбери и обоснуй
+## Choose an approach and justify it
 
-Clean Architecture, SOLID, KISS и DRY имеют приоритет над локальными паттернами, включая MVC, MVP, MVVM и MVI. Сначала определи границы ответственности, направление зависимостей и владельца каждого правила. По справочнику слоя выбери простейший вариант, который соблюдает эти границы и покрывает критерии приёмки. Ссылайся на принцип, когда можешь показать, как он меняет выбор между вариантами в условиях задачи.
+Clean Architecture, SOLID, KISS, and DRY take precedence over local patterns, including MVC, MVP, MVVM, and MVI. First establish responsibilities, dependency direction, and the owner of each rule. Use the layer reference to choose the simplest option that respects those boundaries and meets the acceptance criteria. Cite a principle when you can show how it changes the choice between options in this task.
 
-- [Presentation](references/presentation.md) — выбери устройство экрана и владельца `ViewState`. Если несколько асинхронных процессов могут рассогласовать снимок, проверь, нужен ли последовательный обработчик с reducer. MVC и MVP используй только для разбора существующего кода.
-- [Domain](references/domain.md) — для UI-модулей проектируй доменные операции как `use_cases` либо `actor + use_cases`, когда общему бизнес-состоянию нужна последовательная обработка команд. Для бизнесовых модулей выбери `manager` или отдельный клиент, который подключается в точке композиции через DI. Если несколько вариантов покрывают требования, а их преимущества и издержки конфликтуют, выбери более простой.
-- [Data](references/data.md) — выбери клиент для прямого доступа к источнику или репозиторий для общего контракта и политики работы с данными. Выдели внутреннюю операцию для сложного алгоритма обновления, а фасад для протокола нескольких клиентов.
+- [Presentation](references/presentation.md) — choose the screen structure and the owner of `ViewState`. If concurrent asynchronous processes can produce an inconsistent snapshot, check whether you need a sequential event handler with a reducer. Use MVC and MVP only when analyzing existing code.
+- [Domain](references/domain.md) — in UI modules, design domain operations as `use_cases`, or as `actor + use_cases` when shared business state requires sequential command processing. For business modules, choose a `manager` or a dedicated client wired through DI at the composition root. If several options meet the requirements and their tradeoffs favor different choices, choose the simpler one.
+- [Data](references/data.md) — choose a client for direct access to a source or a repository for a shared contract and data access policy. Extract an internal operation for a complex refresh algorithm and a facade for a protocol involving several clients.
 
-Сравни основной выбор с ближайшей допустимой альтернативой на одном критерии приёмки. Объясни, кто получает событие, кто решает и кто выполняет эффект. Назови приобретение и конкретную цену выбранной структуры. Учитывай уже принятую архитектуру модуля и стоимость перехода в оценке сложности. Для совмещения подходов укажи роль каждого.
+Compare your choice with the closest viable alternative using one acceptance criterion. Explain who receives the event, who makes the decision, and who performs the effect. Identify the benefit and the specific cost of the chosen structure. Factor in the module’s existing architecture and migration cost when assessing complexity. If you combine approaches, state the role of each.
 
-Если внутри решения возникает отдельная задача проектирования, выбери паттерн по назначению в локальном каталоге, назови участников на типах проекта, издержку и ссылку на локальную карточку. Например, несовместимые интерфейсы порта и SDK могут оправдать Adapter, а сложный протокол нескольких клиентов — Facade. Совпадение названия класса с названием паттерна само по себе ничего не доказывает. [Локальный каталог паттернов](references/patterns/catalog.md)
+If a separate design problem arises within the solution, choose a pattern by its intent in the local catalog. Name the participants using project types, explain the cost, and link to the local pattern reference. For example, incompatible port and SDK interfaces may justify Adapter, while a complex protocol involving several clients may justify Facade. A class name alone cannot establish that the class implements the pattern. [Local pattern catalog](references/patterns/catalog.md)
 
-## Результат
+## Result
 
-| Модуль / роль | Слой, масштаб и основание из ТЗ | Выбор и участники | Выигрыш и цена | Ближайшая альтернатива и условие пересмотра | Сценарий проверки |
+| Module / role | Layer, complexity, and evidence from requirements | Choice and participants | Benefits and costs | Closest alternative and when to reconsider | Verification scenario |
 |---|---|---|---|---|---|
-| Путь из схемы | Критерий, состояния / правила / источники | Паттерн, владелец, зависимость | Что упрощается и что приходится поддерживать | Какое изменение оправдает другой вариант | Событие → наблюдаемый результат |
+| Path from the diagram | Criterion, states / rules / sources | Pattern, owner, dependency | What becomes simpler and what needs maintenance | Which change would justify another option | Event → observable result |
 
-Сверь перечень строк со всеми модулями схемы. Проследи по участникам сквозной BDD-сценарий, сохрани направление импортов и время жизни состояния. Отметь открытые решения рядом с затронутыми критериями. В [таймере сна](references/sleep-timer.md) сравни решения для состояния сеанса и для продолжения записи. В [редакторе мозаики](references/mirror-paint.md) проверь, достаточно ли синхронной операции.
+Check that the rows cover every module in the diagram. Trace one end-to-end BDD scenario through the participants, preserving import direction and state lifetime. Mark open decisions next to the affected criteria. In the [sleep timer example](references/sleep-timer.md), compare the designs for session state and for resuming a recording. In the [mosaic editor](references/mirror-paint.md), check whether a synchronous operation is sufficient.
 
-Для документа фичи подготовь порядок операций, ссылки на контракты владельцев и пример, который проверяет каждую существенную ветку. При наличии псевдокода пройди по нему сценарий. Если контракт теряет важное различие между исходами, покажи его на примере. При сохранении продуктового поведения разработчик сам меняет контракт и всех потребителей. На ревью проверь затронутые сценарии. Если меняется владелец операции или граница модуля, подключи архитектора. Если достаточно изменить порядок вызовов, пересмотри только этот шаг. Объясни, какую операцию можно проверить следующей и почему.
+For the feature document, prepare the sequence of operations, links to the owners’ contracts, and examples covering every significant branch. If pseudocode exists, walk through the scenario with it. If a contract loses a meaningful distinction between outcomes, demonstrate the problem with an example. When product behavior stays the same, the developer updates the contract and all its consumers independently. Recheck the affected scenarios during review. If ownership of the operation or a module boundary changes, involve the architect. If changing the call order is enough, revisit only that step. Explain which operation can be verified next and why.

@@ -1,9 +1,9 @@
 # Module mirror-paint
 
-Один мазок красит две симметричные клетки. Защита любой из них отменяет мазок целиком.
+One stroke paints a cell and its mirror image. If either cell is locked, the entire stroke is blocked.
 
 # Package mosaic
 
-Создайте [mosaic.Strip] из пяти клеток и вызовите [mosaic.paint] с номером от 1 до 5.
-При успехе возьмите новую полосу из [mosaic.Applied]. При отказе [mosaic.Blocked]
-сохраните исходную полосу и предложите выбрать другую клетку.
+Create a [mosaic.Strip] of five cells and call [mosaic.paint] with a position from 1 to 5.
+On success, use the new strip from [mosaic.Applied]. If the result is [mosaic.Blocked],
+keep the original strip and ask the user to choose another cell.

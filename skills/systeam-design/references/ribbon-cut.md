@@ -1,27 +1,27 @@
-# Точка входа локального расчёта
+# Entry point for a local calculation
 
-В учебной задаче мастер вводит длину рулона и размер отрезка в целых сантиметрах. При положительных длинах нужен выход целых отрезков и остаток. Для примера принято, что рез не расходует ленту. Выбор склада и стоимость за пределами расчёта.
+In this exercise, a craftsperson enters the roll length and the length of one piece in whole centimeters. For positive lengths, the result must show the number of complete pieces and the remainder. This example assumes that no ribbon is lost in cutting. Warehouse selection and cost are outside the calculation’s scope.
 
-## Одна фича и два пакета
+## One feature and two packages
 
-Приложение вызывает `CutRoute()` из `:cut`. Эта точка входа собирает форму и владельца её состояния. Экрану нужны два поля и результат одного вычисления. Длина ленты нигде больше не используется.
+The app calls `CutRoute()` from `:cut`. This entry point wires the form to its state owner. The screen needs two fields and the result of one calculation. Nothing else uses the ribbon length.
 
-| Пакет | Что получает | Решение и выход |
+| Package | Input | Decision and output |
 | --- | --- | --- |
-| `cut.form` | Введённые строки | Хранит незавершённый ввод. После проверки формата передаёт два числа в правило. Показывает расчёт или ошибку поля |
-| `cut.rule` | Две длины в сантиметрах | `cut(total, size)` возвращает ошибку для неположительной длины. Для допустимых значений выдаёт `Pieces(total / size, total % size)` с целочисленным делением |
+| `cut.form` | Text entered by the user | Keeps unfinished input. After checking the format, passes two numbers to the rule. Shows the result or a field error |
+| `cut.rule` | Two lengths in centimeters | `cut(total, size)` returns an error for a nonpositive length. For valid lengths, it returns `Pieces(total / size, total % size)` using integer division |
 
 ```text
-:app → :cut                       импорт CutRoute
-cut.form → cut.rule               импорт cut и результата
+:app → :cut                       imports CutRoute
+cut.form → cut.rule               imports cut and the result type
 ```
 
-Первая строка показывает границу сборки. Вторая описывает пакеты внутри `:cut`. Разбор текста и локализация сообщения остаются у формы. Правило ничего не знает о виджетах. Модулю точки входа приложения не нужны зависимости расчёта.
+The first line shows a build boundary. The second describes packages inside `:cut`. The form handles text parsing and message localization. The rule knows nothing about widgets. The application entry point module needs no direct dependencies on the calculation’s internals.
 
-## Сверка
+## Walkthrough
 
-1. Ввести 53 и 12. Правило возвращает 4 и 5. В форме видны четыре отрезка и остаток 5 см.
-2. Заменить 12 на 0. Ошибка относится ко второму полю. Вместо прошлого расчёта видна просьба ввести положительную длину.
-3. Ввести 9 и 12. Ноль отрезков и 9 см остатка составляют допустимый результат.
+1. Enter 53 and 12. The rule returns 4 and 5. The form shows four pieces and 5 cm left over.
+2. Replace 12 with 0. The error belongs to the second field. A request for a positive length replaces the previous result.
+3. Enter 9 and 12. Zero pieces and 9 cm left over is a valid result.
 
-Если расчёт понадобится в пакетной обработке без экрана, пакет `cut.rule` можно вынести в отдельный модуль Kotlin. Потребитель получит ту же операцию и те же проверки границ.
+If a batch job later needs the calculation without a screen, you can move the `cut.rule` package into its own Kotlin module. The consumer gets the same operation and boundary checks.

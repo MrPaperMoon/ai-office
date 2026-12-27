@@ -1,72 +1,72 @@
-# Компоненты, стили и компоновка экрана
+# Components, styles, and screen layout
 
-## Как выбрать руководство
+## How to choose the right guidelines
 
-Определи, чем отрисован конкретный экран. Проверь импорты, зависимости модуля и ближайший похожий экран. В одном KMP-проекте могут соседствовать Android на Compose и iOS на SwiftUI.
+Identify which UI toolkit renders the screen. Check the imports, the module’s dependencies, and the most similar screen in the project. A single KMP project can use Compose on Android and SwiftUI on iOS.
 
-1. Открой [Material 3 → Develop](https://m3.material.io/develop). Если Material описывает целевую платформу, используй его рекомендации. В карточке компонента проверь **Availability & resources** для своего стека, затем сверь API с версией проекта. Поддержка обычной кнопки и её варианта из M3 Expressive может различаться.
-2. Если в библиотеке недостаёт конкретного варианта, проверь, можно ли выразить его средствами проекта и доступными компонентами Material. Сохрани поведение, семантику и тему. Обновление библиотеки или переход с M2 на M3 требует отдельного основания.
-3. Если для целевой платформы или взаимодействия нет руководства Material, найди в интернете официальный гайд и документацию соответствующего SDK. Например, для настройки «Получать уведомления» в Android Compose используй [Switch](https://developer.android.com/develop/ui/compose/components/switch), в нативном iOS проверь [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/toggles) и [SwiftUI Toggle](https://developer.apple.com/documentation/swiftui/toggle), в WinUI — [ToggleSwitch](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/toggles). Укажи источник, который повлиял на выбор.
+1. Open [Material 3 → Develop](https://m3.material.io/develop). If Material covers the target platform, use its guidance. On the component page, check **Availability & resources** for your stack, then verify that the API is available in the version the project uses. Support may differ between a standard button and its M3 Expressive variant.
+2. If the library lacks a specific variant, check whether you can build it with the tools in the project and the available Material components. Preserve behavior, semantics, and theming. A library upgrade or migration from M2 to M3 requires its own justification.
+3. If Material has no guidance for the target platform or interaction, look up the official guidelines and relevant SDK documentation online. For example, for a “Receive notifications” setting, use a [Switch](https://developer.android.com/develop/ui/compose/components/switch) in Android Compose, check [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/toggles) and [SwiftUI Toggle](https://developer.apple.com/documentation/swiftui/toggle) for native iOS, and see [ToggleSwitch](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/toggles) for WinUI. Cite the source that informed your choice.
 
-Если material.io показывает только требование включить JavaScript, открой страницу в браузере или сверь раздел по официальной документации реализации. По пустой странице нельзя судить о поддержке платформы.
+If material.io only asks you to enable JavaScript, open the page in a browser or check the corresponding section of the official documentation for the implementation. A blank page tells you nothing about platform support.
 
-## Каким компонентом сделать это
+## Which component to use
 
-Закончи фразу «Пользователь …, после этого …». Слово «кнопка» в макете может обозначать команду, выбор или переход. В [каталоге Material](https://m3.material.io/components) найди семейство по назначению. Сравни с тем, как проект уже решает такую задачу.
+Complete the sentence “The user … and then …”. A “button” in a mockup can represent a command, a selection, or navigation. Find the component family that serves this purpose in the [Material catalog](https://m3.material.io/components). Compare it with how the project already handles a similar task.
 
-Например, для «Уведомлений» спроси, что изменится после нажатия. Включится доставка сообщений — подойдёт `Switch`. Откроются настройки — строка с переходом. В общей ленте останутся только уведомления — `FilterChip`.
+For example, ask what changes when the user taps “Notifications”. If it enables message delivery, use a `Switch`. If it opens settings, use a row that navigates there. If it narrows the feed to notifications, use a `FilterChip`.
 
-| Что должно произойти | Что искать в Material и Compose | Что определяет выбор |
+| Expected outcome | What to look for in Material and Compose | What guides the choice |
 |---|---|---|
-| Создать объект или подтвердить ввод | [FAB](https://m3.material.io/components/floating-action-button/overview), [Buttons](https://m3.material.io/components/buttons/overview) | В списке заметное действие «Создать» может оставаться над прокруткой. В форме «Подтвердить» завершает ввод, для него подходит заполненная `Button`. |
-| Выбрать варианты | `RadioButton`, `Checkbox`, [FilterChip](https://developer.android.com/develop/ui/compose/components/chip) | Для одного варианта из группы используй радиокнопки, для независимых пунктов — флажки, для фильтрации выдачи — чипы. |
-| Ввести и исправить значение | [Text fields](https://m3.material.io/components/text-fields/overview) | Для ошибки конкретного поля проверь `isError` и `supportingText`. Напиши, что исправить. Ошибку нескольких полей размести рядом с группой. |
-| Показать объект | `ListItem`, `Card`, `Surface` | В списке важны сравнимые строки. В карточке сгруппированы сведения об одном объекте. Превью без действия не должно объявляться кнопкой. |
-| Сообщить о результате | [Snackbar](https://developer.android.com/develop/ui/compose/components/snackbar), [Dialog](https://developer.android.com/develop/ui/compose/components/dialog) | Для краткого сообщения с возможностью отмены подходит Snackbar. Если продолжение зависит от решения пользователя, рассмотри диалог. |
-| Сменить раздел или шаг | `NavigationBar`, `NavigationRail`, вкладки, [индикатор прогресса](https://m3.material.io/components/progress-indicators/overview) | Разделы приложения, соседние представления внутри раздела и ход одной операции имеют разные роли. Если шаги можно выбирать напрямую, сохрани отдельные доступные действия для перехода. |
+| Create an object or confirm input | [FAB](https://m3.material.io/components/floating-action-button/overview), [Buttons](https://m3.material.io/components/buttons/overview) | A prominent “Create” action can stay visible above a scrolling list. In a form, “Confirm” completes the input, so a filled `Button` is a good fit. |
+| Select options | `RadioButton`, `Checkbox`, [FilterChip](https://developer.android.com/develop/ui/compose/components/chip) | Use radio buttons to choose one option from a group, checkboxes for independent items, and chips to filter results. |
+| Enter and correct a value | [Text fields](https://m3.material.io/components/text-fields/overview) | For a field-specific error, check `isError` and `supportingText`. Explain what to correct. Place an error affecting multiple fields near the group. |
+| Display an object | `ListItem`, `Card`, `Surface` | A list needs rows that are easy to compare. A card groups information about one object. A screen reader should never announce a noninteractive preview as a button. |
+| Report a result | [Snackbar](https://developer.android.com/develop/ui/compose/components/snackbar), [Dialog](https://developer.android.com/develop/ui/compose/components/dialog) | Use a Snackbar for a brief message with an undo option. Consider a dialog if the user must make a decision before continuing. |
+| Change section or step | `NavigationBar`, `NavigationRail`, tabs, [progress indicator](https://m3.material.io/components/progress-indicators/overview) | App sections, related views within a section, and progress through one operation serve different purposes. If users can select steps directly, keep separate accessible actions for navigation. |
 
-### Как читать страницу компонента
+### How to read a component page
 
-Пример — «Подтвердить» в мастере создания кнопки. Пройди от назначения до проверяемой спецификации.
+Consider the “Confirm” action in a wizard for creating a button. Start with its purpose and work toward a specification you can verify.
 
-| Раздел страницы Buttons | Какое решение принять |
+| Section of the Buttons page | What to decide |
 |---|---|
-| [Overview](https://m3.material.io/components/buttons/overview) | Подтверждение отправляет команду один раз за нажатие. Подходит обычная кнопка. У переключателя после нажатия осталось бы состояние выбора. |
-| [Guidelines](https://m3.material.io/components/buttons/guidelines) | Выбери визуальный приоритет и место. «Подтвердить» — основное действие формы, «Назад» имеет меньший приоритет. Для первого подходит заполненный вариант. |
-| [Specs](https://m3.material.io/components/buttons/specs) | Для выбранного варианта найди состав, размеры, форму, внутренние отступы, стили подписи и иконки, цвета по состояниям. У активной заполненной кнопки по умолчанию фон `primary`, подпись `onPrimary`. Сверь значения с [ButtonDefaults](https://developer.android.com/reference/kotlin/androidx/compose/material3/ButtonDefaults). |
-| [Accessibility](https://m3.material.io/components/buttons/accessibility) | Проверь доступное имя, роль, фокус, активацию и увеличенный текст. Для Android проверь [область нажатия от 48 × 48 dp](https://developer.android.com/develop/ui/compose/accessibility/api-defaults). Видимая высота элемента может быть меньше. |
+| [Overview](https://m3.material.io/components/buttons/overview) | “Confirm” sends one command per tap. A standard button fits. A toggle would retain a selection state after a tap. |
+| [Guidelines](https://m3.material.io/components/buttons/guidelines) | Choose the visual priority and placement. “Confirm” is the primary action on the form. “Back” has lower priority. A filled button works well for the primary action. |
+| [Specs](https://m3.material.io/components/buttons/specs) | For the selected variant, find the component parts, dimensions, shape, padding, label and icon styles, and colors for each state. By default, an enabled filled button uses `primary` for the background and `onPrimary` for the label. Check these values against [ButtonDefaults](https://developer.android.com/reference/kotlin/androidx/compose/material3/ButtonDefaults). |
+| [Accessibility](https://m3.material.io/components/buttons/accessibility) | Check the accessible name, role, focus, activation, and behavior with larger text. On Android, check for a [touch target of at least 48 × 48 dp](https://developer.android.com/develop/ui/compose/accessibility/api-defaults). The visible element can be shorter. |
 
-Возьми компонент проекта с таким поведением. Если его нет, начни со [стандартной кнопки](https://developer.android.com/develop/ui/compose/components/button). Для состояний нажатия, фокуса и наведения используй поведение библиотеки. Определи смысл повторного нажатия. Что изменилось после первого нажатия? Что произойдёт при втором? Проверь, что внешний вид кнопки и её доступность соответствуют фактическому поведению.
+Use a project component with this behavior. If none exists, start with a [standard button](https://developer.android.com/develop/ui/compose/components/button). Rely on the library for the pressed, focused, and hovered states. Decide what a repeated tap means. What changed after the first tap? What will happen on the second? Check that the button’s appearance and availability match its actual behavior.
 
-## Где искать нужный цвет в проекте
+## Where to find a color in the project
 
-В [Styles](https://m3.material.io/styles) найди роль цвета, текста или формы. В [Customization](https://m3.material.io/foundations/customization) проверь, что меняется вместе с темой. Токен — именованное значение стиля. Например, фон заполненной кнопки связан с ролью `primary`. В светлой и тёмной схемах [одна роль](https://m3.material.io/styles/color/system/overview) может получать разные значения.
+In [Styles](https://m3.material.io/styles), find the role of the color, text, or shape. In [Customization](https://m3.material.io/foundations/customization), check what changes with the theme. A token is a named style value. For example, a filled button’s background uses the `primary` role. In light and dark schemes, [the same role](https://m3.material.io/styles/color/system/overview) can have different values.
 
-Для кнопки уточни, интересует ли тебя фон, текст или иконка и в каком состоянии. Начни с места вызова, затем проследи источник значения в используемой UI-библиотеке.
+For a button, identify whether you need the background, text, or icon color and in which state. Start at the call site and trace the value back to its source in the UI library.
 
-1. **Место вызова.** Найди компонент, его обёртку и переданные параметры. Проследи `colors`, `containerColor`, `contentColor`, `Text(color = …)`, `Icon(tint = …)` и ветку `enabled`. Если значения нет, открой реализацию и её `*Defaults`. Текст и иконка могут наследовать `LocalContentColor`.
-2. **Тема.** Для [Compose M3](https://developer.android.com/develop/ui/compose/designsystems/material3) найди ближайший `MaterialTheme` или тему приложения. Проследи `colorScheme` до выбора светлой, тёмной или динамической схемы и определения роли. Частые места поиска — `Theme.kt`, `Color.kt`, пакет дизайн-системы и его расширения. Аналогично проверь `typography` и `shapes`.
-3. **Android Views.** Для [XML и View](https://developer.android.com/develop/ui/views/theming/themes) проследи атрибут и стиль элемента. Если они ссылаются на `?attr/colorPrimary`, найди значение в действующей теме с учётом локального переопределения. Проверь ресурсы `values`, `values-night` и селекторы состояний в `res/color`. Поиск по HEX пропустит динамические значения.
+1. **Call site.** Find the component, its wrapper, and the arguments passed to it. Trace `colors`, `containerColor`, `contentColor`, `Text(color = …)`, `Icon(tint = …)`, and the `enabled` branch. If the call supplies no value, open the implementation and its `*Defaults`. Text and icons can inherit `LocalContentColor`.
+2. **Theme.** For [Compose M3](https://developer.android.com/develop/ui/compose/designsystems/material3), find the nearest `MaterialTheme` or app theme. Trace `colorScheme` back to where the app selects a light, dark, or dynamic scheme and defines the role. Common locations include `Theme.kt`, `Color.kt`, the design system package, and its extensions. Check `typography` and `shapes` the same way.
+3. **Android Views.** For [XML and Views](https://developer.android.com/develop/ui/views/theming/themes), trace the element’s attribute and style. If they reference `?attr/colorPrimary`, find its value in the active theme, accounting for local overrides. Check `values`, `values-night`, and state selectors in `res/color`. Searching for a hex value will miss dynamic colors.
 
-### Три источника цвета
+### Three sources of color
 
-Определи, кто задаёт значение и какие элементы изменятся вместе с ним.
+Identify who sets the value and which elements will change with it.
 
-| Что видно | Где искать | Что повлияет на результат |
+| Visible element | Where to look | What affects the result |
 |---|---|---|
-| Подпись выбранного шага | `MaterialTheme.colorScheme.primary` и схема ближайшей темы | Изменение роли затронет и других её потребителей. Сверь светлую, тёмную и динамическую схемы. |
-| Фон активной кнопки | Параметр `colors` в месте вызова и `ButtonDefaults.buttonColors` | Локально заданный цвет может не зависеть от `primary`. Проверь условие выбора и цвета отключённого состояния. |
-| Фон предпросмотра | Значение из редактируемой модели, например `Color(draft.color)` | Цвет задаёт пользователь. Сохрани значение и проверь контраст текста поверх него. |
+| Selected step label | `MaterialTheme.colorScheme.primary` and the color scheme of the nearest theme | Changing the role affects its other consumers. Check light, dark, and dynamic schemes. |
+| Enabled button background | The `colors` parameter at the call site and `ButtonDefaults.buttonColors` | A locally defined color can be independent of `primary`. Check how the color is selected and which colors apply when the button is disabled. |
+| Preview background | A value from the model being edited, such as `Color(draft.color)` | The user sets the color. Preserve it and check the contrast of the text on top. |
 
-Проверь поведение серой кнопки. Если при неполном вводе нажатие запускает проверку и показывает ошибку, замена серого фона на `enabled = false` закроет этот путь. Когда действие действительно отключено, проверь `disabledContainerColor` и `disabledContentColor`.
+Check how a gray button behaves. If tapping it with incomplete input triggers validation and shows an error, replacing the gray background with `enabled = false` will prevent the user from seeing that error. When the action really is disabled, check `disabledContainerColor` and `disabledContentColor`.
 
-Заодно проверь контраст. У белой подписи на `Color.Gray` (`#888888`) он около 3,54∶1. Для обычного текста 14 sp [Android рекомендует минимум 4,5∶1](https://developer.android.com/guide/topics/ui/accessibility/apps). При задаче исправить читаемость подбери контрастную пару для активного действия и сохрани текстовое объяснение ошибки.
+Check contrast as well. A white label on `Color.Gray` (`#888888`) has a contrast ratio of about 3.54∶1. For regular 14 sp text, [Android recommends at least 4.5∶1](https://developer.android.com/guide/topics/ui/accessibility/apps). When improving readability, choose a contrasting color pair for the enabled action and keep the text that explains the error.
 
-## Как оформить простой компонент
+## How to style a simple component
 
-Если нужен стандартный стиль, оставь значения библиотеки. Для нового оформления с той же ролью во всём приложении измени тему и проверь остальные места использования. Для особой роли, например предупреждения, сначала найди существующую пару фона и содержимого. При необходимости [расширь тему](https://developer.android.com/develop/ui/compose/designsystems/custom) парой `warningContainer` и `onWarningContainer` и определи её в поддерживаемых схемах.
+For standard styling, keep the library defaults. To restyle the same role throughout the app, change the theme and check the other places that use it. For a special role such as a warning, first look for an existing pair of background and content colors. If necessary, [extend the theme](https://developer.android.com/develop/ui/compose/designsystems/custom) with `warningContainer` and `onWarningContainer` and define them in the supported schemes.
 
-**Учебный пример.** На нескольких формах нужна общая ошибка, которая остаётся рядом с полями до исправления. Для одного поля достаточно его подсказки. Для группы составим `FormError` из `Surface` и `Text`. Спецификация примера использует пару `errorContainer` / `onErrorContainer`, стиль `bodyMedium` и форму `medium`. Внутренний отступ 16 dp выбран для примера. При реализации возьми значение из шкалы отступов проекта, если она есть.
+**Example.** Several forms need an error message that stays next to the affected fields until the user corrects the problem. Supporting text is enough for one field. For a group, build `FormError` from `Surface` and `Text`. This example uses the `errorContainer` / `onErrorContainer` pair, the `bodyMedium` style, and the `medium` shape. The 16 dp padding is an example value. In your implementation, use a value from the project’s spacing scale if it has one.
 
 ```kotlin
 @Composable
@@ -90,29 +90,29 @@ internal fun FormError(
 }
 ```
 
-Для общего компонента подходит отдельный файл `widget/FormError.kt`. Экран передаёт локализованное сообщение, определяет видимость и внешние отступы. Компонент отвечает за внутреннее оформление и [объявление изменившегося сообщения](https://developer.android.com/develop/ui/compose/accessibility/semantics). Проверь с TalkBack, что сообщение не дублируется и не звучит на каждом введённом символе.
+You can put the shared component in its own file, `widget/FormError.kt`. The screen passes a localized message and controls visibility and external spacing. The component handles internal styling and [announces changes to the message](https://developer.android.com/develop/ui/compose/accessibility/semantics). Use TalkBack to check that it neither repeats the message nor reads it aloud on every keystroke.
 
-## Как расположить компоненты и масштабировать экран
+## How to lay out components and adapt the screen
 
-В [Layout overview](https://m3.material.io/foundations/layout/layout-overview/overview) разбери иерархию экрана. Что пользователь должен видеть одновременно? Что прокручивается? Какое действие должно оставаться доступным? Размести навигацию, основное содержимое и вспомогательные панели. Затем задай поля, колонки, выравнивание и интервалы между соседями.
+Use the [Layout overview](https://m3.material.io/foundations/layout/layout-overview/overview) to examine the screen hierarchy. What must users see at the same time? What scrolls? Which action must remain available? Position the navigation, main content, and supporting panes. Then set margins, columns, alignment, and gaps between adjacent elements.
 
-Выбирай [схему компоновки](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) по связи данных. Для списка с выбранным объектом подходит **list-detail**, для редактора с предпросмотром — **supporting pane**, для ленты равноправных карточек — **feed** с изменяемым числом колонок.
+Choose a [layout pattern](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) based on the relationships between items. Use **list-detail** for a list with a selected item, a **supporting pane** for an editor with a preview, and a **feed** with a variable number of columns for a collection of equally important cards.
 
-### Пример адаптации мастера
+### Example of an adaptive wizard
 
-Пусть при вводе текста нужен предпросмотр. Ниже один вариант для Android. [Класс размера окна](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes) задаёт отправную точку. Проверь также доступную высоту и ширину самой панели после вычета навигации и полей.
+Suppose users need a preview as they type. Here is one option for Android. Use the [window size class](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes) as a starting point. Also check the height and width available to the pane itself after accounting for navigation and margins.
 
-| Доступная ширина окна | Как разместить форму и предпросмотр |
+| Available window width | How to place the form and preview |
 |---|---|
-| Compact, менее 600 dp | Одна прокручиваемая колонка. Заголовок шага над полями, превью после них. Если действие закреплено внизу, оставь место для него и экранной клавиатуры. |
-| Medium, 600 ≤ ширина < 840 dp | Ограничь ширину формы и выровняй её по центру. Покажи превью рядом, если обе части помещаются с читаемым текстом. |
-| Expanded, 840 ≤ ширина < 1200 dp | Размести редактор и превью рядом. Оба читают один черновик. Оставь действие в панели редактора. |
-| Large и Extra-large, от 1200 и 1600 dp соответственно | По [Desktop Layout](https://m3.material.io/foundations/desktop/layout) ограничь ширину содержимого. Если нужна только форма, отцентрируй её. Проверь мышь, видимый фокус и порядок обхода клавишей Tab. |
+| Compact, below 600 dp | One scrolling column. Put the step heading above the fields and the preview after them. If the action is pinned to the bottom, leave room for it and the on-screen keyboard. |
+| Medium, 600 ≤ width < 840 dp | Limit the form width and center it. Place the preview alongside if both parts fit with legible text. |
+| Expanded, 840 ≤ width < 1200 dp | Place the editor and preview side by side. Both read the same draft. Keep the action in the editor pane. |
+| Large and Extra-large, starting at 1200 and 1600 dp respectively | Limit content width according to [Desktop Layout](https://m3.material.io/foundations/desktop/layout). Center the form if it is all you need. Check mouse input, visible focus, and Tab order. |
 
-В Compose проверь [Scaffold](https://developer.android.com/develop/ui/compose/components/scaffold), примени переданные отступы к содержимому и учти [системные панели и клавиатуру](https://developer.android.com/develop/ui/compose/system/insets) без двойного отступа. Если у приложения есть верхнеуровневые разделы, [панель навигации может смениться боковой](https://developer.android.com/develop/ui/compose/layouts/adaptive/build-adaptive-navigation). Сохрани выбранный раздел. Шаги мастера остаются внутри его сценария.
+In Compose, check [Scaffold](https://developer.android.com/develop/ui/compose/components/scaffold), apply the supplied padding to the content, and account for [system bars and the keyboard](https://developer.android.com/develop/ui/compose/system/insets) without applying padding twice. If the app has top-level sections, [a navigation rail may replace the navigation bar](https://developer.android.com/develop/ui/compose/layouts/adaptive/build-adaptive-navigation). Preserve the selected section. Keep the wizard’s steps within its own flow.
 
-### Что произойдёт при росте проекта
+### What happens as the project grows
 
-- **Добавится шаг.** Если отступ вычисляется как высота строки, умноженная на число шагов, при трёх строках по 56 dp он равен 168 dp, при четырёх — 224 dp. Пусть родительский контейнер располагает блок шагов и форму с учётом фактической высоты. Для длинного содержимого предусмотри прокрутку или отдельную панель.
-- **Появится второй экран с тем же элементом.** Проверь, получится ли поместить `FormError` в узкую колонку и боковую панель без знания об этих экранах внутри компонента. Цвет и стиль меняются в теме, внутреннее устройство — в компоненте, ширина и положение — у родителя. Проверка черновика остаётся у владельца состояния.
-- **Изменится окно во время ввода.** Введи длинный текст, раскрой клавиатуру, расширь и снова сузь окно. Убедись, что шаг, черновик и ошибка сохранились, действие доступно, а предпросмотр не создал вторую форму. Повтори затронутые состояния со светлой и тёмной темой, увеличенным шрифтом и длинным переводом. Для поддерживаемых языков с письмом справа налево проверь порядок и отступы.
+- **Another step is added.** If the offset equals the row height multiplied by the number of steps, three 56 dp rows give 168 dp and four give 224 dp. Let the parent container position the steps and the form based on the actual height of the step list. Allow scrolling or use a separate pane for long content.
+- **Another screen uses the same element.** Check that `FormError` fits both a narrow column and a side pane without knowing which screen contains it. The theme controls color and style, the component controls its internal structure, and the parent controls width and position. Draft validation stays with the state owner.
+- **The window changes size during input.** Enter a long string of text, open the keyboard, widen the window, and narrow it again. Make sure the current step, draft, and error are preserved, the action is available, and the preview has not created a second form. Check the affected states again with light and dark themes, larger text, and a long translation. For supported right-to-left languages, check order and spacing.

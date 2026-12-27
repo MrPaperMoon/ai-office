@@ -1,24 +1,24 @@
-# Итерация с обновлением данных
+# Refreshing data in one iteration
 
-В учебном приложении садовник сверяет количество осадков за выбранную дату. Источник публикует замеры по участкам и иногда исправляет их задним числом. Отдельно обсуждают прогноз и рекомендации по поливу.
+In this sample app, a gardener checks rainfall for a selected date. The source publishes readings by plot and sometimes corrects past readings. Forecasts and watering recommendations are under separate discussion.
 
-## Что входит в проверку
+## Scope of verification
 
-В этой итерации садовник открывает один участок, выбирает прошедший день и обновляет замер. Экран показывает количество осадков в миллиметрах и дату наблюдения. При смене участка он показывает данные нового участка. Прогноз и запуск полива в задачу не входят.
+In this iteration, the gardener opens a plot, chooses a past date, and refreshes the reading. The screen shows the rainfall in millimeters and the date of the observation. Switching plots displays data for the new plot. Forecasting and starting irrigation are outside the scope of the task.
 
-- **К1.** При успешном обновлении запомнить замер для пары «участок, дата». Он доступен после закрытия и повторного открытия экрана.
-- **К2.** Если источник недоступен, показать последний замер для этой пары с предупреждением. Если замера ещё нет, показать отсутствие данных. Значение 0 мм означает измеренный результат.
-- **К3.** Запоздалый ответ для другого участка сохраняется по своему адресу. Текущий выбор остаётся прежним.
+- **C1.** After a successful refresh, save the reading for the combination of plot and date. It must remain available when the screen is closed and reopened.
+- **C2.** If the source is unavailable, show the last reading for that plot and date with a warning. If there is no previous reading, indicate that data is unavailable. A reading of 0 mm is a measured value.
+- **C3.** Save a late response for another plot under its own key. Keep the current selection unchanged.
 
-## Примеры BDD
+## BDD examples
 
-Во всех примерах выбран один и тот же день.
+All examples use the same date.
 
-| Пример | Дано | Когда | Тогда |
+| Example | Given | When | Then |
 | --- | --- | --- | --- |
-| П1 · К1 | Для А сохранено 4 мм | Обновление дало 0 мм | Видно 0 мм, при повторном открытии А по-прежнему 0 мм |
-| П2 · К2 | Для А сохранено 4 мм | Обновление А завершилось ошибкой | Видно 4 мм и предупреждение |
-| П3 · К2 | Есть данные только для А | Обновление Б завершилось ошибкой | На Б видно «Нет данных» и предупреждение |
-| П4 · К3 | Запрошено А, затем выбран Б с замером 1 мм | Для А пришло 7 мм | На Б остаётся 1 мм, при возврате на А видно 7 мм |
+| E1 · C1 | A has a saved reading of 4 mm | Refresh returns 0 mm | The screen shows 0 mm. Reopening A still shows 0 mm |
+| E2 · C2 | A has a saved reading of 4 mm | Refreshing A fails | The screen shows 4 mm and a warning |
+| E3 · C2 | Only A has data | Refreshing B fails | B shows “No data” and a warning |
+| E4 · C3 | A was requested, then B was selected with a reading of 1 mm | A response of 7 mm arrives for A | B still shows 1 mm. Returning to A shows 7 mm |
 
-Повтори П4 с двумя датами одного участка. Так можно обнаружить потерю второй части ключа. Для параллельных обновлений одной пары правило выбора версии потребуется уточнить отдельно.
+Repeat E4 with two dates for the same plot. This catches a missing second part of the key. If the same plot and date can be refreshed concurrently, clarify separately which version takes precedence.

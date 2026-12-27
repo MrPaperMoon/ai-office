@@ -1,25 +1,25 @@
-# Data — правило выбора
+# Choosing a data layer design
 
-## Как выбрать
+## How to choose
 
-1. Возьми сценарий из ТЗ. Укажи, что читает потребитель, кто пишет данные, по какому ключу и когда результат становится виден. Для нескольких копий укажи, откуда потребитель читает и кто решает, когда обновить данные.
-2. Начни с клиента, если достаточно прямого вызова источника. Выбери репозиторий, когда нужен общий контракт над данными и единая политика доступа. Преобразование формата можно выполнять чистой функцией в обоих вариантах.
-3. Проверь, где возникает сложность. Выдели внутреннюю операцию, если у алгоритма обновления есть собственные шаги и условия сбоя. Используй фасад, если одна операция требует скрыть протокол нескольких клиентов. Их можно сочетать, если у каждого компонента самостоятельная ответственность.
-4. Сравни плюсы и минусы на критерии приёмки. Если несколько вариантов обеспечивают нужный исход, выбери более простой. Покажи, что наблюдает потребитель после записи или частичного сбоя.
+1. Take a scenario from the requirements. Identify what the consumer reads, who writes the data, the key used, and when the result becomes visible. If there are multiple copies, specify which one the consumer reads and who decides when to refresh it.
+2. Start with a client if a direct call to the source is enough. Choose a repository when consumers need a common data contract and a consistent access policy. Either approach can use a pure function for format conversion.
+3. Locate the source of complexity. Extract an internal operation if the refresh algorithm has its own steps and failure conditions. Use a facade if one operation needs to hide the protocol of several clients. You can combine the two when each component has its own responsibility.
+4. Compare the benefits and costs against an acceptance criterion. If several options produce the required outcome, choose the simpler one. Show what the consumer observes after a write or a partial failure.
 
-## Знания о вариантах
+## Available approaches
 
-| Подход | Когда подходит и что добавляет | Плюсы | Минусы |
+| Approach | When it fits and what it adds | Benefits | Costs and limitations |
 |---|---|---|---|
-| Клиент с преобразованиями | Прямой вызов источника. Например, `CatalogClient` получает новые выпуски, а mapper преобразует ответ API. | Короткий путь до источника. Вызов и преобразование легко проверить отдельно. | Когда выбор между сетью и БД переходит к потребителям, у них могут разойтись правила обновления и обработки ошибок. |
-| Репозиторий | Добавляет общий контракт чтения и записи, а также политику доступа. Например, `EpisodeRepository.observeEpisodes()` читает из БД, а `refresh()` запрашивает сеть и записывает результат туда же. | Потребители видят результат через один контракт. Замена хранения и изменение политики кэша локализованы. | Нужно определить свежесть данных, поведение при ошибках и видимость записи. Простое дублирование API клиента увеличивает число переходов по коду. |
-| Репозиторий с внутренними операциями | Выделяет технический алгоритм за контрактом репозитория. Например, `EpisodeSync` загружает страницы и продвигает курсор после фиксации данных. | Можно независимо проверить обновление, частичный сбой и повтор. | Появляется внутренний контракт. Нужно согласовать владельца курсора, границу транзакции и правила повторной записи. |
-| Репозиторий с фасадом над клиентами | Скрывает протокол подсистемы. Например, `MediaDownloadFacade` получает временный URL, скачивает файл и проверяет контрольную сумму. Репозиторий разрешает слушать выпуск офлайн после подтверждения результата. | Потребители обходятся без деталей последовательности вызовов. Замена клиента или его протокола локализована. | Нужно выразить частичные исходы, например скачанный файл с неверной контрольной суммой. Слишком широкий фасад связывает независимые операции. |
+| Client with mapping | A direct call to a source. For example, `CatalogClient` fetches new episodes and a mapper converts the API response. | A short path to the source. The call and the mapping are easy to check independently. | If each consumer chooses between the network and the database, their refresh and error handling rules can diverge. |
+| Repository | Adds a common read and write contract and an access policy. For example, `EpisodeRepository.observeEpisodes()` reads from the database, while `refresh()` fetches from the network and writes back to the same database. | Consumers see the result through one contract. Changes to storage and cache policy stay local. | You must define freshness, failure behavior, and when a write becomes visible. Simply duplicating a client API adds another layer to trace. |
+| Repository with internal operations | Encapsulates a technical algorithm behind the repository contract. For example, `EpisodeSync` downloads pages and advances the cursor after committing the data. | Refreshes, partial failures, and retries can be verified independently. | Adds an internal contract. Agree on who owns the cursor, where the transaction ends, and how repeated writes work. |
+| Repository with a facade over clients | Hides a subsystem protocol. For example, `MediaDownloadFacade` obtains a temporary URL, downloads a file, and verifies its checksum. The repository allows offline playback once the result is confirmed. | Consumers can ignore the call sequence. A change to a client or its protocol stays local. | The contract must represent partial outcomes, such as a downloaded file with an invalid checksum. An overly broad facade couples independent operations. |
 
-В схеме покажи направление вызовов. Domain Interactor использует API репозитория. Репозиторий вызывает внутренний компонент Data, которому принадлежит технический алгоритм. Дай ему имя по задаче, например `EpisodeSync` или `ApplyCatalogDelta`. Правило допустимости бизнес-действия остаётся у владельца в Domain. [Правило Domain](domain.md)
+Show the direction of calls in the diagram. A domain interactor uses the repository API. The repository calls an internal data layer component that owns the technical algorithm. Name it for its task, such as `EpisodeSync` or `ApplyCatalogDelta`. The domain owner retains the rule that determines whether a business action is allowed. [Domain selection guide](domain.md)
 
-## Как проверить решение
+## How to verify the design
 
-- **Политика кэша.** Если политика меняется независимо от репозитория, внедри её вместе с клиентами сети и БД как Strategy. На одном ключе с устаревшей записью проверь, что `CacheFirst` даёт значение из БД, а `Refresh` получает свежее значение и обновляет БД. [Примеры Strategy](patterns/strategy.md)
-- **Внутренняя операция.** Пусть первые две страницы зафиксированы, а запись третьей прерывается. Проверь, что повтор начинает с третьей страницы и сохраняет первые две без дубликатов. В этом сценарии данные страницы и курсор можно фиксировать в одной транзакции.
-- **Фасад.** Пусть файл скачан, но контрольная сумма не совпала. Проверь, какой исход возвращает фасад и что выпуск остаётся недоступным офлайн. [Примеры Facade](patterns/facade.md)
+- **Cache policy.** If the policy changes independently of the repository, inject it as a Strategy alongside the network and database clients. For a single key with a stale entry, check that `CacheFirst` returns the database value and `Refresh` fetches a fresh value and updates the database. [Strategy examples](patterns/strategy.md)
+- **Internal operation.** Suppose the first two pages have been committed and the third write is interrupted. Verify that a retry starts at page three and preserves the first two pages without duplicates. In this scenario, the page data and cursor can be committed in one transaction.
+- **Facade.** Suppose the file downloaded successfully but the checksum failed. Check which outcome the facade returns and verify that the episode remains unavailable offline. [Facade examples](patterns/facade.md)

@@ -1,26 +1,26 @@
-# Как выбрать модель обмена приложения с сервером
+# Choosing how the app and server exchange data
 
-Во всех вариантах обмен начинает приложение. Устройству не нужен публичный адрес для входящих запросов. Выбор зависит от того, как долго пользователю нужен результат, кто создаёт новые данные и сколько можно ждать следующего обновления.
+In every model below, the app initiates the exchange. The device needs no public address for incoming requests. The choice depends on how long the user needs the result, who produces new data, and how long the user can wait for the next update.
 
-## Когда достаточно отдельных ответов
+## When individual responses are enough
 
-| Модель | Когда применять | Плюсы | Минусы |
+| Model | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| Разовый запрос и ответ (в gRPC — unary RPC) | Нужен снимок на момент чтения или результат одной команды | Нет постоянной подписки. Если сервер вернул все нужные поля, их можно сразу показать | Изменение на другом устройстве останется незаметным до следующего чтения или отдельного сигнала |
-| Периодический опрос (short polling) | Допустима задержка до следующего опроса. Сервер уже отдаёт текущее состояние | Можно использовать существующую операцию чтения и ограничить опрос временем показа экрана | Запросы уходят даже без изменений. Между чтениями можно пропустить промежуточные состояния |
-| Долгий опрос (long polling) | Изменения редкие, но их важно быстро показать. Сервер умеет ждать события | Можно узнать об изменении сразу, даже если шлюз передаёт только завершённые ответы | Ожидающий запрос занимает ресурсы. Срок ожидания приходится согласовать с лимитом шлюза |
-| [Задание с отложенным результатом](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply) | Пользователь может закрыть экран до завершения долгой операции, например экспорта записи | По идентификатору задания можно узнать результат позже и не держать исходный вызов открытым | Подтверждение приёма ещё не означает готовность. Нужна отдельная операция получения статуса или результата |
+| Single request and response (unary RPC in gRPC) | You need a snapshot at read time or the result of one command | There is no ongoing subscription. If the server returns all required fields, the client can display them immediately | A change on another device goes unnoticed until the next read or a separate notification |
+| Short polling | A delay until the next poll is acceptable. The server already exposes the current state | You can reuse the existing read operation and poll only while the screen is visible | The client sends requests even when nothing changes. It may miss intermediate states between reads |
+| Long polling | Changes are rare but need to appear quickly. The server can wait for an event | The client can learn of a change immediately even if the gateway forwards only complete responses | A pending request consumes resources. The timeout must fit within the gateway’s limit |
+| [Asynchronous job](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply) | The user may close the screen before a long operation such as exporting a recording finishes | The client can use the job ID to retrieve the result later without keeping the original call open | Acknowledging the job only confirms receipt. Retrieving the status or result requires a separate operation |
 
-При [долгом опросе](https://www.rfc-editor.org/rfc/rfc6202.html#section-2) изменение может произойти между двумя запросами. Если сервер ждёт только следующее событие, экран сохранит старое значение. Когда важен текущий результат, полезна операция, которая сразу отвечает при расхождении с известной клиенту версией.
+With [long polling](https://www.rfc-editor.org/rfc/rfc6202.html#section-2), a change can occur between requests. If the server waits only for the next event, the screen will keep showing the old value. When the current value matters, it helps to have an operation that responds immediately if the server’s version differs from the one the client knows.
 
-## Когда нужен поток
+## When a stream is needed
 
-| Модель | Когда применять | Плюсы | Минусы |
+| Model | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| Серверный поток | Приложение один раз выбирает объект и наблюдает серию изменений, например счёт матча | Новые значения приходят по мере появления. Редкие команды пользователя можно оставить отдельными вызовами | Пока идёт наблюдение, вызов остаётся открытым. Шлюз, который буферизует весь ответ, лишает поток преимущества |
-| Клиентский поток | Устройство отправляет последовательность замеров, а пользователю нужен один итог расчёта | Сервер может начать обработку до получения последнего замера. Клиенту не нужно собирать весь набор в памяти | Один итоговый ответ не подходит для показа промежуточных результатов по каждому замеру |
-| Двунаправленный поток | Обе стороны независимо отправляют сообщения в одном сеансе, например при голосовом вводе с промежуточной расшифровкой | Пользователь видит частичный результат, пока продолжает ввод | Нужно согласовать, к какой части ввода относится ответ и когда каждая сторона закончила передачу |
+| Server streaming | The app selects an object once and observes successive changes, such as a match score | New values arrive as they become available. Infrequent user commands can remain separate calls | The call stays open throughout observation. A gateway that buffers the entire response defeats the purpose of streaming |
+| Client streaming | The device sends a series of readings and the user needs one final calculation | The server can start processing before the last reading arrives. The client can avoid keeping the entire set in memory | A single final response cannot show intermediate results for each reading |
+| Bidirectional streaming | Both sides send messages independently within one session, as in voice input with partial transcripts | The user sees partial results while continuing to provide input | Both sides must agree on which part of the input a response refers to and how each side signals that it has finished sending |
 
-**Что увидит пользователь при открытии.** Для ленты новых событий может хватить сообщений с момента подписки. Для табло нужен ещё и текущий счёт, даже если до конца матча никто больше не забьёт. Удобно получить его первым сообщением. Это свойство контракта конкретного [потокового метода](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition).
+**What the user sees on opening the screen.** A feed of new events may need only messages sent after subscription. A scoreboard also needs the current score, even if nobody scores again. Receiving the score in the first message is convenient. Whether that happens depends on the contract of the specific [streaming method](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition).
 
-Если экран наблюдает локальную таблицу, он узнает о чужой правке после записи в неё. Полное значение из сообщения можно записать сразу. Сигнал об устаревании даёт лишь повод [перечитать данные](client-cache.md).
+A screen that observes a local table sees someone else’s edit after the change is written to that table. If the message contains the full value, the client can write it immediately. An invalidation signal only tells the client that it may need to [read the data again](client-cache.md).

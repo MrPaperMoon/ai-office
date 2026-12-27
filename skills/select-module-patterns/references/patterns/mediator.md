@@ -1,27 +1,27 @@
-# Mediator — Посредник
+# Mediator
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Участники посылают события координатору. Он определяет, какие другие участники должны отреагировать.
+Participants send events to a coordinator. The coordinator decides which other participants should respond.
 
-**Участники.** Список сообщает о выборе выпуска, координатор обновляет панель деталей.
+**Participants.** The list reports an episode selection and the coordinator updates the details panel.
 
-Выбор выпуска в списке должен обновить панель деталей. Компонент списка сообщает о выборе посреднику, который координирует участников экрана.
+Selecting an episode in a list must update the details panel. The list reports the selection to a mediator that coordinates the screen components.
 
-**Выигрыш.** Список можно заменить независимо от панели. Правила взаимодействия проверяются через одно событие.
+**Benefit.** You can replace the list independently of the panel and check the interaction rules through one event.
 
-**Цена.** Посредник растёт, если через него проводить несвязанные сценарии. Общий посредник требует явной области жизни.
+**Cost.** Routing unrelated scenarios through the mediator makes it grow. A shared mediator needs an explicit scope.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-List.choose(id) сообщает посреднику о выборе
-ScreenCoordinator связывает событие списка с Details.show(id)
+List.choose(id) tells the mediator about the selection
+ScreenCoordinator connects the list event to Details.show(id)
 list.choose("item3")
 print details.selected
 ```
 
-Ожидаемый вывод примеров — `item3`.
+Each example prints `item3`.
 
 ## Java
 

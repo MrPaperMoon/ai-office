@@ -1,24 +1,24 @@
-# Таймер сна в аудиоплеере. От критериев к модулям
+# From acceptance criteria to modules for an audio player’s sleep timer
 
-В [примерах К1–К3](../../define-business-requirements/references/sleep-timer.md) участвуют экран плеера, фоновый сеанс и хранилище отметок. Разделить их помогает один вопрос. Какие данные ещё нужны после закрытия экрана и какие понадобятся завтра?
+The [examples for C1–C3](../../define-business-requirements/references/sleep-timer.md) involve the player screen, a background session, and a bookmark store. One question helps separate their responsibilities. Which data is still needed after the screen closes, and which data will be needed tomorrow?
 
-## Карта фич и источников данных
+## Features and data sources
 
-| Фича и критерий | Источник и срок жизни | Кто принимает решение |
+| Feature and criterion | Source and lifetime | Decision owner |
 | --- | --- | --- |
-| UI плеера · К1, К3 | Выбор интервала и команды пользователя приходят с экрана | ViewModel вызывает запуск или продолжение для выбранной записи |
-| Завершение и продление · К1, К2 | Срок и фаза живут в сеансе воспроизведения. Планировщик сообщает о времени, датчик — о движении | Один экземпляр `SleepTimer` обрабатывает события и выбирает допустимый переход |
-| Продолжение записи · К3 | Плеер сообщает текущую позицию. Хранилище сохраняет отметку по идентификатору записи между сеансами | При успешном завершении таймер сохраняет нужную позицию, операция `ResumeEpisode` запрашивает её при новом запуске |
+| Player UI · C1, C3 | The interval selection and user commands come from the screen | The ViewModel starts or resumes the selected recording |
+| Stopping and extending · C1, C2 | The deadline and phase live in the playback session. The scheduler reports time events and the sensor reports movement | One instance of `SleepTimer` handles events and chooses a valid transition |
+| Resuming a recording · C3 | The player reports the current position. The store persists bookmarks by recording ID across sessions | When the timer finishes successfully, it saves the required position. `ResumeEpisode` requests it on the next launch |
 
-## Обработчики и точки входа
+## Handlers and entry points
 
-1. **Запуск с экрана.** ViewModel вызывает `TimerCommands.start`. Обработчик вычисляет срок и передаёт расписание начала затихания и остановки в `TimerSchedule`. Каждое расписание получает свою версию.
-2. **Жест при выключенном экране.** Адаптер сенсора распознаёт встряхивание и передаёт `TimerCommands.onShake`. До начала затихания обработчик назначает более поздний срок и обновляет версию. Если старый сигнал уже стоял в очереди, проверка версии отбрасывает его.
-3. **Затихание.** По актуальному сигналу `SleepTimer` получает через `Playback` идентификатор записи и позицию одним снимком. Сохраняет их в сеансе и просит контроллер плавно уменьшать громкость.
-4. **Остановка.** По действующему сроку обработчик останавливает воспроизведение и передаёт сохранённую пару в `ResumeMarks`. Если запросить позицию у плеера только сейчас, потеряется тихий фрагмент.
-5. **Новый сеанс.** Экран передаёт идентификатор записи в `ResumeEpisode`. Операция читает отметку через `ResumeMarks` и передаёт плееру начальную позицию через `Playback`.
+1. **Start from the screen.** The ViewModel calls `TimerCommands.start`. The handler calculates the deadline and passes the scheduled fade start and stop times to `TimerSchedule`. Each schedule gets its own version.
+2. **Gesture with the screen off.** The sensor adapter detects a shake and calls `TimerCommands.onShake`. Before the fade begins, the handler sets a later deadline and updates the version. A version check discards any signal already queued for the old schedule.
+3. **Fade.** On a signal for the current schedule, `SleepTimer` gets the recording ID and position in a single snapshot through `Playback`. It keeps both in the session and asks the controller to lower the volume gradually.
+4. **Stop.** At the current deadline, the handler stops playback and sends the saved pair to `ResumeMarks`. Reading the player position for the first time at this point would skip the quiet part on resume.
+5. **New session.** The screen passes the recording ID to `ResumeEpisode`. The operation reads the bookmark through `ResumeMarks` and sends the starting position to the player through `Playback`.
 
-## Модули и граф сборки
+## Modules and build graph
 
 ```mermaid
 flowchart TD
@@ -33,20 +33,20 @@ flowchart TD
     platform -->|Playback, TimerSchedule, ResumeMarks, TimerCommands| rules
 ```
 
-Стрелка показывает импорт типа или вызов публичной функции. Внутреннее кольцо `:sleep:domain` содержит состояние таймера и правила переходов. В том же модуле расположены сценарии и принадлежащие им порты. Тесты правил могут управлять временем на JVM.
+An arrow indicates a type import or a call to a public function. The inner ring, `:sleep:domain`, holds the timer state and transition rules. The same module contains the use cases and the ports they own. JVM tests can control time when checking the rules.
 
-Во внешнем кольце `:feature:player` отображает состояние и принимает действия пользователя. В `:playback:android` находятся адаптеры плеера и сенсора, реализация расписания, репозиторий прогресса и фабрика сеанса. Изменение регистрации датчика затрагивает этот модуль. Выбор стартового маршрута остаётся в `:app`.
+In the outer ring, `:feature:player` displays state and receives user actions. The `:playback:android` module contains the player and sensor adapters, the scheduler implementation, the progress repository, and the session factory. A change to sensor registration affects this module. The initial route is still chosen in `:app`.
 
-**Композиция.** Оболочка открывает `PlaybackSession` и передаёт зависимости в `PlayerRoute`. За фабрикой сеанса скрыта привязка всех трёх портов. Пути из `:app` через экран и через платформенный модуль сходятся на `:sleep:domain`. Проверь, что обработчик жестов и экран получают один экземпляр `TimerCommands` на сеанс. Два экземпляра с одним интерфейсом дали бы два независимых срока.
+**Composition.** The shell opens a `PlaybackSession` and passes dependencies to `PlayerRoute`. The session factory hides the bindings for all three ports. The paths from `:app` through the screen and through the platform module converge on `:sleep:domain`. Check that the gesture handler and the screen receive the same `TimerCommands` instance for the session. Two instances of the same interface would give you two independent deadlines.
 
-## Проверка от входа до эффекта
+## Verify the path from input to effect
 
-| Критерий | Доменная проверка | Проверка на границе |
+| Criterion | Domain check | Boundary check |
 | --- | --- | --- |
-| К1 | Сначала приходит команда затихания, затем остановки | При воспроизведении слышно снижение громкости вплоть до остановки |
-| К2 | После допустимого жеста доставить сигнал прежней версии. Команды остановки нет | Заблокировать телефон, встряхнуть его до затихания и проверить воспроизведение в прежний срок |
-| К3 | При начале затихания на 08:32 и остановке на 08:50 в порт записи уходит 08:32 | Закрыть сеанс, открыть новый, прочитать сохранённое значение по тому же ключу. Запись А начинается с 08:32, отметка Б не меняется |
+| C1 | The fade command arrives first, followed by the stop command | During playback, the volume audibly decreases until playback stops |
+| C2 | After a valid gesture, deliver a signal from the old version. No stop command is issued | Lock the phone, shake it before the fade, and check that playback continues at the original deadline |
+| C3 | If the fade starts at 08:32 and playback stops at 08:50, the write port receives 08:32 | Close the session, open a new one, and read the saved value with the same key. Recording A starts at 08:32. The bookmark for B stays unchanged |
 
-**Граница принятых решений.** Длительность затихания определяет расписание. Формула продления задаёт новый срок. Допустимость жеста во время затихания влияет и на громкость, и на будущую отметку. До уточнения нельзя выбрать поведение этой ветки по примеру К2.
+**Limits of the agreed behavior.** The fade duration determines the schedule. The extension formula determines the new deadline. Whether a gesture is allowed during the fade affects both the volume and the next bookmark. Until that is clarified, the C2 example alone cannot determine what to do in that branch.
 
-[Выбор паттернов и альтернатив для тех же четырёх модулей](../../select-module-patterns/references/sleep-timer.md)
+[Pattern choices and alternatives for the same four modules](../../select-module-patterns/references/sleep-timer.md)

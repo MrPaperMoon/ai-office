@@ -38,7 +38,7 @@ class DashboardTests(unittest.TestCase):
 
     def publish(self):
         block = "```"
-        log = "# Прежние записи\n\n" + block + "team-dashboard\n"
+        log = "# Previous entries\n\n" + block + "team-dashboard\n"
         self.path.write_text(log + json.dumps(self.data, ensure_ascii=False) + "\n" + block, "utf-8")
 
     def selection(self, index=0, choice=0):
@@ -56,11 +56,11 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(source, self.path.read_bytes())
         self.assertEqual("ask", data["tasks"][0]["state"])
         self.assertIsNone(data["questions"][1]["answer"])
-        self.assertEqual("Всегда «Все»", list(replies(data))[0]["answer"])
+        self.assertEqual("Always show “All”", list(replies(data))[0]["answer"])
         self.team.decide(self.selection(choice=0))
         revised = list(replies(self.team.read()))
         self.assertEqual(1, len(revised))
-        self.assertEqual("Последний фильтр", revised[0]["answer"])
+        self.assertEqual("Restore the last filter", revised[0]["answer"])
         self.assertGreater(revised[0]["revision"], 1)
         self.team.decide(self.selection(choice=0))
         self.assertEqual(revised, list(replies(self.team.read())))
@@ -95,7 +95,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(after["questions"][0]["version"], fresh.read()["questions"][0]["version"])
         fresh.decide(self.selection())
         answer, = replies(fresh.read())
-        self.assertEqual(("Всегда «Все»", 1), (answer["answer"], answer["revision"]))
+        self.assertEqual(("Always show “All”", 1), (answer["answer"], answer["revision"]))
 
     def test_empty_file_from_an_earlier_rollback_recovers_on_next_save(self):
         self.publish()
@@ -146,7 +146,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_simultaneous_projects_keep_separate_answers_for_the_same_question(self):
         self.publish()
-        project = self.root / "Проект #2"
+        project = self.root / "Project #2 — β"
         project.mkdir()
         other = Team(project)
         (project / ".gitignore").write_bytes(self.ignore.read_bytes())
@@ -178,7 +178,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_missing_or_unrecognized_log_never_invents_live_work(self):
         self.assertEqual("empty", self.team.read()["mode"])
-        self.path.write_text("Нужна проверка статуса.", "utf-8")
+        self.path.write_text("Check the current status.", "utf-8")
         self.assertEqual([], self.team.read()["agents"])
         self.assertFalse(self.team.database.exists())
 
@@ -193,17 +193,54 @@ NAV-8 · po/lead/android · Android · app/ · вернуть фильтр
 | po/ux · /root/ux | Дизайн | Макет | Завершено |""", "Пример")
         self.assertEqual("legacy", data["mode"])
         self.assertEqual("NAV-8", data["agents"][0]["task"])
+        self.assertEqual("blocks", data["links"][0]["type"])
         self.assertEqual("/root/ux", data["agents"][1]["path"])
         self.assertEqual("NAV-7", data["links"][0]["to"])
         self.assertTrue(all(t["state"] == "unknown" for t in data["tasks"]))
         self.assertEqual([], data["questions"])
+
+    def test_english_log_preserves_task_types_links_and_assignments(self):
+        data = parse("""NAV-7 · Feature · Return to the list · Verification
+NAV-8 · Bug fix · Filter · Development
+NAV-9 · Research · Filter reset · Analysis
+NAV-8 → blocks → NAV-7 · Wait for the APK
+NAV-9 → investigates → NAV-8 · Find the cause
+NAV-8 · po/lead/android · Android · app/ · Restore the filter
+
+| Path and ID | Scope of responsibility | Check | Status |
+| --- | --- | --- | --- |
+| po/ux · /root/ux | Design | Mockup | Done |""", "Example")
+        self.assertEqual(["Return to the list", "Filter", "Filter reset", "Design"],
+                         [t["title"] for t in data["tasks"]])
+        self.assertEqual(["blocks", "investigates"], [link["type"] for link in data["links"]])
+        self.assertEqual("NAV-8", data["agents"][0]["task"])
+        self.assertEqual("/root/ux", data["agents"][1]["path"])
+        self.assertTrue(all(t["state"] == "unknown" for t in data["tasks"]))
+
+    def test_existing_link_names_work_with_english_links_without_rewriting_the_log(self):
+        self.data["links"][0]["type"] = "связана с"
+        self.data["links"][2]["type"] = "блокирует"
+        self.data["links"][-1]["type"] = "исправляет"
+        self.data["links"].append({"from": "REV-8", "to": "NAV-8", "type": "исследует", "reason": "Cause"})
+        self.publish()
+        original = self.path.read_bytes()
+        links = self.team.read()["links"]
+        self.assertEqual(["relates to", "relates to", "blocks", "blocks", "blocks", "fixes", "investigates"],
+                         [link["type"] for link in links])
+        self.assertEqual(original, self.path.read_bytes())
+        for extra in (
+            {"from": "BLD-18", "to": "NAV-8", "type": "relates to", "reason": "Duplicate"},
+            {"from": "QA-21", "to": "BLD-18", "type": "blocks", "reason": "Cycle"},
+        ):
+            with self.subTest(link=extra), self.assertRaises(Invalid):
+                validate({**self.data, "links": self.data["links"] + [extra]})
 
     def test_invalid_snapshots_cannot_silently_hide_a_blocker(self):
         validate(self.data)
         for modify in (
             lambda d: d["tasks"].append(d["tasks"][0]),
             lambda d: d["questions"].clear(),
-            lambda d: d["links"].append({"from":"QA-21", "to":"BLD-18", "type":"блокирует", "reason":"Цикл"}),
+            lambda d: d["links"].append({"from":"QA-21", "to":"BLD-18", "type":"blocks", "reason":"Cycle"}),
             lambda d: d["links"][0].update(to="MISSING"),
             lambda d: d["tasks"][0]["history"].reverse(),
             lambda d: d["questions"][0]["options"][0].update(image="../private.png"),
@@ -245,7 +282,7 @@ NAV-8 · po/lead/android · Android · app/ · вернуть фильтр
         self.path.write_bytes(source.read_bytes())
         self.team.decide(self.selection(choice=1))
         answer, = replies(self.team.read())
-        self.assertEqual(("NOTE-1", "В конец"), (answer["task"], answer["answer"]))
+        self.assertEqual(("NOTE-1", "Add to the end"), (answer["task"], answer["answer"]))
 
     def test_tracked_folder_rejected_even_with_ignore_rule(self):
         self.publish()

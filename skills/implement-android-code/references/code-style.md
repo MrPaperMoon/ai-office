@@ -1,23 +1,23 @@
-# Порядок объявлений и модификаторов в Kotlin
+# Declaration and modifier order in Kotlin
 
-## Структура класса
+## Class structure
 
-После заголовка класса с первичным конструктором располагай объявления в следующем порядке. Пропускай отсутствующие части.
+After the class header and primary constructor, place declarations in the following order. Skip any sections that do not apply.
 
-1. Свойства в порядке `private` → `protected` → `internal` → `public`.
-2. Блоки `init`.
-3. Вторичные конструкторы.
-4. Функции в порядке `public` → `internal` → `protected` → `private`.
-5. Вложенные типы, включая классы с `inner`.
+1. Properties in the order `private` → `protected` → `internal` → `public`.
+2. `init` blocks.
+3. Secondary constructors.
+4. Functions in the order `public` → `internal` → `protected` → `private`.
+5. Nested types, including `inner` classes.
 6. `companion object`.
 
-Для `override` без явной видимости учитывай видимость исходного объявления. Перегрузки одной функции держи рядом.
+For an `override` with no explicit visibility modifier, use the visibility of the original declaration to determine its group. Keep overloads of the same function together.
 
-Сохраняй порядок инициализации, даже если для этого нужно отступить от схемы. Инициализаторы свойств и блоки `init` выполняются сверху вниз. Перенос свойства через `init` может изменить поведение класса.
+Preserve initialization order even when that means departing from this layout. Property initializers and `init` blocks run from top to bottom. Moving a property across an `init` block can change class behavior.
 
-## Связанные свойства
+## Related properties
 
-Расположи связанные свойства подряд без пустой строки, даже если у них разная видимость. Сначала объяви изменяемый источник, сразу за ним — свойство для чтения. Между несвязанными свойствами или группами оставляй одну пустую строку.
+Place related properties together without a blank line, even when they have different visibility. Declare the mutable source first, immediately followed by the read-only property. Leave one blank line between unrelated properties or groups.
 
 ```kotlin
 private var searchJob: Job? = null
@@ -29,12 +29,12 @@ private val _query = MutableStateFlow("")
 val query = _query.asStateFlow()
 ```
 
-## Когда использовать region
+## When to use a region
 
-Связанные объявления можно собрать в сворачиваемый блок `//region Название` … `//endregion`, даже если у них разная видимость. Назови блок по общей задаче. Начни с функций, которые вызывают извне, затем размести их вспомогательные функции. Для пары свойств достаточно соседства.
+You can group related declarations in a collapsible `//region Name` … `//endregion` block even when they have different visibility. Name the block for the shared task. Start with functions called from outside, then place their helpers. For a pair of related properties, keeping them adjacent is enough.
 
 ```kotlin
-//region Масштаб
+//region Zoom
 fun zoomIn() = changeZoom(1)
 
 fun zoomOut() = changeZoom(-1)
@@ -49,10 +49,10 @@ fun clearSelection() {
 }
 ```
 
-Здесь `changeZoom` остаётся рядом с обеими командами масштаба. После `//endregion` продолжается группа публичных функций. Если вспомогательная функция нужна нескольким независимым операциям, оставь её в общей группе `private`.
+Here `changeZoom` stays next to both zoom commands. The group of public functions continues after `//endregion`. If several independent operations need a helper, keep it in the general `private` group.
 
-## Модификаторы объявления
+## Declaration modifiers
 
-Сначала ставь KDoc, если он нужен, затем аннотации и модификаторы в [порядке Kotlin](https://kotlinlang.org/docs/coding-conventions.html#modifiers-order). Видимость идёт перед `expect` или `actual`, модификаторы наследования — перед `override`, а `override` — перед `suspend`. Например, `internal actual class`, `protected final override suspend fun`, `private const val`.
+Put KDoc first if needed, followed by annotations and modifiers in [Kotlin’s recommended order](https://kotlinlang.org/docs/coding-conventions.html#modifiers-order). Visibility comes before `expect` or `actual`, inheritance modifiers precede `override`, and `override` precedes `suspend`. Examples include `internal actual class`, `protected final override suspend fun`, and `private const val`.
 
-В коде приложения опускай избыточный `public`, если проект не требует явной видимости. Такие объявления остаются в группе `public`.
+In application code, omit redundant `public` unless the project requires explicit visibility. Such declarations still belong in the `public` group.

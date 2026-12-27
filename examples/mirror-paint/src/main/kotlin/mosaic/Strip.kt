@@ -1,27 +1,27 @@
 package mosaic
 
-/** Цвет клетки в учебной палитре. */
+/** A cell color in the sample palette. */
 enum class Color {
-    /** Исходный фон. */
+    /** The initial background color. */
     WHITE,
 
-    /** Цвет узора. */
+    /** The pattern color. */
     BLUE,
 }
 
 /**
- * Одна клетка мозаики.
+ * One cell in the mosaic.
  *
- * @property color текущий цвет заливки.
- * @property locked запрет на весь мазок, если клетка попала в число целей.
+ * @property color the current fill color.
+ * @property locked whether to block the entire stroke if it targets this cell.
  */
 data class Cell(val color: Color = Color.WHITE, val locked: Boolean = false)
 
 /**
- * Снимок пяти клеток слева направо. Нумерация начинается с единицы.
+ * A snapshot of five cells, numbered from 1 to 5 from left to right.
  *
- * @param cells исходные клетки. Последующие изменения списка не влияют на снимок.
- * @throws IllegalArgumentException если передано не пять клеток.
+ * @param cells the initial cells. Later changes to the list do not affect the snapshot.
+ * @throws IllegalArgumentException if the list does not contain exactly five cells.
  */
 class Strip(cells: List<Cell>) {
     private val snapshot = cells.toList()
@@ -31,8 +31,8 @@ class Strip(cells: List<Cell>) {
     }
 
     /**
-     * Возвращает клетку на позиции [position] от 1 до 5.
-     * @throws IndexOutOfBoundsException если позиция вне полосы.
+     * Returns the cell at [position], from 1 to 5.
+     * @throws IndexOutOfBoundsException if the position is outside the strip.
      */
     operator fun get(position: Int): Cell = snapshot[position - 1]
 }

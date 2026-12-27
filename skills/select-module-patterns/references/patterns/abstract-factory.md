@@ -1,27 +1,27 @@
-# Abstract Factory — Абстрактная фабрика
+# Abstract Factory
 
-[К группе «Порождающие»](creational.md)
+[Back to creational patterns](creational.md)
 
-Клиент получает объект, который создаёт сразу несколько типов продуктов одного семейства. Замена фабрики согласованно меняет весь набор.
+The client receives a factory that creates several kinds of products from one family. Replacing the factory switches the entire set to a different family.
 
-**Участники.** Фабрика темы создаёт подпись и разделитель. Сборщик отчёта работает с обоими продуктами через контракты.
+**Participants.** A theme factory creates a label and a separator. The report renderer uses both products through their contracts.
 
-Оформление подписи и разделитель отчёта должны принадлежать одной теме. Потребитель получает фабрику согласованных элементов.
+A report’s label style and separator must belong to the same theme. The consumer receives a factory that creates matching elements.
 
-**Выигрыш.** Тему можно заменить в точке композиции, сохранив код сборки отчёта.
+**Benefit.** You can switch themes at the composition root without changing the report assembly code.
 
-**Цена.** Добавление нового типа элемента потребует изменения контракта всех фабрик.
+**Cost.** Adding a new kind of element requires changing the contract of every factory.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-Theme создаёт Label и Separator
-BracketTheme создаёт подпись [text] и разделитель ---
+Theme creates a Label and a Separator
+BracketTheme creates a [text] label and a --- separator
 render(theme) = theme.label().draw("A") + theme.separator().draw()
 print render(BracketTheme)
 ```
 
-Ожидаемый вывод примеров — `[A]---`.
+Each example prints `[A]---`.
 
 ## Java
 

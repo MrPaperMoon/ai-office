@@ -1,17 +1,17 @@
 package mosaic
 
 /**
- * Красит выбранную клетку и её отражение одним мазком.
+ * Paints the selected cell and its mirror image in one stroke.
  *
- * Для позиции 2 отражением служит 4. Середина (3) попадает в цели один раз.
- * Защита любой цели отменяет весь мазок, в том числе для середины.
- * Повтор тем же цветом на свободной паре даёт пустое [Applied.changed].
+ * Position 2 mirrors position 4. The center cell (3) counts as a single target.
+ * A lock on any target blocks the entire stroke, even when the center is the only target.
+ * Repeating the same color on an unlocked pair leaves [Applied.changed] empty.
  *
- * @param strip исходная полоса. Сохраняет все цвета при любом исходе.
- * @param position номер выбранной клетки слева направо, от 1 до 5.
- * @param color цвет для обеих целей.
- * @return [Applied] с новой полосой либо [Blocked], если хотя бы одна цель защищена.
- * @throws IllegalArgumentException если [position] вне диапазона.
+ * @param strip the original strip. Its colors stay unchanged regardless of the outcome.
+ * @param position the selected cell’s position from left to right, from 1 to 5.
+ * @param color the color to apply to both targets.
+ * @return [Applied] with a new strip, or [Blocked] if at least one target is locked.
+ * @throws IllegalArgumentException if [position] is out of range.
  * @sample samples.mirrorStroke
  */
 fun paint(strip: Strip, position: Int, color: Color): PaintResult {

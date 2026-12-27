@@ -1,27 +1,27 @@
-# Chain of Responsibility — Цепочка обязанностей
+# Chain of Responsibility
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Запрос проходит через настраиваемую последовательность обработчиков. Каждый участник определяет, продолжать ли обработку, и может завершить её своим результатом.
+A request travels through a configurable sequence of handlers. Each handler decides whether to pass it on or finish processing with its own result.
 
-**Участники.** Проверки длины и пустой строки вызывают следующий обработчик только при успехе. Конечный обработчик принимает запрос.
+**Participants.** The length and empty-string checks call the next handler only if they pass. The final handler accepts the request.
 
-Перед отправкой заметки несколько правил по очереди проверяют текст. Каждый обработчик может отклонить запрос или передать его дальше.
+Before a note is sent, several rules check the text in sequence. Each handler can reject the request or pass it on.
 
-**Выигрыш.** Правила и их порядок можно задать при сборке, а причину первого отказа проверить отдельно.
+**Benefit.** You can choose the rules and their order when wiring the chain and test the reason for the first rejection separately.
 
-**Цена.** Результат зависит от порядка. Следует определить, что происходит, когда запрос дошёл до конца цепочки.
+**Cost.** The result depends on the order. Define what happens when a request reaches the end of the chain.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-lengthCheck пропускает строки длиной до 10 дальше
-blankCheck отклоняет пустую строку, иначе передаёт дальше
-конечный обработчик возвращает ok
+lengthCheck passes strings of length 10 or less to the next handler
+blankCheck rejects an empty string and passes all other strings on
+the final handler returns ok
 print lengthCheck(blankCheck(accept))("")
 ```
 
-Ожидаемый вывод примеров — `empty`.
+Each example prints `empty`.
 
 ## Java
 

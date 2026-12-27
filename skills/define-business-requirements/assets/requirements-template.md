@@ -1,45 +1,45 @@
-# [Название фичи]
+# [Feature name]
 
-[Если без уточнения нельзя пройти ни один самостоятельный путь, используй только блок «Возврат на уточнение». Для независимых путей начни с «Цели» и отметь, какая часть требует решения.]
+[If no independent journey is possible without clarification, use only “Return for clarification”. For independent journeys, start with “Goal” and identify the part that needs a decision.]
 
-## Возврат на уточнение
+## Return for clarification
 
-**ТЗ неполное.** [Какого результата хочет достичь пользователь и до какого шага можно дойти по постановке.]
+**The requirements are incomplete.** [Describe the user’s goal and the last step the current requirements allow.]
 
-**Путь обрывается здесь.** [Следующее обязательное действие, недостающая предпосылка и последствие.]
+**The journey stops here.** [Name the next required action, the missing prerequisite, and the consequence.]
 
-**Что нужно дополнить.** [Один адресный вопрос автору о том, кто, откуда и каким действием обеспечит этот переход.]
+**What the author needs to clarify.** [Ask one specific question about who will make this transition possible, where the necessary input comes from, and what action provides it.]
 
-## Цель
+## Goal
 
-[Что требуется улучшить или исправить? Если цель объединяет несколько изменений, укажите общую цель и раскройте каждое изменение отдельным пунктом.]
+[What needs to improve or be fixed? If several changes serve the same goal, state that goal and list each change separately.]
 
-## Критерии приёмки
+## Acceptance criteria
 
-[Если выполнить все перечисленные пункты, этого будет достаточно, чтобы считать задачу выполненной?]
+[Would meeting all the criteria below be enough to consider the task complete?]
 
-- **К1.** [Что должно работать, при каких условиях и какое решение определяет исход при пересечении правил.]
+- **C1.** [State what must work, under what conditions, and which decision determines the outcome when rules overlap.]
 
-[Для связанных критериев укажи совместный вход, приоритет с основанием и ссылки на два BDD-примера, где одно условие меняет результат. При неизвестном приоритете запиши варианты и открытый вопрос.]
+[For related criteria, specify an input where both rules apply, the order of precedence and its basis, and links to two BDD examples where one condition changes the result. If precedence is unknown, record the alternatives and the open question.]
 
-## Пользовательский путь
+## User journey
 
-1. [Исходная ситуация.]
-2. [Что делает пользователь или клиент, какой результат получает.]
-3. [По чему пользователь понимает, что достиг цели.]
+1. [Starting situation.]
+2. [What the user or client does and what result they get.]
+3. [How the user knows they have reached the goal.]
 
-## Критика целостности ТЗ
+## Review for gaps and inconsistencies
 
-- **[Спорное место и связанный критерий или шаг].** [Конкретный случай и возможные исходы.] [Что из-за этого нельзя принять.] [Какое решение требуется от пользователя?]
+- **[Issue and related criterion or step].** [A specific case and possible outcomes.] [What this prevents you from accepting.] [What does the user need to decide?]
 
-[Сверь вопросы участников с критериями. Для каждого укажи, что остаётся открытым, либо дай ссылку на принятое правило с основанием в ответе пользователя или явном делегировании. Отделяй рекомендации команды от подтверждённого объёма.]
+[Check the participants’ questions against the criteria. For each question, say what remains open or link to the agreed rule and the user’s answer or explicit delegation that supports it. Keep team recommendations separate from confirmed scope.]
 
-[Если неопределённость меняет объём первой итерации, прямо предложите отложить спорные пункты и опишите законченный путь в оставшемся объёме. Если пользователь хочет сохранить тему, попросите переформулировать соответствующую часть ТЗ и уточните, какие условия и исходы нужны.]
+[If the uncertainty affects the scope of the first iteration, explicitly propose deferring the disputed items and describe a complete journey within the remaining scope. If the user wants to include the topic, ask them to reword the affected requirements. Specify which conditions and outcomes they need to describe.]
 
-## BDD-примеры бизнес-логики
+## BDD examples for business logic
 
-### П1. Что проверяем — [бизнес-правило] (К1)
+### E1. Rule under test — [business rule] (C1)
 
-- **Дано** [конкретное исходное состояние].
-- **Когда** [действие или событие].
-- **Тогда** [наблюдаемый результат и существенное состояние после операции].
+- **Given** [a specific initial state].
+- **When** [an action or event occurs].
+- **Then** [the observable outcome and any significant state after the operation].

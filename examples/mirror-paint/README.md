@@ -1,73 +1,73 @@
-# Зеркальный мазок
+# Mirror stroke
 
-Функция `paint` красит клетку и её отражение за один вызов. Например, на полосе из пяти белых клеток выбор второй даст рисунок ⬜🟦⬜🟦⬜. Исходная полоса остаётся белой. Новую можно передать следующему вызову.
+A single call to `paint` colors a cell and its mirror image. For example, choosing the second cell on a strip of five white cells produces ⬜🟦⬜🟦⬜. The original strip stays white. You can pass the new strip to the next call.
 
-Это пример библиотеки Kotlin/JVM. На скриншотах показаны страницы справочника, собранного из KDoc.
+This example is a Kotlin/JVM library. The screenshots show pages from the API reference generated from KDoc.
 
-[Запустить пример](#первый-мазок) · [Разобрать результат](#цели-и-изменения) · [Найти тип](#справочник-api) · [Собрать HTML](#сборка-справочника)
+[Run the example](#your-first-stroke) · [Understand the result](#targets-and-changes) · [Look up a type](#api-reference) · [Build the HTML reference](#build-the-reference)
 
-## Первый мазок
+## Your first stroke
 
-Из каталога `examples/mirror-paint` запустите `gradle runSample`. Для этого примера использовались Gradle 9.6.0 и JDK 25. При первом запуске Gradle загружает зависимости.
+In `examples/mirror-paint`, run `gradle runSample`. This example was built with Gradle 9.6.0 and JDK 25. Gradle downloads the dependencies on the first run.
 
-В [исходнике примера](samples/MirrorStroke.kt) создаётся полоса из пяти клеток. Позиции отсчитываются слева, начиная с 1.
+The [sample code](samples/MirrorStroke.kt) creates a strip of five cells. Positions start at 1 on the left.
 
 ```kotlin
 val strip = Strip(List(5) { Cell() })
 when (val result = paint(strip, 2, Color.BLUE)) {
     is Applied -> println(result.changed) // [2, 4]
-    Blocked -> println("Выберите другую клетку")
+    Blocked -> println("Choose another cell")
 }
 ```
 
-В консоли появится `[2, 4]`. Позиция отражения равна `6 − 2 = 4`. Середина отражается сама в себя, поэтому вызов для позиции 3 изменит только одну клетку.
+The console prints `[2, 4]`. The mirror position is `6 − 2 = 4`. The center cell is its own mirror image, so a call for position 3 changes just one cell.
 
-### Если отражение защищено
+### When the mirror cell is locked
 
-Второй вызов в том же примере показывает, как продолжить после отказа.
+The second call in the same example shows how to continue after a blocked stroke.
 
 ```kotlin
 val strip = Strip(List(5) { Cell(locked = it == 3) })
 if (paint(strip, 2, Color.BLUE) == Blocked) {
-    println("Выберите другую клетку")
+    println("Choose another cell")
     val next = paint(strip, 1, Color.BLUE)
     if (next is Applied) println(next.changed)
 }
 ```
 
-Здесь `it` — индекс списка с нуля, поэтому защищена четвёртая клетка. После выбора второй клетки появится «Выберите другую клетку». Вторая клетка тоже останется белой. Следующий вызов покрасит свободную пару и выведет `[1, 5]`.
+Here `it` is a zero-based list index, so the fourth cell is locked. Selecting the second cell prints “Choose another cell”. The second cell stays white too. The next call paints an unlocked pair and prints `[1, 5]`.
 
-## Цели и изменения
+## Targets and changes
 
-При повторе того же мазка на полученной синей паре операция снова вернёт `Applied`. В `targets` по-прежнему будут позиции 2 и 4, а `changed` окажется пустым. Это различие позволяет вызывающему коду отдельно узнать, куда пришёлся мазок и что нужно перерисовать.
+Repeat the stroke on the pair you just painted blue and the operation returns `Applied` again. The `targets` set still contains positions 2 and 4, while `changed` is empty. The caller can tell which cells the stroke targeted and which ones need to be redrawn.
 
-![Свойства Applied в Dokka с пояснениями к изменённым клеткам, новой полосе и всем целям](docs/images/applied.png)
+![Dokka lists the properties of Applied and explains the changed cells, the new strip, and all targets](docs/images/applied.png)
 
-Какое из двух чисел показывать в счётчике редактора, [пока не решено](../../skills/define-business-requirements/references/mirror-paint.md#что-осталось-уточнить). Библиотека возвращает оба множества.
+The team [has yet to decide](../../skills/define-business-requirements/references/mirror-paint.md#what-still-needs-clarification) which of the two counts the editor should display. The library returns both sets.
 
-## Справочник API
+## API reference
 
-| Задача | Контракт |
+| Task | Contract |
 |---|---|
-| Подготовить полосу | [Strip, Cell и Color](src/main/kotlin/mosaic/Strip.kt) задают пять клеток, их цвет и защиту. |
-| Нанести мазок | [paint](src/main/kotlin/mosaic/Paint.kt) принимает позицию от 1 до 5. Выход за границу вызывает `IllegalArgumentException`. |
-| Продолжить рисование | [PaintResult](src/main/kotlin/mosaic/PaintResult.kt) различает успех `Applied` и отказ `Blocked`. При отказе используйте прежнюю полосу. |
+| Prepare a strip | [Strip, Cell, and Color](src/main/kotlin/mosaic/Strip.kt) define the five cells, their colors, and whether they are locked. |
+| Apply a stroke | [paint](src/main/kotlin/mosaic/Paint.kt) accepts a position from 1 to 5. A position outside that range throws `IllegalArgumentException`. |
+| Continue painting | [PaintResult](src/main/kotlin/mosaic/PaintResult.kt) distinguishes a successful stroke (`Applied`) from a blocked one (`Blocked`). If the stroke is blocked, reuse the original strip. |
 
-## Сборка справочника
+## Build the reference
 
-Из каталога примера выполните команду.
+Run this command in the example directory.
 
 ```sh
 gradle runSample apiDocs
 ```
 
-Распакуйте `build/distributions/mirror-paint-api.zip` целиком. Откройте `index.html` и перейдите по ссылке `mosaic.paint`. Раздел **Samples** показывает тот же вызов, который выполнила задача `runSample`. В разделе **Return** перейдите к `Blocked`, чтобы увидеть второй пример с защищённой клеткой.
+Extract all of `build/distributions/mirror-paint-api.zip`. Open `index.html` and follow the link to `mosaic.paint`. The **Samples** section shows the same call that `runSample` executed. Under **Return**, follow the link to `Blocked` for the second example with a locked cell.
 
-![Страница paint в Dokka с параметрами, исходами, ошибкой и примером для второй клетки](docs/images/paint.png)
+![The Dokka page for paint shows parameters, return values, the exception, and a sample that selects the second cell](docs/images/paint.png)
 
-## Связанные материалы
+## Related resources
 
-- [Правила и примеры приёмки](../../skills/define-business-requirements/references/mirror-paint.md)
-- [Псевдокод и ручная сверка](../../skills/implement-android-code/references/feature-workflow.md#зеркальный-мазок)
-- [Как отделить правило от экрана](../../skills/systeam-design/references/mirror-paint.md)
-- [Настройки Dokka и задача упаковки](build.gradle.kts)
+- [Rules and acceptance examples](../../skills/define-business-requirements/references/mirror-paint.md)
+- [Pseudocode and a manual walkthrough](../../skills/implement-android-code/references/feature-workflow.md#mirror-stroke)
+- [Separating the rule from the screen](../../skills/systeam-design/references/mirror-paint.md)
+- [Dokka configuration and packaging task](build.gradle.kts)

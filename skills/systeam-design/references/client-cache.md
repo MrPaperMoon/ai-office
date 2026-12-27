@@ -1,35 +1,35 @@
-# Когда читать локальную копию и когда обращаться к серверу
+# When to read a local copy and when to contact the server
 
-Выбирай стратегию для конкретного результата. Копия должна относиться к тому же ресурсу и варианту данных. Для персональных данных в ключ входит пользователь, для перевода — язык.
+Choose a strategy for each result. The copy must match both the resource and the variant requested. Include the user in the key for personal data and the language for a translation.
 
-## Какой результат показать первым
+## Which result to show first
 
-| Стратегия | Когда применять | Плюсы | Минусы |
+| Strategy | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| Cache First | Локальной копии достаточно, пока она считается свежей. Например, справочник обновляется редко | При подходящей копии результат доступен сразу без обращения к серверу | Удалённая правка может остаться незаметной до истечения срока или явной инвалидации. Без пригодной копии придётся ждать ответа |
-| Network First | Важен актуальный ответ, но при недоступности сервера разрешено показать последнее известное значение | При успехе пользователь сразу видит результат запроса. При сбое связи можно показать копию с указанием её возраста | Даже при наличии копии приходится ждать ответа. При явном отказе в доступе возвращаться к копии нельзя |
-| Stale While Revalidate | Пользователь может начать работу с устаревшей копией и увидеть уточнение на том же экране | В пределах допустимого срока копия видна сразу. Клиент проверяет её в фоне и показывает изменения | Показанное значение может измениться во время работы. Нужна граница допустимого устаревания. При отсутствии копии быстрый показ невозможен |
+| Cache First | A local copy is sufficient while it is considered fresh, as with a directory that changes rarely | A suitable copy is available immediately without a server request | A remote edit can go unnoticed until the copy expires or is explicitly invalidated. Without a usable copy, the user must wait for a response |
+| Network First | A current response matters, but the last known value is acceptable if the server is unreachable | On success, the user sees the result of the request right away. On a connection failure, you can show a copy and indicate its age | The user waits for a response even if a copy exists. Never fall back to the copy after an explicit denial of access |
+| Stale While Revalidate | The user can start with a stale copy and see an update on the same screen | A copy within the allowed age limit appears immediately. The client checks it in the background and displays changes | The displayed value can change while the user is working. You need a limit on staleness. Without a copy, there is nothing to show immediately |
 
-Для одного товара могут понадобиться разные стратегии. Описание можно сразу показать из кэша. Если перед заказом требуется подтверждение цены, при недоступности сервера сохранённая цена годится только для предварительного показа.
+Different fields of the same product may need different strategies. You can show the cached description immediately. If the price must be confirmed before an order, a saved price is suitable only for a preview when the server is unavailable.
 
-## Когда копия перестаёт подходить
+## When a copy stops being usable
 
-| Механизм | Когда применять | Плюсы | Минусы |
+| Mechanism | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| Срок свежести (TTL) | Допустимо использовать результат заданное время после получения или проверки | Решение о повторном использовании можно принять на устройстве | Данные могут измениться раньше. Само истечение срока не запускает запрос и не обновляет уже открытый экран |
-| Инвалидация по событию | Клиент узнал об изменении из ответа на команду или сообщения сервера | Можно сразу пометить затронутые значения устаревшими, даже если их TTL ещё не истёк | Нужно знать все затронутые ключи. Изменение одной карточки может повлиять на несколько списков |
+| Freshness lifetime (TTL) | The result can be reused for a set time after retrieval or validation | The device can decide whether to reuse the result | The data may change sooner. Expiration alone neither triggers a request nor refreshes an open screen |
+| Event-based invalidation | A command response or a server message tells the client that something changed | The client can immediately mark affected values as stale, even before their TTL expires | The client must know all affected keys. A change to one product may affect several lists |
 
-Если ответ на запись содержит полную обновлённую карточку, клиент может заменить её в кэше без повторного чтения. Для пересчёта порядка товаров в подборке одной карточки может не хватить. Тогда подборку можно пометить устаревшей и перечитать при следующем обращении.
+If the response to a write contains the full updated product details, the client can replace the cached copy without another read. A single product may provide too little information to recalculate the order of a collection. In that case, mark the collection as stale and fetch it again on the next access.
 
-## Когда выгоден условный GET
+## When a conditional GET pays off
 
-Если у клиента осталось тело ответа, а сервер поддерживает проверку версии, можно избежать повторной передачи неизменившихся данных. Обращение к серверу при этом сохраняется.
+If the client still has the response body and the server supports version validation, unchanged data need not be transferred again. The client still contacts the server.
 
-| Валидатор | Когда применять | Плюсы | Минусы |
+| Validator | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
-| [ETag → If-None-Match](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2) | Сервер вернул метку для сохранённого представления | Можно различить несколько изменений за одну секунду, если сервер меняет метку | Метку нужно хранить вместе с соответствующей копией. По ней нельзя определить возраст данных |
-| [Last-Modified → If-Modified-Since](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.3) | Метки ETag нет, но сервер сообщает время последнего изменения | Для проверки достаточно даты из ответа сервера | Точность до секунды может скрыть частые изменения. При наличии обоих условий приоритет у If-None-Match |
+| [ETag → If-None-Match](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2) | The server returned a tag for the stored representation | A new tag for each change can distinguish several changes within one second | Store the tag with the matching copy. The tag does not tell you how old the data is |
+| [Last-Modified → If-Modified-Since](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.3) | The server provides the last modification time but no ETag | The date from the server’s response is sufficient for validation | One-second precision can hide frequent changes. If both conditions are present, If-None-Match takes precedence |
 
-При [304 Not Modified](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4) клиент сохраняет прежнее тело и обновляет метаданные кэша. При `200 OK` с новым представлением заменяет данные и валидаторы.
+On [304 Not Modified](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4), the client keeps the existing body and updates the cache metadata. On `200 OK` with a new representation, it replaces both the data and the validators.
 
-Стратегия приложения и [правила HTTP-кэша](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2) действуют на разных уровнях. Даже при Network First HTTP-кэш может вернуть свежий ответ без обращения к серверу. Для проверки копии на сервере клиент может передать в запросе [`Cache-Control: no-cache`](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.1.4). Директива [stale-while-revalidate](https://www.rfc-editor.org/rfc/rfc5861.html#section-3) ограничивает время, в течение которого HTTP-кэш может выдать устаревший ответ и проверить его в фоне.
+The application strategy and [HTTP caching rules](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2) operate at different levels. Even with Network First, an HTTP cache can return a fresh response without contacting the server. To validate a copy with the server, the client can send [`Cache-Control: no-cache`](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.1.4) in the request. The [stale-while-revalidate](https://www.rfc-editor.org/rfc/rfc5861.html#section-3) directive limits how long an HTTP cache can serve a stale response while validating it in the background.

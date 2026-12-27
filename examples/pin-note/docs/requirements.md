@@ -1,42 +1,42 @@
-# Закрепление важных заметок
+# Pinning important notes
 
-В этой учебной задаче пользователь хочет держать под рукой до трёх важных заметок и сразу понимать, изменила ли команда «Закрепить» их порядок.
+In this exercise, the user wants to keep up to three important notes handy and know immediately whether the Pin command changed their order.
 
-## Границы
+## Scope
 
-Работаем с готовыми заметками в одном локальном сеансе. Следующее действие начинается после завершения предыдущего. Пользователь выбирает заметку и один раз вызывает «Закрепить». После команды ему доступны сообщение и актуальный список закреплённых по порядку.
+The user works with existing notes in one local session. Each action starts after the previous one finishes. The user selects a note and invokes Pin once. After the command, the user sees a message and the current list of pinned notes in order.
 
-Экран Android, сохранение после перезапуска и открепление остаются за пределами итерации.
+The Android screen, persistence across restarts, and unpinning are outside this iteration’s scope.
 
-## Критерии приёмки
+## Acceptance criteria
 
-Приоритет правил задан условием упражнения. Сначала имеет значение, встречалась ли выбранная заметка в списке. Наличие свободного места влияет только на добавление новой заметки.
+The exercise specifies which rule takes precedence. First check whether the selected note is already pinned. Available space matters only when adding a new note.
 
-### К1
+### C1
 
-Если выбранной заметки в списке нет и закреплено меньше трёх, добавить её в конец. Сохранить взаимный порядок остальных и показать «Закреплено».
+If the selected note is absent and fewer than three notes are pinned, append it to the list. Preserve the relative order of the other notes and show “Pinned”.
 
-### К2
+### C2
 
-Если заметка уже закреплена, оставить список без изменений и показать «Уже закреплена». Правило действует и при трёх закреплённых.
+If the note is already pinned, leave the list unchanged and show “Already pinned”. This also applies when three notes are pinned.
 
-### К3
+### C3
 
-Если выбранной заметки нет среди трёх закреплённых, оставить список без изменений и показать «Нет места».
+If the selected note is absent and three notes are pinned, leave the list unchanged and show “No space left”.
 
-## Примеры BDD
+## BDD examples
 
-Буквы А, Б, В и Г обозначают разные готовые заметки. Одна и та же буква всегда означает ту же заметку. Порядок указан от первой позиции к последней. Каждая строка описывает одно действие. В «Тогда» зафиксирован и порядок, с которого продолжится этот сеанс.
+A, B, C, and D represent distinct existing notes. Each letter always refers to the same note. Lists run from first to last. Each row describes one action. The Then columns also specify the order the session will use for the next action.
 
-| Пример | Дано · закреплены | Когда | Тогда · сообщение | Тогда · закреплены | Критерий |
+| Example | Given · pinned | When | Then · message | Then · pinned | Criterion |
 | --- | --- | --- | --- | --- | --- |
-| П1 | Пусто | Закрепить В | «Закреплено» | В | [К1](#к1) |
-| П2 | В | Закрепить А | «Закреплено» | В, А | [К1](#к1) |
-| П3 | В, А | Закрепить Б | «Закреплено» | В, А, Б | [К1](#к1) |
-| П4 | В, А | Закрепить В | «Уже закреплена» | В, А | [К2](#к2) |
-| П5 | В, А, Б | Закрепить А | «Уже закреплена» | В, А, Б | [К2](#к2) |
-| П6 | В, А, Б | Закрепить Г | «Нет места» | В, А, Б | [К3](#к3) |
+| E1 | Empty | Pin C | “Pinned” | C | [C1](#c1) |
+| E2 | C | Pin A | “Pinned” | C, A | [C1](#c1) |
+| E3 | C, A | Pin B | “Pinned” | C, A, B | [C1](#c1) |
+| E4 | C, A | Pin C | “Already pinned” | C, A | [C2](#c2) |
+| E5 | C, A, B | Pin A | “Already pinned” | C, A, B | [C2](#c2) |
+| E6 | C, A, B | Pin D | “No space left” | C, A, B | [C3](#c3) |
 
-## Отклик и продолжение
+## Feedback and next actions
 
-В П4 пользователь может сразу закрепить другую заметку, как в П3. В П5 и П6 свободных мест нет. Команда завершается сообщением, а все прежние закрепления остаются доступны. В рамках этой итерации освободить место нельзя.
+After E4 the user can immediately pin another note, as in E3. In E5 and E6 the list is full. The command ends with a message, and all previously pinned notes remain available. This iteration provides no way to free up space.

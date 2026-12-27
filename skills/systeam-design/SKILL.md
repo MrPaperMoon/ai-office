@@ -1,84 +1,84 @@
 ---
 name: systeam-design
-description: Применяй для проектирования модульной структуры, встраивания фичи по ТЗ и подготовки README проекта и модулей. Определи владельцев контрактов, граф зависимостей по Clean Architecture и ответственность точки входа приложения. Для клиент-серверных операций выбери модель взаимодействия, протокол и стратегию кэширования на устройстве.
+description: Use to design a modular structure, integrate a feature based on its requirements, and prepare project and module READMEs. Identify contract owners, map dependencies in Clean Architecture, and define the responsibility of the application entry point. For client-server operations, choose an interaction model, a protocol, and an on-device caching strategy.
 ---
 
-# Проектирование модульной структуры
+# Design a modular structure
 
-В роли архитектора или технического лидера определи границы, через которые можно реализовать подтверждённое поведение. Если ТЗ вернули из-за разрыва пользовательского пути, отложи решения, зависящие от этого перехода. Сохрани пригодные решения для независимых сценариев.
+As the architect or technical lead, define the boundaries needed to implement the agreed behavior. If the requirements were sent back because of a gap in the user journey, defer decisions that depend on the missing transition. Keep decisions that still work for independent scenarios.
 
-В составе плагина следуй [правилам команды](../implement-android-code/references/agent-team.md). Передай Team Lead схему и ссылки на контракты. При изменении продуктового решения укажи PM затронутые гарантии и всех потребителей для [распространения ответа](../implement-android-code/references/agent-team.md#как-распространить-решение).
+When working as part of the plugin, follow the [team rules](../implement-android-code/references/agent-team.md). Give the Team Lead the diagram and links to the contracts. If a product decision changes, identify the affected guarantees and every affected consumer for the PM so they can [share the answer](../implement-android-code/references/agent-team.md#how-to-share-a-decision).
 
-Начни с цели, критериев приёмки, пользовательского пути и сценариев «Дано / Когда / Тогда». Сохрани их обозначения. Если есть код, сверь проект с конфигурацией сборки, импортами между модулями, точками входа и местом сборки объектов. Укажи, какие модули уже существуют, какие изменятся и какие предлагаешь добавить. Если есть только ТЗ, обозначь схему как проектное предложение.
+Start with the goal, acceptance criteria, user journey, and Given / When / Then scenarios. Preserve their IDs. If code exists, check the design against the build configuration, cross-module imports, entry points, and the places where objects are wired together. Identify existing modules, the ones that will change, and any you propose adding. If you have only the requirements, label the diagram as a design proposal.
 
-## Выведи состав фич из поведения
+## Derive features from behavior
 
-Пройди каждый сценарий от первого события до наблюдаемого результата. Сгруппируй шаги по ответственности. Для каждой UI-фичи назови действие пользователя, отображаемое состояние и вызываемую операцию. Для чисто бизнесовой фичи опиши правило, его вход, результат и условия запуска. Одна бизнес-фича может обслуживать экран, системное событие и фоновую задачу. Сошлись на неё из каждой нужной точки входа.
+Trace each scenario from its first event to the observable result. Group steps by responsibility. For each UI feature, name the user action, the state shown, and the operation invoked. For a feature that consists entirely of business logic, describe the rule, its input, its result, and what triggers it. One business feature can serve a screen, a system event, and a background job. Reference it from each relevant entry point.
 
-Из «Дано» выпиши данные, необходимые для решения, и их источники. Укажи, кто владеет состоянием, кто его читает или меняет, как долго оно должно жить и через какой контракт доступно. Из «Когда» и «Тогда» выведи внутренние обработчики. У каждого должны быть событие, решение или преобразование, наблюдаемый результат либо побочный эффект и ответственный компонент. Касание на экране и выбор с клавиатуры могут запускать одну операцию через разные точки входа.
+From Given, extract the data needed for the decision and its sources. Identify who owns the state, who reads or changes it, how long it must live, and which contract exposes it. Derive the internal handlers from When and Then. For each handler, specify the event, the decision or transformation, the observable result or side effect, and the responsible component. A tap and a keyboard selection can invoke the same operation through different entry points.
 
-## Назначь владельцев и проведи границы
+## Assign ownership and draw boundaries
 
-Clean Architecture изолирует бизнес-правила от UI, транспорта и хранения. Начни с пользовательского пути и владельца каждого решения. Для конкретной границы укажи, какое техническое изменение она локализует. Правило направления зависимостей ограничивает типы, о которых знает внутренний код. Потребность в отдельном интерфейсе или классе сценария и его владельца определи по ответственности модулей.
+Clean Architecture isolates business rules from the UI, transport, and storage. Start with the user journey and the owner of each decision. Identify the technical change each boundary would contain. The dependency rule limits which types the inner code can know about. Use module responsibilities to decide whether you need a separate interface or use case class and which module should own it.
 
-- **Entity / domain.** Помести сюда предметные типы, инварианты и сценарии применения правил. Если границе нужен порт, опиши его через операции и типы, доступные потребителю. Проверь бизнес-правило на управляемых входах независимо от UI и инфраструктуры.
-- **Данные и внешние системы.** Для каждого порта назови исполнителя по его роли. Обработчик события принимает callback SDK, клиент запрашивает замер на станции, репозиторий читает и сохраняет данные через DAO. Укажи источник истины и место преобразования внешней модели в предметную.
-- **Presentation.** Свяжи экран и владельца UI-состояния с операциями домена. Покажи, как результат превращается в состояние экрана. Учитывай принятый в проекте способ обработки UI-событий.
-- **Модули и пакеты.** Для каждого укажи путь, ответственность, публичный контракт и прямых потребителей. Логический слой может быть пакетом внутри модуля. Отдельную сборочную границу обоснуй конкретной потребностью, например возможностью тестировать правило отдельно от инфраструктуры или подключать одну реализацию к нескольким фичам.
+- **Entity / domain.** Put domain types, invariants, and use cases that apply the rules here. If a boundary needs a port, express it in operations and types available to the consumer. Verify the business rule with controlled inputs independently of the UI and infrastructure.
+- **Data and external systems.** Identify the implementation of each port by its role. An event handler receives an SDK callback, a client requests a reading from a station, and a repository reads and writes data through a DAO. Specify the source of truth and where the external model is mapped to the domain model.
+- **Presentation.** Connect the screen and the owner of UI state to domain operations. Show how a result becomes screen state. Follow the project’s conventions for handling UI events.
+- **Modules and packages.** For each one, specify the path, responsibility, public contract, and direct consumers. A logical layer can be a package inside a module. Justify a separate build boundary with a concrete need, such as testing a rule independently of the infrastructure or using one implementation across several features.
 
-## Проверь ответственность точки входа
+## Check the responsibility of the entry point
 
-Сформулируй ответственность модуля точки входа (SRP). Проверь её на двух изменениях из задачи: кто меняет стартовый маршрут и кто меняет схему хранения? Если при прежнем контракте хранилища миграция требует правки исходного кода точки входа, найди прямую зависимость и перенеси работу в модуль, который владеет хранением или сборкой сеанса. Для каждого ребра из модуля точки входа укажи вызов, необходимый оболочке. Направление зависимостей проверяй на графе по владельцу порта и месту привязки реализации (DIP).
+State the single responsibility of the entry point module (SRP). Test it against two changes in the task. Who changes the initial route? Who changes the storage schema? If a migration leaves the storage contract intact but requires a source change in the entry point, find the direct dependency and move the work to the module that owns storage or session setup. For every edge leaving the entry point module, name the call the app shell needs. Check dependency direction on the graph by identifying the port owner and where the implementation is bound (DIP).
 
-Если в схеме упоминается паттерн проектирования, сверь его назначение с локальной карточкой, опиши задачу и участников на типах проекта и сошлись на карточку из комплекта навыка. Например, Adapter уместен, когда компонент преобразует интерфейс SDK в интерфейс, ожидаемый клиентом. Для контроллера, обработчика или хранилища достаточно назвать его роль. [Локальный каталог паттернов](../select-module-patterns/references/patterns/catalog.md) · [Adapter](../select-module-patterns/references/patterns/adapter.md)
+When the diagram names a design pattern, check its intent against the local pattern reference. Describe the problem and participants using project types and link to the corresponding entry in the bundled catalog. For example, Adapter fits when a component converts an SDK interface into one the client expects. For a controller, handler, or store, naming its role is sufficient. [Local pattern catalog](../select-module-patterns/references/patterns/catalog.md) · [Adapter](../select-module-patterns/references/patterns/adapter.md)
 
-## Проследи чтение и запись через границы
+## Trace reads and writes across boundaries
 
-Для каждого наблюдаемого результата (поле экрана, ответ API или выходное событие) пройди от потребителя через фактические компоненты до конкретного источника. Укажи, откуда появляется значение, кто его обновляет и как результат наблюдает потребитель. Для потока событий покажи первоначальный снимок, изменения и время жизни наблюдения, если это влияет на сценарий.
+For each observable result (a screen field, API response, or outbound event), trace the path from the consumer through the actual components to a specific source. State where the value originates, who updates it, and how the consumer observes the result. For an event stream, show the initial snapshot, subsequent changes, and lifetime of the subscription when they affect the scenario.
 
-Для каждого изменения сохраняемых данных укажи инициатора (UI, REST, событие SDK или другой сервис), команду, владельца бизнес-решения, операцию на границе, исполнителя записи, хранилище и момент видимости результата. Включи внутренние записи: пополнение кэша, обновление каталога и применение сетевого события. Если значение живёт в памяти, назови владельца и срок жизни. Если есть кэш, различи источник факта, сохранённую проекцию и источник чтения. Бизнес-сущность вычисляет новое значение, запись выполняет data через источник данных.
+For every change to persisted data, specify the initiator (UI, REST, an SDK event, or another service), command, owner of the business decision, operation at the boundary, writer, storage location, and point when the result becomes visible. Include internal writes such as populating a cache, updating a catalog, or applying a network event. For in-memory values, name the owner and lifetime. If there is a cache, distinguish the original source of the fact, the stored projection, and the source used for reads. The business entity computes the new value. The data layer writes it through a data source.
 
-## Выбери способ обмена с сервером и стратегию чтения
+## Choose how to communicate with the server and read data
 
-За этот выбор отвечает архитектор. Открой материал по тому решению, которое требуется для конкретной операции.
+The architect owns this decision. Open the reference for the choice the specific operation requires.
 
-- [Модели взаимодействия](references/client-server-interactions.md) — когда достаточно одного ответа, когда подходит опрос и кому нужен поток сообщений.
-- [API, канал связи и транспорт](references/network-protocols.md) — какие варианты можно сочетать и что ограничивает выбор на устройстве и сервере.
-- [Локальный кэш и удалённые данные](references/client-cache.md) — что можно показать сразу, когда обращаться к серверу и как проверить сохранённую копию.
+- The [guide to interaction models](references/client-server-interactions.md) covers when one response is enough, when polling works, and who needs a stream of messages.
+- The [guide to APIs, communication channels, and transports](references/network-protocols.md) explains which options can be combined and what constrains the choice on the device and server.
+- The [guide to local caching and remote data](references/client-cache.md) covers what to show immediately, when to contact the server, and how to validate the stored copy.
 
-Если вопрос касается только этого выбора, покажи выигрыш и цену подходящих вариантов на сценарии пользователя. Укажи, при каком изменении условий предпочтёшь другой вариант.
+If the user is asking only about this choice, use their scenario to show the benefits and costs of the viable options. State which change in conditions would lead you to prefer another option.
 
-## Найди точки входа и собери граф
+## Identify entry points and build the graph
 
-Для каждого внешнего запуска укажи инициатора, первый компонент приложения, вызываемый обработчик и конечный эффект. Место композиции выбирай по владельцу сценария и времени жизни зависимостей. Если фича владеет законченным путём, она может собрать его за публичной точкой входа. Для общего сеанса нескольких фич укажи отдельного владельца, если этого требует его жизненный цикл. Учитывай время жизни обработчика, когда экран может закрыться до завершения операции.
+For each external trigger, name the initiator, the first application component, the handler it calls, and the final effect. Choose the composition root based on who owns the scenario and how long its dependencies live. A feature that owns a complete journey can wire its dependencies behind a public entry point. If several features share a session, give the session a separate owner when its lifecycle requires one. Account for the handler’s lifetime when the screen can close before the operation finishes.
 
-Покажи луковую схему Clean Architecture вложенными кольцами. От центра к краю расположи сущности и инварианты, сценарии приложения с их портами, представление и работу с данными, затем платформенные механизмы и точку композиции. Нанеси реальные модули или пакеты проекта. На графе сборки `A → B` означает прямую зависимость исходного кода A от публичного типа B. При переходе между кольцами стрелки идут внутрь. Подпиши потребляемые типы. Если кольца живут в одном модуле, отметь границу пакетов. Можно совместить кольца и граф при сохранении читаемости.
+Draw Clean Architecture as concentric rings. From the center outward, place entities and invariants, application use cases and their ports, presentation and data access, then platform mechanisms and the composition root. Map the project’s actual modules or packages onto the rings. In the build dependency graph, `A → B` means the source code in A depends directly on a public type in B. Arrows crossing ring boundaries point inward. Label the types each module consumes. If multiple rings share a module, mark the package boundaries. You can overlay the graph on the rings if the result stays readable.
 
-Для выходного порта укажи его владельца, реализацию и место привязки. Например, экран получает состояние через use case, а репозиторий соединяет источник событий с локальным хранилищем. На схеме исполнения покажи обе связи с источниками. На графе сборки покажи, кто импортирует интерфейс каждой связи. По каждому пути чтения и записи проверь, что на всех переходах есть конкретный контракт и реализация.
+For each output port, identify the owner, implementation, and binding site. For example, a screen gets state through a use case, while a repository connects an event source to local storage. Show both connections to data sources on the runtime diagram. On the build graph, show who imports the interface for each connection. Check that every step on each read and write path has a concrete contract and implementation.
 
-Для каждого прямого ребра назови операцию исходного модуля и тип из целевого, который она использует. Различай запуск, создание объекта и потребление данных. Транзитивное включение библиотеки в поставку само по себе не обосновывает прямое ребро из точки входа. Посмотри, какой модуль действительно создаёт драйвер и управляет его временем жизни.
+For every direct edge, name the operation in the source module and the type it uses from the target module. Distinguish starting an operation, creating an object, and consuming data. Shipping a library as a transitive dependency alone does not justify a direct edge from the entry point. Find the module that actually creates the driver and manages its lifetime.
 
-Сохрани в описании обе цепочки наблюдаемого результата: от читателя до источника и от события до записи. Укажи ключ данных и область жизни, общие для записи и наблюдения. В примере с осадками один и тот же участок и дата определяют ключ записи и ключ наблюдения.
+Document both paths for the observable result, from the reader to the source and from the event to the write. Specify the data key and lifetime shared by the write and the observation. In the rainfall example, the same plot and date form the key for both writing and observing the reading.
 
-Проверь diamond dependencies. Найди общий модуль D, достижимый из A через независимые ветви B и C. Выпиши оба пути, используемые типы и причину сходимости. Убедись, что обе ветви используют одно определение общего контракта с совместимой версией и что в выбранной конфигурации каждый запрашиваемый DI-ключ имеет однозначную привязку. Если ветвям нужно разделять изменяемое состояние, укажи его область жизни. Если ветви запрашивают разные версии внешней библиотеки, проверь фактически выбранную версию по разрешённому графу зависимостей сборки. Разбери конфликт или отметь обоснованную сходимость. В простом проекте достаточно отметить отсутствие ромбов.
+Check for diamond dependencies. Look for a shared module D reachable from A through independent branches B and C. List both paths, the types used, and why the paths converge. Verify that both branches use the same definition of the shared contract at a compatible version and that each requested DI key has an unambiguous binding in the selected configuration. If the branches need to share mutable state, specify its scope. If they request different versions of an external library, check which version the build actually selected in the resolved dependency graph. Analyze any conflict or explain why the convergence is justified. In a simple project, noting the absence of diamonds is enough.
 
-## Сверь проект с ТЗ
+## Check the design against the requirements
 
-Привяжи каждый определённый критерий к точке входа, владельцу поведения и проверке с наблюдаемым исходом. Проверь, что граф ацикличен, зависимости соответствуют описанным контрактам и домен обходится без фреймворков, UI и конкретного хранилища. Мысленно замени одну техническую деталь при сохранении её контракта и перечисли модули, где понадобится правка. Назови открытые бизнес-вопросы и затронутые ими решения. Например, если формула счётчика ещё обсуждается, проверь отдельно, какие клетки изменят цвет.
+Map each settled criterion to an entry point, the owner of the behavior, and a check with an observable outcome. Verify that the graph is acyclic, the dependencies match the documented contracts, and the domain is independent of frameworks, UI, and specific storage implementations. Imagine replacing one technical detail while keeping its contract intact and list the modules that would need to change. Identify open business questions and the decisions they affect. For example, while the formula for a counter is under discussion, verify separately which cells change color.
 
-Оформи результат по [шаблону модульной структуры](assets/module-design-template.md). [Зеркальный мазок](references/mirror-paint.md) показывает переход от критериев к графу и проверке правила при пересечении условий.
+Use the [module design template](assets/module-design-template.md) to present the result. [Mirror stroke](references/mirror-paint.md) shows how to move from criteria to a graph and verify a rule when conditions overlap.
 
-В [расчёте раскроя](references/ribbon-cut.md) фича собирает зависимости за одной точкой входа. В [разборе замеров осадков](references/rainfall.md) проследи фоновую запись и чтение после смены экрана. Сравни путь запроса к станции с графом сборки приложения.
+In the [example of cutting ribbon to length](references/ribbon-cut.md), the feature wires its dependencies behind a single entry point. In the [rainfall example](references/rainfall.md), trace a background write and a read after switching screens. Compare the path of a request to the station with the application’s build graph.
 
-Для фонового сеанса сопоставь срок жизни экрана, таймера и сохранённой позиции в [разборе аудиоплеера](references/sleep-timer.md). В [списке шаблонов](references/template-list.md) проследи сборку зависимостей внутри фичи. В [Android mesh](references/android-mesh-server.md) сравни последовательность вызовов трёх устройств с графом сборки одного APK.
+For a background session, compare the lifetimes of the screen, timer, and saved position in the [audio player example](references/sleep-timer.md). In the [template list](references/template-list.md), trace how the feature wires its own dependencies. In [Android mesh](references/android-mesh-server.md), compare the sequence of calls across three devices with the build graph of one APK.
 
-## README проекта и модулей
+## Project and module READMEs
 
-При подготовке проектной документации распредели результат по README. Если запрошено только обсуждение, покажи в чате предлагаемые границы и ссылки. При локальной правке проверь затронутые операции и их потребителей.
+When writing project documentation, distribute the material across the relevant READMEs. If the user asked only for a discussion, show the proposed boundaries and links in chat. For a local change, check the affected operations and their consumers.
 
-- В README проекта опиши назначение, точки входа, карту модулей и связи между ними. Дай относительные ссылки на ТЗ, документы фич и README модулей. Для незавершённой работы укажи, где найти её актуальный статус.
-- Для реализованной фичи веди читателя от задачи к рабочему примеру со скриншотами, справочнику операций и способу собрать HTML-архив Dokka. В составе плагина используй [правила документации](../implement-android-code/references/documentation.md). Для проектного предложения оставь только подтверждённые материалы.
-- В README каждого затронутого модуля выдели разделы с устойчивыми заголовками для операций или компонентов. Опиши вход, результат, гарантии, ограничения, владельца состояния, зависимости и потребителей. Отдели запланированное от реализованного.
-- Подготовь ссылки на конкретные разделы для псевдокода. Убедись, что потребитель может различить нужные исходы по доступным данным. Если пришлось изменить контракт, найди его пользователей в документации и коде и перепроверь затронутые сценарии.
+- In the project README, describe the purpose, entry points, module map, and relationships between modules. Use relative links to the requirements, feature documents, and module READMEs. For unfinished work, say where to find its current status.
+- For an implemented feature, guide the reader from the task to a working example with screenshots, a reference for the operations, and instructions for building a Dokka HTML archive. When working as part of the plugin, follow the [documentation rules](../implement-android-code/references/documentation.md). For a design proposal, include only confirmed material.
+- In each affected module’s README, use stable section headings for operations or components. Describe inputs, results, guarantees, constraints, state ownership, dependencies, and consumers. Distinguish planned work from existing behavior.
+- Prepare links to specific sections for use in the pseudocode. Check that the data available to the consumer lets it distinguish the required outcomes. If you had to change a contract, find its consumers in both documentation and code and recheck the affected scenarios.
 
-Когда по готовой схеме нужно выбрать внутреннюю архитектуру модулей, передай схему вместе с исходным ТЗ в [навык выбора паттернов](../select-module-patterns/SKILL.md).
+When the module boundaries are ready and you need to choose each module’s internal architecture, pass the diagram and the original requirements to the [pattern selection skill](../select-module-patterns/SKILL.md).

@@ -1,18 +1,18 @@
-# Примеры реализации
+# Implementation examples
 
-Бери из учебных фрагментов принцип и способ проверки. Имена, API и ограничения выбирай по коду и требованиям приложения.
+Use each example to understand the principle and how to verify it. Choose names, APIs, and constraints based on the app’s code and requirements.
 
-| Задача | Что проследить |
+| Task | What to trace |
 |---|---|
-| [Определить MVVM и MVI по коду](presentation.md#где-меняется-состояние) | Кто выбирает следующее состояние после нажатия и после ответа сервера. |
-| [Выделить Reducer в KMP](kmp-presentation.md) | Как состояние остаётся в нативной ViewModel, а проверки, запуск работы и обработка потока результатов становятся общими. |
-| [Добавить строку RecyclerView](recycler-view.md) | Выбор делегата по позиции, повторная привязка и статический разделитель. |
-| [Строки палитры](palette-rows.md) | Как сбросить выделение при повторном использовании строки. |
-| [Применить SDP и повторить offer](webrtc.md) | Кому принадлежит PeerConnection и какой ответ отменяет ожидание. |
-| [Связать Nearby с UDF](mesh-connections.md) | Где заканчивается колбэк SDK, кто отвечает за обмен с соседом и когда сервис становится готов. |
-| [Опубликовать документ](repository.md) | Как проверить авторство и сохранить один ключ при повторной отправке после сбоя. |
-| [Повторить расчёт миниатюры](preview-client.md) | Как отменить вызов SDK и кто решает, нужно ли повторить запрос. |
-| [Показать ход экспорта](export-events.md) | Как обработать события двух попыток и показать общий результат на двух экранах. |
-| [Изменить поведение Compose-экрана](presentation.md#независимые-подписки-в-compose) | Где UI читает данные, как сохранить независимость состояний и проверить согласованность изменений. |
-| [Выбрать компонент и расположить его на экране](design-components.md) | Как найти цвет кнопки в теме или в месте вызова, оформить ошибку формы и разместить предпросмотр при изменении ширины окна. |
-| [Отправить результат упражнения](score-retry.md) | Как повторить запись при потере ответа и проверить её после пересоздания репозитория. |
+| [Identify MVVM and MVI in code](presentation.md#where-state-changes) | Who chooses the next state after a tap and after a server response. |
+| [Extract a Reducer in KMP](kmp-presentation.md) | How the native ViewModel retains state while both platforms share the logic for validating input, starting work, and processing the result stream. |
+| [Add a RecyclerView row](recycler-view.md) | How to select a delegate by position, rebind a row, and handle a static divider. |
+| [Palette rows](palette-rows.md) | How to reset selection when reusing a row. |
+| [Apply SDP and resend an offer](webrtc.md) | Who owns the PeerConnection and which response ends the wait. |
+| [Connect Nearby to UDF](mesh-connections.md) | Where the SDK callback ends, who manages peer communication, and when the service becomes ready. |
+| [Publish a document](repository.md) | How to verify authorship and keep the same key when resubmitting after a failure. |
+| [Retry thumbnail generation](preview-client.md) | How to cancel an SDK call and who decides whether to retry the request. |
+| [Show export progress](export-events.md) | How to handle events from two attempts and show the shared result on two screens. |
+| [Change Compose screen behavior](presentation.md#independent-subscriptions-in-compose) | Where the UI reads data, how to keep states independent, and how to check that changes are consistent. |
+| [Choose a component and position it on screen](design-components.md) | How to find a button color in the theme or at the call site, display a form error, and position a preview as the window width changes. |
+| [Submit an exercise result](score-retry.md) | How to retry a write when the response is lost and check it after recreating the repository. |

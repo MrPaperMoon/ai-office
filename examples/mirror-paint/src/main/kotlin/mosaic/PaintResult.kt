@@ -1,21 +1,21 @@
 package mosaic
 
-/** Результат одной попытки [paint]. */
+/** The result of one call to [paint]. */
 sealed interface PaintResult
 
 /**
- * Хотя бы одна цель защищена. Для следующего мазка используйте прежнюю полосу.
+ * At least one target is locked. Use the original strip for the next stroke.
  *
  * @sample samples.protectedReflection
  */
 data object Blocked : PaintResult
 
 /**
- * Мазок разрешён, даже если у всех целей уже был выбранный цвет.
+ * The stroke was allowed, even if every target already had the selected color.
  *
- * @property strip новая полоса для следующего мазка.
- * @property targets номера выбранной клетки и её отражения без повторов.
- * @property changed позиции из [targets], где цвет действительно изменился.
+ * @property strip the new strip to use for the next stroke.
+ * @property targets the distinct positions of the selected cell and its mirror image.
+ * @property changed the positions in [targets] where the color actually changed.
  */
 data class Applied(
     val strip: Strip,

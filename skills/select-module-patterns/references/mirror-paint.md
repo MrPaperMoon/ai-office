@@ -1,21 +1,21 @@
-# Как выбрать паттерны для зеркального мазка
+# Choosing patterns for a mirror stroke
 
-## Два входных документа
+## Two input documents
 
-**Условия задачи.** К1 требует красить клетку и её отражение в полосе из пяти клеток. К2 учитывает середину один раз. По К3 защита любой цели отменяет весь мазок. Испытания начинаются с белой полосы и другого выбранного цвета.
+**Requirements.** C1 requires painting a cell and its mirror image on a strip of five cells. C2 counts the center once. Under C3, a lock on any target blocks the entire stroke. Each check starts with a white strip and a different color selected.
 
-**Схема.** Оболочка `:app` открывает `PaintRoute` из `:paint:screen`. Экран вызывает операцию `paint` из `:paint:rules`. Полоса живёт до закрытия рисунка, переживает поворот экрана. Сеть и диск в задаче не участвуют.
+**Module diagram.** The app shell `:app` opens `PaintRoute` from `:paint:screen`. The screen calls `paint` from `:paint:rules`. The strip survives rotation and lives until the drawing closes. The task involves neither network nor disk access.
 
-## Решения по модулям
+## Decisions by module
 
-| Модуль | Основание | Выбор и участники | Выигрыш и цена | Когда пересмотреть | Проверка |
+| Module | Basis | Choice and participants | Benefits and costs | When to reconsider | Check |
 | --- | --- | --- | --- | --- | --- |
-| `:app` | Один маршрут | Прямой вызов `PaintRoute` | Оболочка не знает формат полосы. Она отвечает за завершение маршрута | При нескольких независимых входах проверить, нужен ли общий координатор | Выйти и открыть новый рисунок |
-| `:paint:screen` | К1–К3, один снимок | [MVVM и UDF](presentation.md) с ViewModel маршрута | Поворот сохраняет рисунок. Нужно согласованно публиковать полосу, счётчик и отказ | Локального состояния достаточно для временного эффекта нажатия. При независимых потоках результатов проверить необходимость reducer | После отказа повернуть экран и проверить цвета |
-| `:paint:rules` | Пересечение К2 и К3 | [Один use case](domain.md) с чистой операцией `paint` | Порядок проверок можно испытать без UI. Вызывающая сторона хранит и передаёт снимок | Если несколько источников меняют одну полосу, проверить, где сериализуются изменения | Защищённая середина даёт отказ и ноль изменений |
+| `:app` | One route | Call `PaintRoute` directly | The shell knows nothing about the strip format. It owns the end of the route | If several independent entry points appear, check whether they need a shared coordinator | Exit and open a new drawing |
+| `:paint:screen` | C1–C3, one snapshot | [MVVM with UDF](presentation.md) and a ViewModel scoped to the route | Rotation preserves the drawing. The strip, counter, and reason for rejection must be published consistently | Local state is enough for a transient press effect. If independent result streams appear, check whether a reducer is needed | After a blocked stroke, rotate the screen and check the colors |
+| `:paint:rules` | Overlap between C2 and C3 | [One use case](domain.md) with a pure `paint` operation | The order of checks can be tested without the UI. The caller must retain and pass in the snapshot | If several sources modify one strip, determine where the changes are serialized | A locked center blocks the stroke and produces zero changes |
 
-## Сквозная проверка
+## End-to-end check
 
-Пользователь касается 2, а 4 защищена. ViewModel передаёт снимок и выбранный цвет в `paint`. Правило получает множество {2, 4} и возвращает `Blocked`. ViewModel сохраняет все цвета и публикует причину с нулевым счётчиком. На экране виден отказ. Проверка только цвета клетки 4 пропустила бы ошибочное изменение клетки 2.
+The user taps cell 2 while cell 4 is locked. The ViewModel passes the snapshot and selected color to `paint`. The rule computes the set {2, 4} and returns `Blocked`. The ViewModel preserves all the colors and publishes the reason with a count of zero. The screen shows why the stroke was blocked. Checking only the color of cell 4 would miss an erroneous change to cell 2.
 
-Вызовы синхронны и идут последовательно от одного владельца. Отдельная очередь потребовала бы определить её срок жизни и порядок отмены без дополнительного выигрыша для К1–К3. Для случая, когда одна цель уже нужного цвета, открытым остаётся смысл счётчика. До уточнения различай число целей и число фактических изменений.
+A single owner makes the calls synchronously and in sequence. A separate queue would require lifetime and cancellation rules without adding any benefit for C1–C3. If one target already has the desired color, the meaning of the counter is still open. Keep the target count and actual change count distinct until that decision is made.

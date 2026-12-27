@@ -1,32 +1,32 @@
-# Общие переходы и нативные ViewModel
+# Shared transitions and native ViewModels
 
-При подготовке приложения ко второй платформе определи, какие решения должны совпадать у всех клиентов. Проследи локальную правку, операцию с ответом и уход с экрана. Отдели правила переходов от способа наблюдения за состоянием и времени жизни подписок.
+When preparing an app for a second platform, identify which decisions must be consistent across clients. Trace what happens when the user edits a value locally, an operation returns a response, and the user leaves the screen. Separate transition rules from the way each platform observes state and manages subscription lifetimes.
 
-Если обе платформы уже работают с одним владельцем состояния, сохрани его, пока он удовлетворяет требованиям. Когда нужны нативные ViewModel с общими правилами, выдели переходы и исполнение операций в KMP. Ниже показан такой вариант. Для одного экрана достаточно проследить его путь. Для всего приложения проверь также корневое состояние, общие сценарии, граф зависимостей, фабрики и тесты.
+If both platforms already use a single state owner, keep it as long as it meets the requirements. When you need native ViewModels with shared rules, move transitions and the code that runs operations into KMP. The example below shows this option. For one screen, tracing its flow is enough. For the entire app, also check the root state, shared scenarios, dependency graph, factories, and tests.
 
-## Граница платформы
+## Platform boundary
 
-- В `commonMain` оставь обычные модели состояния, входные события, результаты операций, эффекты, редьюсеры и акторы. Правила переходов должны проверяться без Android, SwiftUI и реальной ViewModel.
-- Нативная ViewModel хранит наблюдаемое состояние и владеет временем жизни экранной работы. Она получает Actor через принятый в проекте механизм внедрения зависимостей, создаёт Reducer с доступом к своему состоянию и scope, передаёт события одним вызовом. Проверки события и решения о запуске принадлежат Reducer. Повторить эту короткую сборку на второй платформе допустимо.
-- Выбирай область жизни зависимостей по данным, которые они удерживают. Если исполнитель хранит идентификатор операции, проверь повтор в одном экземпляре экрана и работу двух разных экземпляров. Аргументы маршрута извлекай в нативной фабрике и передавай типизированными значениями. Для общих ресурсов проверь атомарность создания и публикации, а также срок жизни удерживаемых ссылок.
-- В Android проверь способ получения зависимостей из разных точек входа. Прямое приведение `application` к классу приложения связывает потребителей с конкретной конфигурацией манифеста и может сломаться при замене Application в тестах. Используй доступную точку входа DI или типизированную фабрику. Если граф живёт весь процесс, удерживай только контекст приложения.
-- Android предоставляет `MutableStateFlow` с публичным чтением через `StateFlow` и `viewModelScope`. Для SwiftUI тот же контракт может обслуживать свойство нативной `@Observable` модели с изоляцией изменений на главном акторе. Проверь, как платформа передаст синхронное чтение, запись и отмену. Не обещай готовый Swift-мост лишь по факту компиляции Kotlin.
-- Перенеси зависимости жизненного цикла, SavedState, нативную фабрику и адаптеры вместе с их потребителями. После переноса последнего потребителя проверь зависимости общего модуля. Не добавляй общий базовый класс ViewModel для повторения нескольких строк сборки.
+- Keep plain state models, input events, operation results, effects, reducers, and actors in `commonMain`. You must be able to verify transition rules without Android, SwiftUI, or a real ViewModel.
+- The native ViewModel holds observable state and controls how long work for the screen runs. It receives the Actor through the project’s dependency injection mechanism, creates a Reducer with access to the ViewModel’s state and scope, and forwards each event with a single call. The Reducer checks events and decides when to start work. Repeating this short setup on the second platform is acceptable.
+- Scope dependencies according to the data they retain. If the component that runs an operation stores its ID, check retries in one screen instance and behavior with two different instances. Extract route arguments in the native factory and pass them as typed values. For shared resources, check whether creation and publication are atomic and how long references are retained.
+- On Android, check how different entry points obtain dependencies. Casting `application` directly to the app’s concrete class ties consumers to a specific manifest configuration and can break when tests replace the Application. Use an available DI entry point or a typed factory. If the graph lives for the entire process, retain only the application context.
+- On Android, the ViewModel provides `MutableStateFlow` with read-only public access through `StateFlow`, along with `viewModelScope`. In SwiftUI, a property of a native `@Observable` model with changes isolated to the main actor can fulfill the same contract. Check how the platform supports synchronous reads, writes, and cancellation. Do not claim the Swift bridge is ready solely because the Kotlin code compiles.
+- Move lifecycle dependencies, SavedState, the native factory, and adapters along with their consumers. Check the shared module’s dependencies after moving the last consumer. Do not add a shared ViewModel base class just to avoid repeating a few lines of setup.
 
-## Как проходит событие
+## How an event flows through the system
 
-`View → ViewModel → Reducer → [Actor → Reducer] → состояние ViewModel → View`
+`View → ViewModel → Reducer → [Actor → Reducer] → ViewModel state → View`
 
-1. Экран переводит жест или событие жизненного цикла во входной `Event`. Передавай данные, которые пользователь видел в момент действия. Если они могут устареть, проверь их актуальность при обработке. ViewModel делегирует `onEvent(event) = reducer(event)`.
-2. В `reduce(event: Event)` проверь применимость, доступность и полноту ввода. Локальный переход, например закрытие сообщения, здесь заканчивается. Для работы явно вызови `act(event)` или передай неизменяемый снимок, если запрос зависит от редактируемых данных. Метод возвращает `Unit`. Не кодируй выбор через `Event?`, сравнение снимков или обязательный `Command`.
-3. Actor выполняет бизнес-проверки и работу с зависимостями внутри холодного `Flow`. На каждый принятый запрос приходится отдельный поток из нуля или нескольких `InternalEvent`. Actor не хранит экранный ViewState и не читает ViewModel.
-4. `onResult(request, result)` применяет каждую эмиссию к свежему снимку или выставляет эффект. Здесь цепочка заканчивается. Не вызывай из результата `act`, `reduce` или повторный `onEvent`. Продолжение работы в рамках одного запроса остаётся внутри его потока. Следующее действие пользователя или платформы открывает новый путь. Для сообщения, которое должно пережить отсутствие подписчика, храни эффект до подтверждения показа.
+1. The screen turns a gesture or lifecycle event into an input `Event`. Pass the data the user saw at the time of the action. If it can become stale, check that it is still current when processing the event. The ViewModel delegates with `onEvent(event) = reducer(event)`.
+2. In `reduce(event: Event)`, check whether the event applies, the action is available, and the input is complete. A local transition, such as dismissing a message, ends here. To start work, explicitly call `act(event)` or pass an immutable snapshot when the request depends on editable data. The method returns `Unit`. Do not encode the decision in an `Event?`, a comparison of snapshots, or a mandatory `Command`.
+3. The Actor checks business rules and interacts with dependencies inside a cold `Flow`. Each accepted request gets a separate stream of zero or more `InternalEvent` values. The Actor neither holds the screen’s ViewState nor reads the ViewModel.
+4. `onResult(request, result)` applies each emission to a fresh snapshot or sets an effect. The chain ends here. Do not call `act`, `reduce`, or `onEvent` again when handling a result. Further work for the same request stays inside its stream. The next user or platform action starts a new sequence. If a message must survive a period without a subscriber, retain the effect until the UI confirms that it displayed the message.
 
-Проверь и косвенный запуск работы. Если операция ждёт готовности зависимости, помести ожидание в поток самой операции. У неё один срок жизни от начала ожидания до завершения. Отмена запроса должна снимать и ожидание. Если экран сам наблюдает за этой зависимостью, его подписка остаётся независимой. Не сохраняй в редьюсере отложенную команду, колбэк или `CompletableDeferred`, который разблокирует следующий запрос из `onResult`.
+Check for indirect ways of starting work as well. If an operation waits for a dependency to become ready, put the wait in the operation’s own stream. The operation has a single lifetime from the start of the wait to completion. Canceling the request must also cancel the wait. If the screen observes the dependency itself, its subscription remains independent. Do not store a pending command, callback, or `CompletableDeferred` in the reducer to unblock the next request from `onResult`.
 
-### Доступ к состоянию
+### State access
 
-Сохрани типизацию по состоянию. Маркеры входа и результата независимы. Если платформы уже отправляют общий `Event`, оставь этот вход и один контракт `Actor` для разных запросов. Тип события проверяется в редьюсере. Повтори проверку у исполнителя только для выбора операции или защиты его собственного контракта. Дополнительный параметр типа оправдан, когда он действительно исключает недопустимый вызов у потребителя. Каждый самостоятельный контракт размести в своём файле.
+Preserve type safety for the state. Keep the marker interfaces for inputs and results independent. If the platforms already send a common `Event`, keep that input and a single `Actor` contract for different requests. The reducer checks the event type. Repeat the check in the component that runs the operation only to select an operation or protect its own contract. An extra type parameter is justified when it actually prevents an invalid call by a consumer. Put each independent contract in its own file.
 
 ```kotlin
 interface Event
@@ -51,7 +51,7 @@ class StateAccess<S>(
 }
 ```
 
-Адаптер хранилища размести рядом с платформенными утилитами. При повторе атомарного обновления условие проверяется заново. Внутри преобразования исключи запуск корутин, I/O, логирование и регистрацию отложенного вызова. Представь, что первая попытка прошла проверку, но перед записью другой поток заблокировал ввод. Повтор должен вернуть `false`, и работа не начнётся.
+Place the state storage adapter alongside the platform utilities. Each retry of an atomic update checks the condition again. Do not launch coroutines, perform I/O, log messages, or register deferred calls inside the transformation. Suppose the first attempt passed the check but another thread locked input before the write. The retry must return `false` and no work may start.
 
 ```kotlin
 internal fun <S> MutableStateFlow<S>.asStateAccess(): StateAccess<S> =
@@ -69,19 +69,19 @@ internal fun <S> MutableStateFlow<S>.updateIf(
 }
 ```
 
-### Порядок, нагрузка и отмена
+### Ordering, load, and cancellation
 
-Атомарная замена одного снимка и порядок обработки разных событий решают разные задачи. Если переходы уже последовательно исполняются владельцем, используй этот механизм. Когда приходится упорядочить конкурентные входы и результаты, сериализуй короткие переходы в редьюсере. Долгая подписка должна оставлять вход свободным.
+Atomically replacing a snapshot and ordering different events solve separate problems. If the owner already processes transitions sequentially, use that mechanism. When concurrent inputs and results must be ordered, serialize short transitions in the reducer. A long-running subscription must leave the reducer free to accept new input.
 
-| Свойство операции | Как выбрать обработку |
+| Operation property | How to handle it |
 |---|---|
-| Повтор во время запроса недопустим | Зафиксируй занятость через `updateIf`, затем вызови `act` только после успешной записи. Проверь разблокировку при ошибке. |
-| Пользователь может продолжать ввод | Передавай снимок и сопоставляй ответ с отправленной ревизией. Сохраняй более поздние правки. |
-| Новый запрос делает предыдущий неактуальным | Ограничь `collectLatest` этой группой запросов. Учитывай уже поставленные в очередь результаты и выполненные внешние операции. |
-| Все принятые действия значимы | Гарантируй доставку и нужный порядок. Отдельно реши, должна ли операция пережить закрытие экрана. |
-| Есть независимые источники | Раздели время жизни подписок. Параллельная работа допустима, когда её результаты можно применить независимо. |
+| The operation cannot start again while a request is in progress | Mark the operation as busy with `updateIf` and call `act` only after a successful update. Check that the operation becomes available again on failure. |
+| The user can keep typing | Pass a snapshot and match the response to the submitted revision. Preserve later edits. |
+| A new request makes the previous one obsolete | Limit `collectLatest` to this group of requests. Account for results already queued and external operations already performed. |
+| Every accepted action matters | Guarantee delivery and the required order. Decide separately whether the operation must continue after the user leaves the screen. |
+| Sources are independent | Separate subscription lifetimes. Parallel work is acceptable when the results can be applied independently. |
 
-Ниже приведён пример ограниченной очереди для неблокирующего входа, где вызывающий код умеет обработать отказ. Положительную ёмкость и обработчик отказа предоставляет владелец. Для обязательного ввода выбери приостанавливаемую отправку или другой механизм гарантированной доставки. Размер очереди переходов сам по себе не ограничивает число параллельных операций.
+The following example uses a bounded queue for nonblocking input when the caller can handle rejection. The owner provides a positive capacity and a rejection handler. For input that must be delivered, choose a suspending send or another mechanism that guarantees delivery. The size of the transition queue alone places no limit on concurrent operations.
 
 ```kotlin
 abstract class EventReducer<S>(
@@ -125,22 +125,22 @@ abstract class EventReducer<S>(
 }
 ```
 
-Ввод попадает в очередь до любых изменений. В диагностике различай переполнение и закрытие, не записывай содержимое события. Результат принятой операции ждёт места через `send`, иначе экран может остаться в загрузке. Закрытие владельца отменяет сбор и ожидающих отправителей. Для взаимозаменяемых запросов вызывай `collectResults` непосредственно внутри `collectLatest`. Вызов `act` там запустил бы работу в другом scope и нарушил отмену.
+Input enters the queue before any state changes. In diagnostics, distinguish a full queue from a closed one. Do not log event contents. The result of an accepted operation waits for space using `send`. Otherwise, the screen could remain in a loading state. When the owner shuts down, it cancels collection and any waiting senders. For interchangeable requests, call `collectResults` directly inside `collectLatest`. Calling `act` there would start work in another scope and break cancellation.
 
-### Обновление данных
+### Refreshing data
 
-Отличай создание модели, видимость экрана, появление подписчика и явный запрос пользователя. У них разные причины и частота. Выведи триггеры из требований к свежести и стоимости запроса. Для разового обновления передай событие и сделай один запрос. Для меняющихся данных с подпиской определи момент начала и завершения наблюдения. Периодический опрос требует основания, интервала и условия остановки. Не подменяй эти решения числом подписчиков.
+Distinguish model creation, the screen becoming visible, a new subscriber, and an explicit user request. They happen for different reasons and at different frequencies. Choose triggers based on how fresh the data needs to be and what a request costs. For a one-time refresh, send an event and make one request. For a subscription to changing data, define when observation starts and ends. Polling requires a reason, an interval, and a stopping condition. Do not use the subscriber count as a substitute for these decisions.
 
-При обновлении проверь, что видит пользователь до первого ответа, после пустого ответа, при повторной загрузке и при сбое. Разбери пересечение нескольких триггеров и поведение уже показанных данных. Не делай вывод о видимом состоянии только по начальному значению потока.
+When refreshing, check what the user sees before the first response, after an empty response, while reloading, and on failure. Examine overlapping triggers and what happens to data already on screen. Do not infer the visible state from the initial value of the stream alone.
 
-### Ошибки
+### Errors
 
-Обрабатывай ожидаемые сбои у исполнителя. Пропускай отмену корутины и фатальные ошибки. Для диагностики передавай исходное исключение и ленивое сообщение `() -> String` до самого логгера. Если обработчику нужна причина, сохрани тот же экземпляр во внутреннем результате. В наблюдаемое состояние передавай безопасную категорию ошибки.
+Handle expected failures in the component that runs the operation. Propagate coroutine cancellation and fatal errors. For diagnostics, pass the original exception and a lazy message of type `() -> String` all the way to the logger. If the handler needs the cause, preserve the same exception instance in the internal result. Expose a safe error category in observable state.
 
-Две фичи могут выполнять одну операцию через разные платформенные реализации. Когда вход, обработка ошибки и результат совпадают, вынеси эту часть в общий обработчик с зависимостью от контракта. Решение о доступности действия и показ обратной связи остаются у каждого экрана.
+Two features can perform the same operation through different platform implementations. When the input, error handling, and result are identical, extract that logic into a shared handler that depends on a contract. Each screen still decides when the action is available and how to display feedback.
 
-## Проверка границы
+## Checking the boundary
 
-Подай события через публичный вход. С управляемым Actor проверь локальное действие без запуска, согласованную политику повторов, несколько результатов и независимую операцию во время подписки. Смоделируй повтор атомарного преобразования с сохранённым и утраченным правом на запуск. Ожидай соответственно один запуск и ноль. Для ограниченной очереди проверь порядок, поведение при переполнении, доставку уже готового результата после освобождения места и отмену владельца.
+Send events through the public entry point. With a controllable Actor, check a local action that starts no work, the agreed policy for repeated requests, multiple results, and an independent operation during a subscription. Simulate a retry of the atomic transformation in two cases. If the condition for starting work still holds, expect one start. If it no longer holds, expect none. For a bounded queue, check ordering, overflow behavior, delivery of a result that is already available once space opens up, and cancellation of the owner.
 
-В отладочной сборке проследи работу Actor, платформенного адаптера и фабрики на нескольких экземплярах одного экрана. При замене запроса проверь отмену во время ожидания и во время самой операции, освобождение подписок и запоздалый результат. Сопоставь исходные и новые точки входа, включая позиционные и именованные аргументы, функции расширения и доступность типов из другого модуля. По конфигурации сборки найди все затронутые целевые платформы и скомпилируй также их тестовые исходники. Укажи, какие проверки действительно запускались и что осталось непроверенным.
+In a debug build, trace the Actor, platform adapter, and factory across several instances of one screen. When replacing a request, check cancellation during the wait and during the operation itself, cleanup of subscriptions, and handling of a late result. Compare the old and new entry points, including positional and named arguments, extension functions, and type visibility from another module. Identify all affected targets from the build configuration and compile their test sources as well. State which checks actually ran and what remains unverified.

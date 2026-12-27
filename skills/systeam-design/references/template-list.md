@@ -1,8 +1,8 @@
-# Список шаблонов и точка входа редактора
+# Template list and editor entry point
 
-В [разборе MVP](../../define-business-requirements/references/template-editor-mvp.md) путь гостя заканчивался на предпросмотре. Здесь рассматриваем следующую ветку решения. Гость подтвердил ввод, увидел шаблон в списке и ожидает найти его снова после перезапуска приложения.
+In the [MVP analysis](../../define-business-requirements/references/template-editor-mvp.md), the guest journey ended at the preview. Consider one possible next step. The guest has confirmed the input and seen the template in the list. They expect to find it again after restarting the app.
 
-## Модули
+## Modules
 
 ```mermaid
 flowchart TD
@@ -19,18 +19,18 @@ flowchart TD
     store -->|TemplateCollection, TemplateDraft| model
 ```
 
-Стрелки показывают прямые зависимости сборки. Общий модуль Kotlin задаёт тип черновика и контракт коллекции. Внутри коллекции нужны две операции — добавить шаблон и наблюдать сохранённые записи. Способ хранения скрыт за реализацией в data.
+The arrows show direct build dependencies. The shared Kotlin module defines the draft type and collection contract. The collection needs two operations, one to add a template and one to observe saved entries. The data layer implementation hides the storage mechanism.
 
-## Почему сборку выполняет список
+## Why the list wires the dependencies
 
-Оболочка открывает `TemplatesEntry` после выбора гостевого режима. Дальше список управляет созданием, открывает диалог и принимает подтверждённый черновик. Поэтому точка входа списка вызывает фабрику коллекции. Экран получает эту коллекцию, редактору достаточно начальных значений и обработчика подтверждения.
+The shell opens `TemplatesEntry` after the user chooses guest mode. From there, the list controls creation, opens the dialog, and accepts the confirmed draft. That is why the list entry point calls the collection factory. The screen receives the collection. The editor needs only initial values and a confirmation handler.
 
-| Этап | Кто пишет и кто читает | Что видит гость |
+| Stage | Who writes and who reads | What the guest sees |
 | --- | --- | --- |
-| Ввод | Редактор меняет `TemplateDraft`. Поля формы и карточка читают один снимок | Название «Книги» и зелёный цвет видны в диалоге. В коллекции записи пока нет |
-| Подтверждение | Список принимает черновик, вызывает `add`. Реализация сохраняет запись с идентификатором, после чего `observe` публикует обновление | В списке появляется одна зелёная карточка «Книги» |
-| Новый запуск | Новая коллекция читает локальные данные того же гостя. По идентификатору можно сверить название, тему и содержимое | После закрытия и запуска приложения видна та же карточка |
+| Input | The editor updates `TemplateDraft`. The form fields and the card read the same snapshot | The dialog shows the name “Books” and the color green. The collection has no entry yet |
+| Confirmation | The list accepts the draft and calls `add`. The implementation saves the entry with an ID, then `observe` publishes the update | A single green “Books” card appears in the list |
+| Relaunch | A new collection reads local data for the same guest. Use the ID to check the name, subject, and content | The same card is visible after the app closes and restarts |
 
-**Проверка ромба.** У списка две ветви зависимостей. Через редактор он получает черновик, через локальную коллекцию передаёт его в хранилище. Обе ветви сходятся на `:shared:templates`. Один тип черновика исключает расхождение полей между формой и записью.
+**Diamond check.** The list has two dependency paths. It receives a draft through the editor and passes it to storage through the local collection. Both paths converge on `:shared:templates`. A single draft type keeps the form and the stored record consistent with each other.
 
-Изменение диалога локализовано в редакторе, смена стартового экрана — в оболочке. При замене формата хранения проверь адаптер и место создания коллекции, если меняется сигнатура фабрики. Сбой сохранения требует решения о том, остаётся ли открытым черновик. Из успешного пути это поведение вывести нельзя.
+A change to the dialog stays in the editor. A change to the initial screen stays in the app shell. When replacing the storage format, check the adapter and, if the factory signature changes, the place where the collection is created. If saving fails, someone must decide whether to keep the draft open. The successful journey alone cannot settle that question.

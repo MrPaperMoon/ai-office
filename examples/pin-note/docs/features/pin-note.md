@@ -1,103 +1,103 @@
-# Команда «Закрепить»
+# The Pin command
 
-Важная заметка должна занять своё место в списке. Повторный выбор не должен сдвинуть её или создать копию. Правила и точные тексты определены в [ТЗ](../requirements.md#критерии-приёмки).
+An important note must take its place in the list. Selecting it again must neither move it nor create a copy. The [requirements](../requirements.md#acceptance-criteria) specify the rules and the exact messages.
 
-## Модель команды
+## Command model
 
-- На входе есть выбранная готовая заметка и текущий порядок закреплённых в этом сеансе.
-- Результат одного действия содержит новый снимок порядка и одно сообщение. Следующее действие получает порядок из этого результата.
-- До и после команды в списке от нуля до трёх разных заметок. Прежние элементы сохраняются в прежнем порядке.
+- The inputs are an existing note the user selected and the current order of pinned notes in this session.
+- Each action returns a new snapshot of the order and one message. The next action uses the order from that result.
+- Before and after each command, the list contains zero to three distinct notes. Existing entries keep their relative order.
 
-## Псевдокод
+## Pseudocode
 
-1. [Сеанс](../../notes/README.md#сеанс-заметок) передаёт текущий порядок и выбранную заметку.
+1. The [session](../../notes/README.md#notes-session) passes in the current order and the selected note.
 
 ```text
 FUNCTION Session.pin(note)
-    // Следующее действие читает новый порядок, прежний снимок сохраняется. К1 · П2, П3
+    // The next action reads the new order. The previous snapshot stays intact. C1 · E2, E3
     (snapshot, outcome) ← decide(self.pinned, note)
     self.pinned ← snapshot
-    // Порядок может совпадать при разных исходах. К2, К3 · П5, П6
+    // Different outcomes can produce the same order. C2, C3 · E5, E6
     RETURN (snapshot, message(outcome))
 END FUNCTION
 ```
 
-Здесь `self` обозначает текущий сеанс. Его поле `pinned` хранит неизменяемый снимок, в начале сеанса список пуст.
+Here `self` is the current session. Its `pinned` field holds an immutable snapshot. The list is empty when the session starts.
 
-2. [Правило закрепления](../../notes/README.md#правило-закрепления) выбирает первую подходящую ветку.
+2. The [pinning rule](../../notes/README.md#pinning-rule) takes the first matching branch.
 
 ```text
 FUNCTION decide(pinned, note)
-    // Повтор возможен и в полном списке, поэтому проверяем его первым. К2 · П4, П5
+    // A full list can still contain the selected note. Check for a repeat first. C2 · E4, E5
     IF note IN pinned THEN
         RETURN (pinned, Repeat)
     END IF
-    // Лимит действует только для новой заметки. К3 · П6
+    // The limit applies only to a new note. C3 · E6
     IF LENGTH(pinned) ≥ 3 THEN
         RETURN (pinned, Full)
     END IF
-    // Новый снимок сохраняет порядок и не меняет прежний список. К1 · П1–П3
+    // The new snapshot preserves the order and leaves the previous list intact. C1 · E1–E3
     next ← CONCAT(pinned, [note])
     RETURN (next, Added)
 END FUNCTION
 ```
 
-3. Сеанс принимает новый порядок и передаёт исход [подбору сообщения](../../notes/README.md#сообщение). Возвращает порядок и текст вместе.
+3. The session adopts the new order and passes the outcome to the [message selection operation](../../notes/README.md#message-selection). It returns the order and the message together.
 
 ```text
 FUNCTION message(outcome)
-    // Порядок после добавления и повтора может совпасть. К1, К2 · П3, П5
+    // Adding a note and pinning it again can produce the same order. C1, C2 · E3, E5
     IF outcome = Added THEN
-        RETURN "Закреплено"
+        RETURN "Pinned"
     END IF
     IF outcome = Repeat THEN
-        RETURN "Уже закреплена"
+        RETURN "Already pinned"
     END IF
-    // Из трёх исходов decide остался только Full. К3 · П6
-    RETURN "Нет места"
+    // Of the three outcomes from decide, only Full remains. C3 · E6
+    RETURN "No space left"
 END FUNCTION
 ```
 
-Приоритет повтора следует из [К2](../requirements.md#к2). Проверка свободного места для новой заметки различает [К3](../requirements.md#к3) и [К1](../requirements.md#к1). Номера П ведут к [таблице BDD](../requirements.md#примеры-bdd).
+[C2](../requirements.md#c2) gives repeat attempts priority. Checking for space when pinning a new note distinguishes [C3](../requirements.md#c3) from [C1](../requirements.md#c1). The E numbers refer to the [BDD table](../requirements.md#bdd-examples).
 
-## Связи операций
+## Relationships between operations
 
-| Шаг | Поставщик и вид связи | Что необходимо команде | Как это проверить на примере |
+| Step | Provider and relationship | What the command needs | How to check it with an example |
 | --- | --- | --- | --- |
-| 1 и 3 | [Сеанс заметок](../../notes/README.md#сеанс-заметок) владеет порядком и выполняет команду | Следующее действие видит результат предыдущего, а выданный ранее снимок остаётся прежним | После П2 в П3 поступают В, А. После П3 результат П2 всё ещё содержит В, А |
-| 2 | Сеанс вызывает [правило закрепления](../../notes/README.md#правило-закрепления), которое выбирает ветку | Получить и порядок, и причину решения | В П5 и П6 порядок одинаков, причины различаются |
-| 3 | Сеанс вызывает [подбор сообщения](../../notes/README.md#сообщение) | Получить точный текст по исходу без повторной проверки списка | В П3 и П5 после команды закреплены В, А, Б. Подходят разные сообщения |
-| 2 и 3 | Обе операции используют [типы модели](../../notes/README.md#типы-модели) | Передать один и тот же исход от правила к подбору текста | В П5 передаётся «повтор», даже если в списке нет свободного места |
+| 1 and 3 | The [notes session](../../notes/README.md#notes-session) owns the order and runs the command | The next action sees the previous result, and earlier snapshots stay intact | E3 receives C, A from E2. After E3, the result of E2 still contains C, A |
+| 2 | The session calls the [pinning rule](../../notes/README.md#pinning-rule) to choose a branch | Both the order and the reason for the decision | E5 and E6 produce the same order for different reasons |
+| 3 | The session calls the [message selection operation](../../notes/README.md#message-selection) | The exact text for the outcome without checking the list again | Both E3 and E5 end with C, A, B pinned. They require different messages |
+| 2 and 3 | Both operations use the [model types](../../notes/README.md#model-types) | The same outcome must reach message selection from the rule | E5 passes a repeat outcome even though the list is full |
 
-Все операции находятся внутри одного модуля. Использование общего типа не создаёт вызова между правилом и подбором сообщения. Межмодульные импорты не требуются.
+All operations belong to one module. Sharing a type does not imply that the rule and message selection call each other. No imports across modules are required.
 
-**Почему нужен исход операции.** После П3, П5 и П6 закреплены одни и те же В, А, Б. Подбор сообщения по итоговому списку получил бы три одинаковых входа, хотя одна команда добавила заметку, вторая повторила закрепление, а третья получила отказ. Поэтому правило передаёт и порядок, и причину решения.
+**Why the outcome matters.** E3, E5, and E6 all end with C, A, B pinned. Selecting a message from the final list alone would give the operation three identical inputs. Yet one command added a note, one repeated a pin, and one was rejected. The rule therefore returns both the order and the reason for its decision.
 
-## Ручная сверка
+## Manual walkthrough
 
-Для каждой строки взяты только «Дано» и «Когда» из [примеров BDD](../requirements.md#примеры-bdd). После выбора ветки и сообщения оба результата сопоставлены с «Тогда».
+Each row starts with just the Given and When from the [BDD examples](../requirements.md#bdd-examples). After selecting a branch and a message, compare both results with the Then.
 
-| Пример | Решение на шаге 2 | Порядок после шага 3 | Сообщение | Сверка |
+| Example | Decision at step 2 | Order after step 3 | Message | Check |
 | --- | --- | --- | --- | --- |
-| П1 | В отсутствует, занято 0 мест → добавлена | В | «Закреплено» | Совпало |
-| П2 | А отсутствует, занято 1 место → добавлена | В, А | «Закреплено» | Совпало |
-| П3 | Б отсутствует, занято 2 места → добавлена | В, А, Б | «Закреплено» | Совпало |
-| П4 | В на первом месте → повтор | В, А | «Уже закреплена» | Совпало |
-| П5 | А на втором месте → повтор | В, А, Б | «Уже закреплена» | Совпало |
-| П6 | Г отсутствует, заняты 3 места → нет места | В, А, Б | «Нет места» | Совпало |
+| E1 | C is absent, 0 slots used → added | C | “Pinned” | Match |
+| E2 | A is absent, 1 slot used → added | C, A | “Pinned” | Match |
+| E3 | B is absent, 2 slots used → added | C, A, B | “Pinned” | Match |
+| E4 | C is first → repeat | C, A | “Already pinned” | Match |
+| E5 | A is second → repeat | C, A, B | “Already pinned” | Match |
+| E6 | D is absent, 3 slots used → full | C, A, B | “No space left” | Match |
 
-Предложенные контракты достаточны для этих примеров. В цепочке П1 → П2 → П4 → П3 сеанс передаёт после П4 тот же порядок В, А. Для П5 и П6 правило различает два исхода при одинаковом порядке, а подбор сообщения сохраняет это различие в тексте.
+The proposed contracts cover these examples. In the sequence E1 → E2 → E4 → E3, the session passes on the same order, C, A, after E4. In E5 and E6, the rule distinguishes two outcomes with the same order. The messages preserve that distinction.
 
-## Локальная правка
+## Local fix
 
-Если сначала проверить свободное место, П5 даст «Нет места» при правильном порядке. В [К2](../requirements.md#к2) уже определён исход для повтора. Достаточно изменить порядок двух проверок в правиле, затем сверить П4 и П5 для повторов и П6 для новой заметки.
+Checking for space first would give E5 the correct order but the message “No space left”. [C2](../requirements.md#c2) already defines the outcome for a repeat. Swap the two checks in the rule, then verify E4 and E5 for repeat attempts and E6 for a new note.
 
-Если в П3 вставить Б в начало, сообщение «Закреплено» останется верным, но получится Б, В, А. Пример обнаруживает ошибку благодаря проверке порядка по [К1](../requirements.md#к1).
+If E3 inserts B at the front, the message “Pinned” is still correct, but the order becomes B, C, A. Checking the order against [C1](../requirements.md#c1) catches this error.
 
-## Статус
+## Status
 
-Правило готово к реализации. Приоритет повтора определён в [К2](../requirements.md#к2). Открытых продуктовых вопросов в границах итерации нет.
+The rule is ready to implement. [C2](../requirements.md#c2) establishes the priority of repeat attempts. There are no open product questions within this iteration’s scope.
 
-Вручную сверены все шесть примеров с псевдокодом и предложенными контрактами. Совпали порядок и сообщение. Этот учебный снимок заканчивается до реализации и запуска тестов.
+All six examples were checked manually against the pseudocode and proposed contracts. Both order and message matched. This sample stops before implementation and test execution.
 
-Следующий шаг — реализовать [публичную команду](../../notes/README.md#сеанс-заметок), описать её в KDoc и показать результат П5 и П6 в руководстве со скриншотом. Собрать справочник Dokka. Если риск ошибки в приоритете повтора ещё не покрыт, достаточно одной проверки правила на полном списке. Все шесть примеров остаются в спецификации.
+Next, implement the [public command](../../notes/README.md#notes-session), document it in KDoc, and show the results of E5 and E6 in the guide with a screenshot. Build the Dokka reference. If existing checks do not cover the risk of checking capacity before a repeat, one check of the rule on a full list is enough. Keep all six examples in the specification.

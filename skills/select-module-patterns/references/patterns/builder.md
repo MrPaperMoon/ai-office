@@ -1,18 +1,18 @@
-# Builder — Строитель
+# Builder
 
-[К группе «Порождающие»](creational.md)
+[Back to creational patterns](creational.md)
 
-Строитель накапливает параметры или части будущего объекта и в конце выдаёт готовый продукт. Его шаги можно вызывать в разных конфигурациях.
+A builder collects parameters or parts of an object and returns the finished product at the end. Callers can combine the steps in different ways.
 
-**Участники.** Строитель собирает параметры команды и лимита. После build исполнитель получает снимок отчёта.
+**Participants.** The builder collects the team name and the limit. Once the caller invokes build, the component that runs the report receives a snapshot of those settings.
 
-Пользователь собирает запрос отчёта по шагам и передаёт готовое значение исполнителю. Builder владеет промежуточными параметрами.
+The user builds a report request one step at a time and hands the completed value to the component that runs it. The builder owns the intermediate parameters.
 
-**Выигрыш.** Именованные шаги читаются в точке вызова. Перед выдачей результата можно проверить сочетание параметров.
+**Benefit.** Named steps make the call site easy to read. The builder can validate the combination of parameters before returning the result.
 
-**Цена.** Появляется второй объект с похожими полями. Для пары обязательных параметров конструктор короче.
+**Cost.** A second object needs a similar set of fields. A constructor is shorter for a couple of required parameters.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 b = ReportBuilder()
@@ -22,7 +22,7 @@ report = b.build()
 print report.team, report.limit
 ```
 
-Ожидаемый вывод примеров — `mobile 5`.
+Each example prints `mobile 5`.
 
 ## Java
 

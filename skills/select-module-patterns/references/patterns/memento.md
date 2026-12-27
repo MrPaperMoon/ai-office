@@ -1,18 +1,18 @@
-# Memento — Снимок
+# Memento
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Владелец данных формирует снимок и умеет восстанавливать его. Код, хранящий историю, может оперировать снимком как единым значением.
+The data owner creates a snapshot and knows how to restore it. The code managing history can treat the snapshot as a single value.
 
-**Участники.** Редактор создаёт снимок текста. Клиент хранит его до отмены правки и возвращает редактору.
+**Participants.** The editor creates a snapshot of the text. The client keeps it until the edit is undone and then returns it to the editor.
 
-Редактор сохраняет текущий черновик перед правкой. История хранит снимок и возвращает его редактору для восстановления.
+The editor saves the current draft before a change. The history stores the snapshot and returns it to the editor for restoration.
 
-**Выигрыш.** История может поддержать отмену без знания внутренней структуры редактируемого объекта.
+**Benefit.** The history can support undo without knowing the internal structure of the edited object.
 
-**Цена.** Большие снимки занимают память. Срок хранения и совместимость снимков определяет владелец формата.
+**Cost.** Large snapshots consume memory. The owner of the snapshot format determines retention and compatibility.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 editor.text = "draft"
@@ -22,7 +22,7 @@ editor.restore(history.pop())
 print editor.text
 ```
 
-Ожидаемый вывод примеров — `draft`.
+Each example prints `draft`.
 
 ## Java
 

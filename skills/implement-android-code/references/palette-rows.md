@@ -1,6 +1,6 @@
-# Строки палитры в RecyclerView
+# Palette rows in RecyclerView
 
-Учебная палитра состоит из образцов цвета и статического разделителя. Каждый тип строки описывает, какой XML использовать и как заполнить созданное представление. Адаптер делегирует привязку текущему элементу.
+The sample palette contains color swatches and a static divider. Each row type specifies which XML layout to use and how to populate the resulting view. The adapter delegates binding to the current item.
 
 ```kotlin
 sealed interface PaletteRow {
@@ -23,7 +23,7 @@ object Gap : PaletteRow {
 }
 ```
 
-В примере тип представления совпадает с идентификатором разметки. Строки одного типа должны поддерживать одинаковый способ создания holder.
+In this example, the view type matches the layout ID. All rows of a given type must support the same method of creating a view holder.
 
 ```kotlin
 class PaletteAdapter(private val rows: List<PaletteRow>) :
@@ -45,6 +45,6 @@ class PaletteAdapter(private val rows: List<PaletteRow>) :
 }
 ```
 
-Привяжи к одному holder сначала выбранный образец «Охра», затем обычный «Индиго». Должны смениться и подпись, и выделение. Условие, которое устанавливает только положительное значение `isSelected`, оставило бы след предыдущей строки.
+Bind a selected “Ochre” swatch to a holder, then bind an unselected “Indigo” swatch to the same holder. Both the label and the selection state must change. A condition that only sets `isSelected` to true would leave the second row looking selected.
 
-Вставь между образцами `Gap` и проверь типы в трёх позициях. У разделителя собственная разметка, поэтому он не получает holder образца. В этом варианте список постоянный. Если данные меняются, проверь ещё привязку после перестановки и сброс обработчиков, если они появились.
+Insert a `Gap` between the swatches and check the types at all three positions. The divider has its own layout, so it never receives a swatch holder. This version uses a fixed list. If the data changes, also verify binding after reordering and check that any handlers you added are reset.

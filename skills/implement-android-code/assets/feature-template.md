@@ -1,59 +1,59 @@
-# [Название фичи]
+# [Feature name]
 
-[Какую задачу решает участник. Дай ссылку на соответствующие критерии ТЗ и BDD. Используй относительные ссылки на существующие разделы проекта.]
+[Describe the task the participant is trying to accomplish. Link to the relevant acceptance criteria in the requirements and to their BDD examples. Use relative links to existing project sections.]
 
-## Как воспользоваться
+## How to use it
 
-[Укажи условия запуска и проведи читателя от конкретного входа через действие или вызов до фактического результата. Объясни, что остаётся при отказе и как продолжить.]
+[State the prerequisites and guide the reader from a specific input through an action or call to the actual result. Explain what remains after a rejection and how to continue.]
 
-[Вставь рядом с шагами реальные скриншоты из репозитория через Markdown с относительным путём, информативным alt-текстом и подписью. Для библиотеки покажи выполненный пример или его страницу в Dokka. До реализации не выдумывай кадры. Перед сдачей удали подсказки шаблона.]
+[Use Markdown to place real screenshots from the repository next to the steps, with relative paths, informative alt text, and captions. For a library, show an example you ran or its Dokka page. Do not invent screenshots before implementation. Remove template instructions before handoff.]
 
-## Справочник API
+## API reference
 
-[Сгруппируй по задачам ссылки на изменённые операции и типы с KDoc. Дай короткий пример вызова с результатом. Укажи команду сборки HTML-архива Dokka, имя ZIP, путь от index.html до символа и ссылку на доступный артефакт, если она постоянная.]
+[Group links to changed operations and types with KDoc by task. Give a short example call and its result. Include the command for building the Dokka HTML archive, the ZIP filename, the path from index.html to the symbol, and a stable link to the artifact if available.]
 
-## Правило
+## Rule
 
-- **Вход.** [Событие, инициатор и существенное состояние до действия.]
-- **Результат.** [Что наблюдает участник и что получает следующий вызов.]
-- **Инвариант.** [Что должно оставаться верным при разных исходах.]
+- **Input.** [Event, initiator, and relevant state before the action.]
+- **Result.** [What the participant observes and what the next call receives.]
+- **Invariant.** [What must hold across outcomes.]
 
-## Псевдокод бизнес-слоя
+## Business layer pseudocode
 
-[Владелец решения и ссылка на контракт. Отдели правило от вызовов интерфейса, сети и хранилища. Оставь только ветки, существующие в этой операции.]
+[Identify the decision owner and link to the contract. Separate the rule from calls to the UI, network, and storage. Keep only the branches that exist in this operation.]
 
 ```text
 FUNCTION operation(event, state)
-    // [Почему эта проверка идёт первой. Критерий и BDD]
-    IF [точное условие на event и state] THEN
-        RETURN (state, [причина отказа])
+    // [Why this check comes first. Criterion and BDD example]
+    IF [precise condition on event and state] THEN
+        RETURN (state, [reason for rejection])
     END IF
-    // [Почему соседний случай имеет другой исход. Критерий и BDD]
-    next ← [вычисление нового состояния из state и event]
-    RETURN (next, [исход])
+    // [Why a similar case has a different outcome. Criterion and BDD example]
+    next ← [compute the new state from state and event]
+    RETURN (next, [outcome])
 END FUNCTION
 ```
 
-[Замени все заготовки алгоритмом. Опиши обход, границы и побочные эффекты там, где они есть. Для следующего самостоятельного правила добавь отдельную функцию.]
+[Replace all placeholders with the algorithm. Describe iteration, bounds, and side effects where applicable. Add a separate function for each additional independent rule.]
 
-## Зависимости операций
+## Operation dependencies
 
-| Шаг и операция | Владелец и контракт | Требуемая гарантия | Где используется и как проверить |
+| Step and operation | Owner and contract | Required guarantee | Where it is used and how to check it |
 |---|---|---|---|
-| [Шаг] | [Относительная ссылка на раздел README или компонент] | [Какие данные или поведение нужны] | [Потребитель и различимый пример] |
+| [Step] | [Relative link to a README section or component] | [Required data or behavior] | [Consumer and an example that distinguishes the outcomes] |
 
-## Сверка
+## Walkthrough
 
-[Для пересекающихся правил включи совместный вход и соседний случай. Покажи промежуточные значения, ранний возврат, изменение состояния и видимую причину. Укажи пример, который выявит ошибочный приоритет.]
+[For overlapping rules, include an input that triggers both and a comparable case that differs by one condition. Show intermediate values, early returns, changes of state, and the reason the user sees. Identify an example that exposes incorrect precedence.]
 
-| Критерий и BDD | Вход, выбранная ветка и вычисленный результат | Сравнение с «Тогда» |
+| Criterion and BDD example | Input, selected branch, and computed result | Comparison with Then |
 |---|---|---|
-| [Ссылка на пример] | [Какая проверка сработала, что вернулось и что изменилось] | [Что совпало или требует решения] |
+| [Link to the example] | [Which check triggered, what was returned, and what changed] | [What matched or needs a decision] |
 
-## Как проверить поведение
+## How to verify behavior
 
-[Укажи условия, действие и ожидаемый результат для основного и граничного случаев. Дай команду или шаги для повторения проверки. Если есть автотест, укажи, какой риск он покрывает. Отчёт о текущем прогоне и выводы ревью передай в чате или описании PR.]
+[Give the conditions, action, and expected result for the main and boundary cases. Provide a command or steps to reproduce the check. If an automated test exists, identify the risk it covers. Report the results of the current run and the review verdicts in chat or in the PR description.]
 
-## Статус
+## Status
 
-[Какое решение действует и на каком основании. Что доступно пользователю, какие ограничения остаются. Ссылки на открытые вопросы в ТЗ.]
+[State which decision applies and why, what the user can do, and which limitations remain. Link to open questions in the requirements.]

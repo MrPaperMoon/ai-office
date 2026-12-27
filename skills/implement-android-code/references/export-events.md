@@ -1,10 +1,10 @@
-# События экспорта рисунка
+# Drawing export events
 
-В учебной задаче редактор показывает ход экспорта. После запуска новой попытки может прийти последнее событие предыдущей. Переход на другой экран не прерывает работу. Список рисунков и карточка используют одну команду запуска.
+In this example, an editor displays export progress. The last event from a previous attempt may arrive after a new attempt starts. The export continues when the user navigates to another screen. The drawing list and the details screen use the same command to start an export.
 
-## От обработчика к событию
+## From handler to event
 
-Адаптер SDK переводит числовой статус в событие приложения. Для каждой попытки выделяется новый номер. Обработчик замыкает этот номер при регистрации. Подстановка текущего номера при получении колбэка позволила бы старому результату завершить новую работу.
+The SDK adapter translates a numeric status into an app event. Each attempt gets a new number. The handler captures that number at registration. Looking up the current number when the callback arrives would let an old result mark the new attempt as complete.
 
 ```kotlin
 data class Export(val attempt: Long, val percent: Int, val finished: Boolean)
@@ -26,14 +26,14 @@ fun reduce(current: Export, event: Update): Export {
 }
 ```
 
-Здесь 100 процентов ещё не подтверждают готовность файла. Только событие `Done` разрешает его открыть. Контракт примера охватывает прогресс и успешное завершение. Если SDK возвращает ошибку, опиши её отдельным исходом.
+In this example, 100 percent alone does not confirm that the file is ready. Only the `Done` event lets the user open it. The example contract covers progress and successful completion. If the SDK returns an error, describe it as a separate outcome.
 
-## Кто владеет работой
+## Who owns the work
 
-Менеджер на время сеанса редактора хранит по одному обработчику команд для каждого рисунка. При старте обработчик сначала публикует `Export(attempt, 0, false)`, затем вызывает адаптер. Даже синхронный ответ попадёт в очередь после старта. Команды обоих экранов и события адаптера проходят через одну очередь актора рисунка. Для завершения нужна гарантированная доставка. При закрытии сеанса менеджер снимает обработчики SDK и закрывает очередь.
+For the lifetime of the editor session, the manager keeps one command handler per drawing. When an export starts, the handler first publishes `Export(attempt, 0, false)`, then calls the adapter. Even a synchronous response enters the queue after the start command. Commands from both screens and events from the adapter go through a single queue in the drawing’s actor. Guarantee delivery of the completion event. When the session ends, the manager removes SDK handlers and closes the queue.
 
-Экран подписывается на текущий снимок, отправляет команду менеджеру и отображает результат. При повторном открытии карточки достаточно восстановить подписку. Новый запуск для этого не нужен.
+The screen subscribes to the current snapshot, sends the command to the manager, and displays the result. When the user reopens the details screen, just restore the subscription. There is no need to restart the export.
 
-## Проверка
+## Verification
 
-Начни попытку 8 после попытки 7. Передай прогресс 60, затем 40 для попытки 8 и завершение 7. Остаётся `Export(8, 60, false)`. Передай 100 для 8 и проверь, что открытие ещё недоступно. После завершения 8 оба экрана разрешают открыть файл. Запоздалый прогресс больше не меняет снимок.
+Start attempt 8 after attempt 7. Send progress values of 60 and then 40 for attempt 8, followed by the completion event for attempt 7. The state remains `Export(8, 60, false)`. Send 100 for attempt 8 and verify that the user still cannot open the file. Once attempt 8 completes, both screens let the user open the file. Late progress events no longer change the snapshot.

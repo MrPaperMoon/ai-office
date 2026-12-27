@@ -1,34 +1,34 @@
-# Модули для зеркального мазка
+# Modules for a mirror stroke
 
-Вымышленный редактор показывает полосу из пяти клеток. Мазок меняет цвет клетки и её отражения. Центральная клетка учитывается один раз. Защита любой цели отменяет весь мазок. Редактор работает локально, изменения хранятся до закрытия рисунка.
+A sample editor displays a strip of five cells. A stroke changes the color of a cell and its mirror image. The center cell counts once. A lock on any target blocks the entire stroke. The editor works locally and keeps changes until the drawing closes.
 
-## От критерия к операции
+## From criterion to operation
 
-| Критерий | Вход | Что проверяем у владельца решения |
+| Criterion | Input | What to check with the decision owner |
 | --- | --- | --- |
-| К1. Симметрия | Касание 2 на белой полосе | Меняются только 2 и 4 |
-| К2. Середина | Касание 3 | Одна цель, одно изменение |
-| К3. Защита | Касание 2, клетка 4 защищена | Все пять цветов сохранены, видна причина отказа |
-| К3. Пересечение с К2 | Касание защищённой 3 | Отказ, счётчик равен нулю |
+| C1. Symmetry | Tap 2 on a white strip | Only 2 and 4 change |
+| C2. Center | Tap 3 | One target, one change |
+| C3. Protection | Tap 2 with cell 4 locked | All five colors are preserved and the reason for blocking the stroke is visible |
+| C3. Overlap with C2 | Tap the locked cell at 3 | The stroke is blocked and the counter shows zero |
 
-Во всех четырёх случаях выбран другой цвет. Если цвет уже совпадает, вопрос о подсчёте целей или фактических изменений открыт. Сохрани оба значения в результате до выбора правила отображения.
+In all four cases, the selected color differs from the original one. If the colors already match, the question of whether to count targets or actual changes remains open. Keep both values in the result until the display rule is settled.
 
-## Владельцы и контракты
+## Owners and contracts
 
-- `:paint:rules` определяет неизменяемую полосу `Strip` и операцию `paint(strip, position, color)`. Она получает позицию от 1 до 5. Множество целей содержит `position` и `6 − position`. При пересечении с защитой операция возвращает `Blocked`. Иначе `Applied` содержит новую полосу, множество целей и множество изменённых позиций.
-- `:paint:screen` предоставляет `PaintRoute`. Его ViewModel хранит полосу, выбор цвета и результат последней попытки. Входные события обрабатываются последовательно. За один переход ViewModel публикует новый снимок с результатом или сохраняет полосу и показывает отказ.
-- `:app` открывает маршрут и определяет момент закрытия рисунка. ViewModel принадлежит этому маршруту. Поворот экрана сохраняет рисунок, выход из маршрута заканчивает сеанс.
+- `:paint:rules` defines the immutable strip `Strip` and the operation `paint(strip, position, color)`. The position ranges from 1 to 5. The target set contains `position` and `6 − position`. If any target is locked, the operation returns `Blocked`. Otherwise, `Applied` contains the new strip, the target set, and the set of positions that changed.
+- `:paint:screen` exposes `PaintRoute`. Its ViewModel holds the strip, selected color, and result of the last attempt. It processes input events sequentially. In one transition, the ViewModel either publishes a new snapshot with the result or keeps the strip and shows why the stroke was blocked.
+- `:app` opens the route and determines when the drawing closes. The route owns the ViewModel. Rotating the screen preserves the drawing. Leaving the route ends the session.
 
-## Граф зависимостей сборки
+## Build dependency graph
 
 ```text
 :app ── PaintRoute ──→ :paint:screen ── Strip, paint, PaintResult ──→ :paint:rules
 ```
 
-В центре находятся данные полосы и правило мазка. Снаружи — состояние экрана и обработка касания. Оболочка приложения знает только маршрут. Отдельная сборка правил нужна, чтобы проверять их обычными тестами Kotlin без Android.
+The strip data and stroke rule sit at the center. Screen state and tap handling sit outside them. The app shell knows only the route. Building the rules separately lets ordinary Kotlin tests verify them without Android.
 
-## Проверка границы
+## Check the boundary
 
-Пройди К3 от экрана. ViewModel передаёт исходный снимок и позицию 2. Правило строит пару, находит защиту 4 и возвращает отказ до изменения цветов. Экран получает прежнюю полосу и пояснение. Если сначала окрасить 2 в UI, проверка всего снимка обнаружит частичное изменение.
+Trace C3 from the screen. The ViewModel passes the original snapshot and position 2. The rule forms the pair, finds that cell 4 is locked, and rejects the stroke before changing any colors. The screen receives the original strip and an explanation. If the UI paints cell 2 first, checking the entire snapshot catches the partial change.
 
-Подставь клавиатурный выбор вместо касания. Изменится перевод пользовательского действия в позицию. Тесты правил останутся прежними. Если появится сохранение между сеансами, заново определи владельца загрузки и записи.
+Replace the tap with a keyboard selection. The mapping from user action to position changes. The rule tests stay the same. If drawings need to persist across sessions, revisit who owns loading and saving.

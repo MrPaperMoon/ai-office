@@ -1,19 +1,19 @@
-# Совместный просмотр через WebRTC
+# Watching together over WebRTC
 
-Два участника открывают одно видео в браузерах. Расширение должно синхронизировать команды воспроизведения через DataChannel. В условии сказано, что первый участник узнаёт свой внешний адрес с помощью STUN и передаёт его второму. Далее описание сразу переходит к отправке команды паузы.
+Two people open the same video in their browsers. A browser extension must synchronize playback commands over a DataChannel. The request says the first participant learns their external address using STUN and sends it to the second participant. It then jumps straight to sending a pause command.
 
-## Где прерывается пользовательский путь
+## Where the user journey breaks down
 
-**Последний подтверждённый шаг.** Второй участник получил адрес. Он ещё не получил предложение сеанса. Первый участник тоже не имеет ответа.
+**Last confirmed step.** The second participant has received the address. They have yet to receive a session offer. The first participant is still missing an answer.
 
-**Чего не хватает.** Участникам нужно обменяться описаниями сеанса (offer и answer) и сведениями об ICE-кандидатах. Кандидаты могут входить в SDP или поступать по мере обнаружения. Получение адреса через STUN само по себе не передаёт эти данные другому браузеру.
+**Missing prerequisite.** The participants need to exchange session descriptions (offer and answer) and ICE candidate information. Candidates can be included in the SDP or sent as they are discovered. Obtaining an address via STUN alone does not deliver that information to the other browser.
 
-**Почему это блокирует проверку.** Для передачи первой команды оба клиента ожидают открытый DataChannel. Если предложить передать начальные параметры по этому же каналу, получится замкнутый круг. Даже тестовая строка потребует уже работающего канала.
+**Why this blocks verification.** Both clients need an open DataChannel to transmit the first command. Sending the initial parameters over that same channel would create a circular dependency. Even a test string needs a working channel.
 
-## Вопрос к постановке
+## Question for the author
 
-Каким способом участники до открытия DataChannel передадут предложение, вернут ответ и доставят кандидатов в обе стороны? Уточните действия каждого человека и то, что за него делает расширение.
+Before the DataChannel opens, how will the participants deliver the offer, send back the answer, and exchange candidates in both directions? Describe what each person does and what the extension handles for them.
 
-Ручной обмен и автоматическая доставка через отдельный сервис предполагают разные шаги подключения. Пока способ не выбран, не добавляй вымышленное соединение в «Дано». После уточнения пройди путь от двух открытых вкладок до первой принятой команды паузы.
+A manual exchange and automatic delivery through a separate service require different connection steps. Until that choice is made, do not assume a working connection in Given. Once the author clarifies the method, walk through the journey from two open tabs to receipt of the first pause command.
 
-[Граница ответственности WebRTC-клиента после выбора сигналинга](../../implement-android-code/references/webrtc.md)
+[What the WebRTC client is responsible for once signaling is chosen](../../implement-android-code/references/webrtc.md)
