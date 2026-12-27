@@ -4,13 +4,13 @@
 
 A singleton provides one shared access point to a single instance within a defined scope. In applications with multiple processes or class loaders, specify the scope in which the instance is unique.
 
-**Participants.** A module or type creates the shared tag registry. Every client obtains a reference to the same registry through the designated access point.
+**Participants.** A module or type creates the shared registry, and clients receive a reference to the same instance.
 
-All callers in the process need the same tag registry. The examples check object identity by comparing two references obtained independently, such as the results of two calls to `getRegistry()` in Go.
+Code within one process accesses a single tag registry. The example checks whether two references point to the same object.
 
 **Benefit.** All clients use the same access point and share a single registry with a common lifetime.
 
-**Cost.** A global dependency complicates test isolation. Access to mutable fields still needs its own synchronization policy. If clients only need to share an instance for a given lifetime, consider supplying it through dependency injection.
+**Cost.** A global dependency complicates test isolation. Access to mutable fields still needs its own synchronization policy. If clients only need to share an instance for a given lifetime, you can supply it through dependency injection.
 
 ## Pseudocode
 
@@ -20,7 +20,7 @@ getRegistry() returns registry
 print whether getRegistry() and getRegistry() refer to the same object
 ```
 
-Each example prints `shared`.
+The expected output for each example is `shared`.
 
 ## Java
 

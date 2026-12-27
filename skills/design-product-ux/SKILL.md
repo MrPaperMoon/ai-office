@@ -7,13 +7,13 @@ description: Design, implement, or review mobile UI behavior. Use this skill to 
 
 If the user invokes the plugin directly, act as the Product Owner (PO) and [run Grill Me](../implement-android-code/references/grill-me.md) first. If the PO has already conducted the interview for this task, use the existing interview record.
 
-As the research and design team, map each significant user action to its acceptance criterion and BDD scenario, if available. Separate observations from hypotheses. If different outcomes produce the same UI state, identify which distinction matters to the user and what data the UI needs to convey it.
+As the research and design team, map each significant user action to its acceptance criterion and BDD scenario, if available. Separate observations from hypotheses. If different outcomes produce the same UI state, identify which distinction matters to the user and what information the UI needs to respond appropriately.
 
-When using this skill as part of the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). If the task was delegated to you, report what you observed and how to reproduce it to the person who assigned the work.
+When using this skill as part of the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). For delegated work, tell your direct manager what the observable outcome is and how to verify it.
 
 Use the [Funnel usability check](../implement-android-code/references/agent-team.md#funnel) to assess a first encounter with an interactive demo. The PM gives a new agent access to the demo without explaining its purpose or suggesting steps. Wait until the agent has tried it unaided before comparing the observed behavior with the intended user journey. Report agent feedback separately from research with real users.
 
-Within the agreed user journey, choose the layout, labels, and visual feedback yourself. If a design adds a step or restriction, changes the consequences of an action, or conflicts with the requirements, compare two outcomes for the same input and recommend one. On a team, route the question [to the PO](../implement-android-code/references/agent-team.md#decision-boundaries) through your manager immediately. When working independently, ask the user directly. Continue any work that does not depend on the answer. Once the question is settled, identify the affected scenarios so the PM can relay the decision to the analyst and other contributors.
+Within the agreed user journey, choose the layout, labels, and visual feedback yourself. If a design adds a step or restriction, changes the consequences of an action, or conflicts with the requirements specification, compare two outcomes for the same input and recommend one. On a team, route the question [to the PO](../implement-android-code/references/agent-team.md#decision-boundaries) through your manager immediately. When working independently, ask the user directly. Continue any work that does not depend on the answer. Once the question is settled, tell the PM which scenarios are affected so they can pass that information on to the analyst and other contributors.
 
 Start with the user’s goal. Trace one scenario through the description, mockup, or code and assume the operation is slow. What does the user see immediately after taking action? What can they do while they wait? What remains on screen if the operation fails?
 
@@ -43,18 +43,18 @@ Respond immediately. A switch changing state, a new row appearing, or a transiti
 
 Distinguish an accepted command from a confirmed outcome. A message can appear immediately in a conversation with the status “Sending”. Show “Delivered” only after receiving confirmation of delivery. If sending fails, keep the text and offer “Retry” when it is safe to send again.
 
-For optimistic updates, define how the UI handles a server rejection. If the server refuses to add a product to favorites, explain the failure next to the item and restore the icon’s previous state. Before rolling back, verify that the response still corresponds to the user’s latest choice.
+If you display a change before the server responds, decide in advance how to handle a failure. For example, if adding a product to favorites fails, explain the failure next to the product and restore the previous state of its favorite indicator. Before rolling back, verify that the response still corresponds to the user’s latest choice.
 
 ## Can the user tap again?
 
 Decide what a second tap means before choosing how the button should behave.
 
-- **Repeating the same command.** If tapping “Submit” twice would create a duplicate, suppress the second request in the component that owns the operation. Show that submission is in progress. Keep unrelated actions available.
-- **Expressing a new intent.** If the quantity in a cart starts at one, tapping “+” twice must bring it to three. Apply both increments even if the first request is still in flight. Check that a late response cannot overwrite the latest quantity.
+- **Repeating the same command.** If repeating the command would create a duplicate submission, suppress the second request in the component that owns the operation. Show that submission is in progress. Keep all other actions available unless they interfere with submission.
+- **Expressing a new intent.** For example, if the quantity of an item in the cart starts at one, tapping “+” twice must bring it to three. Apply both increments even if the first request is still in flight. Check that a late response cannot overwrite the user’s latest choice.
 
 ## How to help users complete a form
 
-Keep a button enabled if tapping it can help users correct an error. On tap, take them to the first invalid field, display the correction next to it, and preserve the other values. Make sure the button looks enabled.
+Keep a button enabled if tapping it can help users correct an error. On tap, take them to the first invalid field and explain next to the field what they need to correct. Preserve all other values. Make sure the button looks enabled.
 
 If an action is unavailable, state the prerequisite beside the button, for example “Choose an address to calculate shipping.” Disable only the action that depends on the missing prerequisite. Hide an option if it does not apply and users have no reason to know about it.
 
@@ -62,9 +62,9 @@ Use appropriate autofill and safe defaults. In a multistep form with a known num
 
 ## When do users really need to wait?
 
-Look for work you can do in advance. For example, generate a local preview while the user types a photo caption. If sending requires confirmation, wait for it. Let users move to the next step as soon as the data it depends on is ready. If a task can safely continue in the background, let them leave the screen and return to the result.
+Look for work you can do in advance. For example, you can prepare a local preview while the user types a photo caption. If sending requires confirmation, wait for it. Let users move to the next step as soon as the data it depends on is ready. If a task can safely continue in the background, let them leave the screen and return to the result.
 
-Decide which actions must wait before showing a spinner, blocking the screen, or setting `enabled = false`. The `isLoading` flag alone cannot tell you that. When users have to wait, tell them what is happening and whether they can leave the screen.
+The `isLoading` flag alone does not require a spinner, a blocked screen, or `enabled = false`. When users have to wait, tell them what they are waiting for and whether they can leave the screen.
 
 - For a fast response, show the result immediately without flashing an indicator. Never delay the result just to finish an animation.
 - For measurable work, show actual progress, such as “3 of 8 files uploaded”. Give a time estimate only when the prediction is reliable.
@@ -72,7 +72,7 @@ Decide which actions must wait before showing a spinner, blocking the screen, or
 
 ## What to check on Android
 
-- **Compose code structure.** Do not declare local functions inside a `@Composable` function or any of its slot lambdas. Define the screen’s components at file scope and pass data and actions explicitly. Short event lambdas and calls to other composables are fine.
+- **Compose code structure.** Do not declare local functions inside a `@Composable` function or any of its slot lambdas. Define the screen’s components at file scope and pass data and actions explicitly. Short event lambdas and nested calls to UI components are allowed.
 - **Startup.** Prepare the first screen while the [splash screen](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate) is visible. Separate the brief local check that selects the start destination from network requests. Dismiss the splash screen as soon as the UI can safely appear. Do not hold it open for a network response or a decorative animation. When optimizing startup, measure [time to initial display (TTID) and time to full display (TTFD)](https://developer.android.com/topic/performance/issues/launch-time) on the target device.
 - **Skeletons in Compose.** If only the color animates, read the animated value during the [drawing phase](https://developer.android.com/develop/ui/compose/performance/bestpractices). For example, use `Modifier.drawBehind { drawRect(color.value) }` where `color` is a `State<Color>`. Reading `color.value` while constructing `Modifier.background(...)` during composition causes color updates to invalidate that composition scope. Verify that the animation stops when the content appears.
 

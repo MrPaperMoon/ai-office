@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-The object that owns the state creates a snapshot and defines how to restore it. The history component can treat the snapshot as a single opaque value.
+The object that owns the state creates a snapshot and defines how to restore it. The history component can treat the snapshot as a single value.
 
-**Participants.** `Editor` is the originator. It captures its current text in a snapshot, the memento. The caller acts as the caretaker and returns the saved snapshot to the editor when the user requests an undo.
+**Participants.** The editor takes a snapshot of the text. The client keeps the snapshot and returns it to the editor to undo the edit.
 
-Before the edit, the caller saves the result of `editor.save()` in `before`. This single snapshot serves as the undo history. After the text changes from `"draft"` to `"published"`, `editor.restore(before)` restores the original draft.
+The editor saves the current draft before an edit. The history component stores the snapshot and returns it to the editor for restoration.
 
-**Benefit.** The history can support undo without knowing how the editor represents the document internally.
+**Benefit.** The history component can support undo without knowing the internal structure of the object being edited.
 
-**Cost.** Large snapshots consume memory. The owner of the snapshot format must define retention and compatibility across versions.
+**Cost.** Large snapshots consume memory. The owner of the snapshot format determines how long to retain snapshots and which snapshots are compatible.
 
 ## Pseudocode
 
@@ -22,7 +22,7 @@ editor.restore(history.pop())
 print editor.text
 ```
 
-Each example prints `draft`.
+The expected output for each example is `draft`.
 
 ## Java
 

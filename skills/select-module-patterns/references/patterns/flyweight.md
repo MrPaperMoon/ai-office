@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-A flyweight holds immutable state that many objects share (intrinsic state). Each object keeps its individual state outside the flyweight (extrinsic state). A pool looks up the shared instance by key.
+Many instances share immutable data, while the state specific to each instance is stored separately. A pool looks up the shared object by key.
 
 **Participants.** `Icon` is the flyweight and stores the type of place. Each `Marker` stores its own position and a reference to an icon from the pool.
 
-The map contains markers at positions `10` and `20`. When the client constructs each marker, it requests an icon for the key `"cafe"`. The pool returns the same immutable icon both times. Each marker retains its own coordinates.
+Map markers have different coordinates but share an icon when they represent the same type of place. The pool returns one immutable icon per key, and each marker stores its position separately.
 
 **Benefit.** When many markers use the same icon, the memory required for icon data scales with the number of distinct icon types.
 
-**Cost.** The pool key must account for all shared state. Define how long the pool retains each icon and measure whether the savings justify the pool.
+**Cost.** The key must account for all shared state. The pool needs a lifetime policy and is justified when the savings are measurable.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ b = Marker(20, icon("cafe"))
 print whether a.icon and b.icon refer to the same object
 ```
 
-Each example prints `shared`.
+The expected output for each example is `shared`.
 
 ## Java
 

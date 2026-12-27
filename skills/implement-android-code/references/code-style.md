@@ -2,7 +2,7 @@
 
 ## Class structure
 
-Use the following layout after the class header and primary constructor when the project has no ordering convention of its own. Skip groups that do not apply.
+After the class header and primary constructor, arrange declarations in the following order. Skip any sections that do not apply.
 
 1. Properties in the order `private` → `protected` → `internal` → `public`.
 2. `init` blocks.
@@ -17,7 +17,7 @@ Preserve initialization order even if you have to depart from this layout. Kotli
 
 ## Related properties
 
-Keep related properties together with no blank line between them, even if their visibility differs. Declare the mutable backing property immediately before its read-only counterpart, as in `_state` and `state` below. Leave one blank line between unrelated properties or groups.
+Keep related properties together with no blank line between them, even if their visibility differs. Declare the mutable backing property immediately before its read-only counterpart. Leave one blank line between unrelated properties or groups.
 
 ```kotlin
 private var searchJob: Job? = null
@@ -49,7 +49,7 @@ fun clearSelection() {
 }
 ```
 
-In this example, `changeZoom` stays next to `zoomIn` and `zoomOut`. The next public function, `clearSelection`, follows `//endregion`. If a helper serves several unrelated operations, keep it with the other `private` functions.
+In this example, `changeZoom` stays next to `zoomIn` and `zoomOut`. The group of public functions continues after `//endregion`. If a helper serves several unrelated operations, keep it with the other `private` functions.
 
 ## Declaration modifiers
 

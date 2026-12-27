@@ -2,15 +2,15 @@
 
 [Back to structural patterns](structural.md)
 
-An abstraction holds a reference to an implementation through a contract. Extensions to the abstraction and new implementations can evolve independently.
+An abstraction holds a reference to an implementation through a contract. Extensions to the abstraction’s behavior and concrete implementations can evolve independently.
 
-**Participants.** `Notice` defines how to send a message. `Urgent` extends it by prefixing the text with `"urgent "`. The channel determines how to deliver the formatted message.
+**Participants.** Regular and urgent notifications determine the message content. The channel determines how to deliver it.
 
-The notice format (regular or urgent) varies independently of the delivery channel (screen or log). Each notice receives a channel through a common contract. In the example, the log channel receives `"urgent disk"`.
+The notice format (regular or urgent) varies independently of the delivery channel (screen or log). Each notice receives a channel through a common contract.
 
 **Benefit.** You can introduce a new channel without adding a subclass for every notice format.
 
-**Cost.** The implementation side needs a stable set of operations, such as `write` in the pseudocode. If only one side varies, the extra level of indirection complicates the call.
+**Cost.** The implementation side needs a stable set of operations. If only one side varies, the extra level of indirection complicates the call.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ LogChannel and ScreenChannel implement write
 print UrgentNotice(LogChannel).send("disk")
 ```
 
-Each example prints `log: urgent disk`.
+The expected output for each example is `log: urgent disk`.
 
 ## Java
 

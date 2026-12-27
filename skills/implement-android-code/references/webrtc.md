@@ -1,10 +1,10 @@
 # The WebRTC client and its responsibilities
 
-Assume the peers have already agreed on [how to exchange parameters before opening the channel](../../define-business-requirements/references/webrtc-signaling.md). On the offering side, the client owns a single `PeerConnection`. It receives the remote peer’s SDP answer over the signaling channel and applies it to that connection. If the caller already uses `SessionDescription`, there is no need to copy every SDK field into a separate model.
+The [parameter exchange before the channel opens](../../define-business-requirements/references/webrtc-signaling.md) is already defined. On the offering side, the client owns a single `PeerConnection`. It receives the remote peer’s SDP answer over the signaling channel and applies it to that connection. If the caller already uses `SessionDescription`, there is no need to copy every SDK field into a separate model.
 
 ## When applying the answer is enough
 
-The offering peer has set its local description and is waiting for a final answer in the `HAVE_LOCAL_OFFER` state. This example processes events sequentially within a single negotiation round. It excludes provisional answers and simultaneous offers from both peers.
+In this branch, the client expects a final answer to the local offer it has already set. The example excludes provisional answers and simultaneous offers. Calls to the handler run sequentially within a single negotiation round.
 
 ```kotlin
 private suspend fun applyAnswer(sdp: SessionDescription): Boolean {
@@ -24,7 +24,7 @@ In this example, `CompletionObserver` resumes the suspended coroutine exactly on
 
 ## When the client also owns retries
 
-Now assume the client must resend the same offer if the answer times out. Give each negotiation round a key, `Round(connectionId, number)`, that combines the connection ID and the offer number. The receiving peer must recognize retries of the same round. A single event loop processes the operations below in sequence. The timer coroutine only enqueues a timeout event.
+Now assume the client must resend the same offer if the answer times out. Give each negotiation round a key, `Round(connectionId, number)`, that combines the connection ID and the offer number. The receiving peer must recognize retries of the same round. One owner processes the operations below sequentially. The timer coroutine only enqueues a timeout event.
 
 ```kotlin
 data class Round(val connectionId: String, val number: Long)
@@ -64,11 +64,11 @@ private suspend fun onNegotiation(key: Round, sdp: SessionDescription) {
 }
 ```
 
-The signaling layer sends the round key with the session description. A timeout may already be queued while `onNegotiation` waits for the SDK callback. Once the answer has been applied successfully, `onTimeout` finds `pending` cleared. If a new round has started, the keys differ and the handler ignores the stale timeout. When the connection closes, the component that owns the negotiation clears the pending request and cancels `callScope`. Define how to end a round on SDK failure, send failure, or retry exhaustion according to the app’s requirements.
+The signaling layer sends the round key with the session description. A timeout may already be queued while `onNegotiation` waits for the SDK callback. Once the answer has been applied successfully, `onTimeout` finds `pending` cleared. If a new round has started, the keys differ and the handler ignores the stale timeout. When the connection closes, the component that owns the negotiation clears the pending request and cancels `callScope`. Use the app’s requirements to define a separate termination policy for SDK errors, send failures, and retry limits.
 
 ## What to verify
 
-- With the connection in `STABLE` or with no local description set, verify that the client ignores an unexpected answer.
+- With the connection in `STABLE` or with no local description set, verify that the client does not apply an unexpected answer.
 - Advance the test clock to the timeout. Verify that the client resends the same offer over the signaling channel with the same round key.
 - Deliver an answer for another connection or an earlier negotiation round. The client must keep waiting for the current round’s answer.
 - Let the SDK confirm that it applied the matching answer. Then deliver a timeout already in the queue and check that the client does not resend the offer.

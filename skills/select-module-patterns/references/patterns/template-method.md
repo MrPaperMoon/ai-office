@@ -2,15 +2,15 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A template method fixes the order of an algorithm’s steps and delegates selected steps to a subclass. A composition-based variant accepts an implementation of the variable step as a dependency.
+A template method defines the order of the algorithm’s steps and calls the customizable ones. A subclass can override a step. With composition, a collaborator supplies its implementation.
 
-**Participants.** `Importer` prepares the input string. `TaggedImporter` implements `decode` to format the result. In Go, `runImport` accepts a `Decoder` and delegates that step to `TaggedDecoder`.
+**Participants.** The importer prepares the input string. The concrete decoder determines the format of the result.
 
-The note importer always trims leading and trailing whitespace before decoding the input. The subclass supplies only the decoding step. For `" A "`, the decoder receives `"A"` and prefixes it with `"note/"`.
+The note importer always trims leading and trailing whitespace before decoding the input. The subclass supplies only the decoding step.
 
 **Benefit.** You can verify the guarantees of the shared steps and their execution order in one place.
 
-**Cost.** Subclasses depend on the order in which the template method calls their overrides. In languages that favor composition, a function can accept the variable step as an argument and preserve the same execution order.
+**Cost.** The subclass depends on the order of calls. In languages that favor composition, you can implement the same algorithm as a function that takes the variable step as an argument.
 
 ## Pseudocode
 
@@ -22,7 +22,7 @@ TaggedImporter.decode(clean) = "note/" + clean
 print TaggedImporter.run(" A ")
 ```
 
-Each example prints `note/A`.
+The expected output for each example is `note/A`.
 
 ## Java
 

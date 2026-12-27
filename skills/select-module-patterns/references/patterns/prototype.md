@@ -4,13 +4,13 @@
 
 A client requests a copy from an existing, configured instance. The prototype’s concrete type determines how to reproduce its state.
 
-**Participants.** `Template` is the prototype. Its copy operation creates a draft with a separate collection of tags.
+**Participants.** The template object creates a draft with its own collection of tags.
 
-The template controls how to copy its fields, including mutable collections. The draft starts with the original tag, `"seed"`. Appending `"new"` to the draft must leave the template’s tags unchanged.
+Copying a template creates a draft with its own set of tags. The template owns the copying rule, which also covers mutable collections.
 
-**Benefit.** The client obtains a configured copy through the prototype’s contract without reproducing the construction logic.
+**Benefit.** The client obtains a configured copy through a common contract without reproducing the construction logic.
 
-**Cost.** The copy operation must distinguish fields to duplicate from fields to share. A shallow copy of `Template` that retained a reference to the same mutable list would let edits to the draft alter the original.
+**Cost.** Decide explicitly which fields to copy and which to share. A shallow copy that shares the list would couple edits to the two objects.
 
 ## Pseudocode
 
@@ -22,7 +22,7 @@ b.tags.append("new")
 print size(a.tags), size(b.tags)
 ```
 
-Each example prints `1 2`.
+The expected output for each example is `1 2`.
 
 ## Java
 

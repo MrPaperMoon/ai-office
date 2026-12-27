@@ -2,15 +2,15 @@
 
 [Back to creational patterns](creational.md)
 
-An abstract factory defines a creation operation for each product type in a family. Supplying a different factory switches the client to a new family of compatible products.
+The client receives a factory that creates several types of products in the same family. Swapping the factory changes the entire set consistently.
 
-**Participants.** `Theme` defines the factory contract for two products, `Label` and `Separator`. `BracketTheme` supplies both. The client, `render`, uses each product through its own contract.
+**Participants.** The theme factory creates a label and a separator. The report renderer works with both products through their contracts.
 
-A report’s label and separator must belong to the same theme. The renderer requests both from the supplied factory. With `BracketTheme`, the label encloses `"A"` in brackets and the separator renders as `---`.
+The label style and the report separator must belong to the same theme. The consumer receives a factory that produces matching elements.
 
-**Benefit.** Selecting a different theme at the composition root changes both report elements without changing `render`.
+**Benefit.** You can switch themes at the composition root without changing the report assembly code.
 
-**Cost.** Adding another kind of report element requires a new creation operation in `Theme` and a corresponding implementation in every concrete factory.
+**Cost.** Adding a new type of element requires changing the contract of every factory.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ render(theme) = theme.label().draw("A") + theme.separator().draw()
 print render(BracketTheme)
 ```
 
-Each example prints `[A]---`.
+The expected output for each example is `[A]---`.
 
 ## Java
 

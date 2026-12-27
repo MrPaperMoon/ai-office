@@ -14,7 +14,7 @@ suspend fun PreviewClient.render(sketch: Int): Reply =
     }
 ```
 
-The SDK guarantees a single callback, so the client can resume the suspended coroutine with `kotlin.coroutines.resume`. If the SDK also reports progress, use an API that can deliver multiple events.
+This example uses `kotlin.coroutines.resume`. The SDK contract guarantees that the callback runs exactly once. If the SDK also reports progress, use an API that can deliver multiple events.
 
 ## Who handles retries?
 
@@ -31,7 +31,7 @@ suspend fun loadPreview(
 }
 ```
 
-`PreviewClient.render` wraps a single SDK call in a suspending function. `loadPreview` retries only if the first call returns `Reply.Busy`. In production, `pause` uses a cancellable delay. In a debug build, you can extend the delay manually. When the selection changes, the screen’s state owner cancels the previous job and accepts only results for the current request.
+`PreviewClient.render` wraps a single SDK call in a suspending function. The loading operation decides when to retry the call. In production, `pause` uses a cancellable delay. In a debug build, you can extend the delay manually. When the selection changes, the screen’s state owner cancels the previous job and accepts only results for the current request.
 
 ## Verification with a fake client
 
@@ -43,4 +43,4 @@ suspend fun loadPreview(
 | `Busy` on both calls | 2 | Return the second `Busy` response and stop |
 | User selects another sketch during the delay | 1 for the original sketch | Cancel the pending retry for the original sketch |
 
-Test cancellation separately in the real client. Cancel the coroutine during the first SDK call and verify that `invokeOnCancellation` calls `handle.cancel()`. Replacing `render` with a fake tests the retry policy but bypasses that integration.
+Separately, cancel the operation during the first call and verify that the client uses the cancellation handle. Replacing the whole `render` function with a fake lets you observe only the retry policy. Check the SDK integration in the working client.

@@ -4,7 +4,7 @@ In the [Android mesh network example](../../systeam-design/references/android-me
 
 ## How a callback becomes an event
 
-Discovery tells the adapter that a peer is nearby. Wait for `onConnectionResult` and check `result.status.isSuccess` before publishing `LinkEvent.Connected`.
+The Nearby adapter receives the connection result. Discovering a peer alone does not establish that it is connected.
 
 ```kotlin
 override fun onConnectionResult(endpointId: String, result: ConnectionResolution) {
@@ -16,7 +16,7 @@ override fun onConnectionResult(endpointId: String, result: ConnectionResolution
 }
 ```
 
-In this example, the first subscription starts discovery and advertising. When the last subscriber leaves, the adapter releases the connections. The `listeners` map stores one callback per subscription. Add and remove listeners and call `publish` on the same dispatcher. This snippet shows how long each listener stays registered. Choose a separate delivery policy for buffer overflow.
+In this example, the first subscription starts discovery and advertising. When the last subscriber leaves, the adapter releases the connections. The `listeners` map stores one callback per subscription. Listener registration, removal, and calls to `publish` all run on the same dispatcher. This snippet shows how long each listener stays registered. Decide separately how to deliver events if the buffer overflows.
 
 ```kotlin
 suspend fun observe(listener: (LinkEvent) -> Unit) {
@@ -32,11 +32,11 @@ suspend fun observe(listener: (LinkEvent) -> Unit) {
 }
 ```
 
-The manager’s listener forwards each event to the `events` stream. The manager processes these events sequentially. The screen can stop observing service state while the manager remains subscribed to the SDK.
+In this example, the manager’s subscription handler forwards events to the `events` stream. Events are dispatched sequentially. The screen’s subscription to service state has a lifetime independent of the manager’s subscription to the SDK.
 
 ## Who owns each exchange?
 
-Keep one active `Exchange` per `endpointId`. The send lambda captures the peer’s ID so each reply goes to the correct recipient.
+Each `endpointId` has one active handler. The send lambda captures the peer’s ID so each reply goes to the correct recipient.
 
 ```kotlin
 private suspend fun routeEvents() {
@@ -66,11 +66,11 @@ private suspend fun routeEvents() {
 }
 ```
 
-Only `LinkEvent.Connected` creates an `Exchange`. After a disconnect, a late payload finds no entry in `exchanges` and the manager ignores it. If the SDK can reuse an ID while events from an earlier connection are still in flight, include a connection generation number in the key.
+A late payload after a disconnect does not recreate the handler. If the SDK can reuse an ID while events from an earlier connection are still in flight, include a connection generation number in the key.
 
 ## How a UI command becomes state
 
-The `ViewModel` enqueues a start command and observes the actor’s `StateFlow`. The actor’s `send` method returns the `ChannelResult` from `trySend` so the caller can handle a closed or full queue. Launch the long-running session in a separate coroutine so the actor can keep processing commands.
+The `ViewModel` enqueues a start command and observes the actor’s `StateFlow`. The actor’s `send` method returns the result of enqueueing the command so the caller can handle a closed or full queue. Long-running work starts outside the command processing loop.
 
 ```kotlin
 private val current = MutableStateFlow(ServiceState.Idle)
@@ -101,11 +101,11 @@ private suspend fun stopService() {
 }
 ```
 
-The manager calls `onReady` once the adapter starts successfully. It continues listening for events until cancellation, then unsubscribes. The callback is valid only for the lifetime of the session. If the actor waited for `run` to return before publishing `Ready`, the screen would display `Starting` for the entire session.
+Under this contract, the manager signals readiness once the adapter starts successfully. It keeps listening for events and unsubscribes on cancellation. The callback is valid only for the lifetime of the session. If the actor waited for `run` to return before publishing `Ready`, the screen would display `Starting` for the entire session.
 
 ## Verification
 
 1. Delay `onReady`. A second start command while the state is `Starting` must not create another session. Once the callback fires, the state must be `Ready` even though the manager is still running.
 2. Connect two peers and check the destination of each reply. End the exchange with the first peer and verify that data still reaches the second.
 3. Cancel one of two subscriptions to the adapter. Discovery should continue. Cancel the last subscription and verify that discovery stops and the manager clears `exchanges`.
-4. Check startup failure and normal cancellation separately. A startup failure should put the service in `Failed`. A stop command should return it to `Idle` after `cancelAndJoin` completes.
+4. Distinguish a startup failure from normal cancellation. The screen should show `Failed` if startup fails and return to `Idle` in response to a normal stop command.
