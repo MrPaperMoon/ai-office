@@ -1,8 +1,6 @@
 import { avatar, ico } from "./art.js";
 import { text } from "./views.js";
 
-const demoKey = "ai-office-demo-examples";
-
 function controls(entry, personal) {
   const field = (name, label, rows, limit, required = true, placeholder = "") => {
     const attrs = `name="${name}" maxlength="${limit}" ${required ? "required" : ""} placeholder="${placeholder}"`;
@@ -49,9 +47,8 @@ function copyRequest(button, prompt) {
 }
 
 export class Examples {
-  constructor(view, demo, fetchLocal, changed) {
+  constructor(view, fetchLocal, changed) {
     this.view = view;
-    this.demo = demo;
     this.fetch = fetchLocal;
     this.changed = changed;
     this.serial = 0;
@@ -64,11 +61,10 @@ export class Examples {
       e.preventDefault();
       if (!this.busy) this.submit(e.target);
     });
-    if (demo) view.awards = view.examples = JSON.parse(sessionStorage.getItem(demoKey) || "[]");
   }
 
   async refresh() {
-    if (this.demo || this.view.page !== "people" || this.dialog.open || document.hidden) return;
+    if (this.view.page !== "people" || this.dialog.open || document.hidden) return;
     const serial = ++this.serial;
     const url = this.view.library ? "/api/examples" : "/api/examples/awards";
     try {
@@ -106,9 +102,8 @@ export class Examples {
     const title = personal ? "Похвалить агента" : remove ? "Удалить пример?" : "Черновик для PR";
     const cta = personal ? "Похвалить и сохранить" : remove ? "Удалить пример" : "Скачать патч";
     const symbol = personal ? "award" : remove ? "remove" : "down";
-    const scope = this.demo ? "Демо. Пример останется только в этой вкладке." :
-      "Агенты смогут применить этот пример во всех ваших проектах на этом компьютере.";
-    const hint = personal ? `${scope} Уберите имена, ссылки и закрытый код.` :
+    const hint = personal ?
+      "Агенты смогут применить этот пример во всех ваших проектах на этом компьютере. Уберите имена, ссылки и закрытый код." :
       remove ? "Пример исчезнет из вашей библиотеки и из поиска для агентов. Работа в проекте сохранится." :
       "Уберите названия проектов, личные данные и закрытый код. Файл .patch добавит пример в общий каталог после ревью. На GitHub ничего не отправится.";
     const owner = personal ? `<div class="agent-info">${avatar(target.index)}
@@ -164,33 +159,23 @@ export class Examples {
       }
       let entries = view.examples || [];
       if (action === "praise") {
-        let saved;
-        if (this.demo) {
-          const content = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.trim()]));
-          if (!content.title || !content.approach || !content.check) throw new Error("Заполните задачу, приём и проверку.");
-          saved = {...content, source:target.source, id:target.source, agent:target.name, role:target.role,
-            saved:"2026-01-15T14:30:00Z"};
-        } else {
-          saved = await (await this.post("", {...fields, contribution:target.contribution})).json();
-        }
+        const saved = await (await this.post("", {...fields, contribution:target.contribution})).json();
         entries = [saved, ...entries.filter(e => e.source !== saved.source)];
         view.example = saved.id;
       } else {
-        if (!this.demo) await this.post("/remove", {id:target.id});
+        await this.post("/remove", {id:target.id});
         entries = entries.filter(e => e.id !== target.id);
         view.example = entries[0]?.id;
       }
-      if (this.demo) sessionStorage.setItem(demoKey, JSON.stringify(entries));
       view.awards = view.examples = entries;
       view.library = true;
       view.detail = action === "praise" && getComputedStyle(document.querySelector("main")).getPropertyValue("--small").trim() === "1";
       this.tag = null;
       this.dialog.close();
-      this.changed(action === "praise" ? (this.demo ? "Учебный пример сохранён во вкладке." :
-        "Работа агента добавлена в «Мои примеры».") : "Пример удалён.");
+      this.changed(action === "praise" ? "Работа агента добавлена в «Мои примеры»." : "Пример удалён.");
       this.refresh();
     } catch (error) {
-      errorBox.textContent = error.status || this.demo ? error.message : "Не удалось выполнить действие. Проверьте подключение и повторите.";
+      errorBox.textContent = error.status ? error.message : "Не удалось выполнить действие. Проверьте подключение и повторите.";
       errorBox.hidden = false;
     } finally {
       this.busy = false;
