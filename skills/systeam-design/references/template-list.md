@@ -19,17 +19,17 @@ flowchart TD
     store -->|TemplateCollection, TemplateDraft| model
 ```
 
-Arrows represent direct build dependencies. The shared Kotlin module `:shared:templates` defines the `TemplateDraft` type and the `TemplateCollection` contract. The collection exposes two operations, `add` to save a template and `observe` to monitor saved templates. The implementation in `:data:templates-local` encapsulates the storage details.
+Arrows represent direct build dependencies. The shared Kotlin module `:shared:templates` defines the `TemplateDraft` type and the `TemplateCollection` contract. The collection needs two operations, one to add a template and one to observe saved entries. The implementation in `:data:templates-local` encapsulates the storage details.
 
 ## Why the list feature wires the components together
 
 When the user chooses guest mode, the app shell opens `TemplatesEntry`. The list feature owns the rest of the creation flow. It opens the editor dialog and receives the draft when the guest confirms it. For that reason, `TemplatesEntry` calls `createCollection` and passes the collection to the list screen. The editor needs only the initial field values and a confirmation callback.
 
-| Stage | Write and read paths | What the guest sees |
+| Stage | Who writes and who reads | What the guest sees |
 | --- | --- | --- |
 | Editing | The editor updates `TemplateDraft`. The form fields and preview card read the same snapshot | The dialog shows a green card named “Books”. The collection has no entry for it yet |
 | Confirmation | The list receives the draft and calls `add`. The implementation persists the template with an ID before `observe` emits the update | A single green “Books” card appears in the list |
-| App restart | A new collection instance reads the same guest’s local data. Use the template ID to verify the name, subject, and message body | The same card appears in the list after the app restarts |
+| App restart | A new collection instance reads the same guest’s local data. The template ID can be used to verify the name, subject, and message body | The same card appears in the list after the app restarts |
 
 **Diamond dependency check.** Two dependency paths lead from `:feature:templates` to `:shared:templates`. The list receives a draft through `:feature:template-editor` and persists it through `:data:templates-local`. Both paths use the same `TemplateDraft` type, so the form and the stored record agree on the set of fields.
 

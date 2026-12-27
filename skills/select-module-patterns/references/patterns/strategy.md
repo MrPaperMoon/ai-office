@@ -2,13 +2,13 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-A context delegates an algorithm to a strategy through a common contract. Selecting a different strategy at the composition root changes the algorithm while preserving the context’s public operation.
+The context receives an algorithm through a shared contract. At composition time, you can substitute one algorithm for another while preserving the context’s public operation.
 
-**Participants.** `Repository` is the context. The `CacheFirst` and `Refresh` strategies in the pseudocode decide how to use the network and database clients supplied to the repository.
+**Participants.** `Repository` is the context. The `CacheFirst` and `Refresh` policies decide how to use the network and database clients supplied to the repository.
 
-The `Repository` constructor takes a network client, a local database client, and a cache policy. Callers use a single `read()` operation. The two repository instances use the same clients to read one resource. The database row initially contains `"old"`, and the network client returns `"fresh"`.
+The `Repository` constructor takes a network client, a local database client, and a cache policy. Callers use a single `read()` operation. This example uses one resource. The database row initially contains `"old"`, and the network client returns `"fresh"`.
 
-**Benefit.** `CacheFirst` returns the database value on a hit and populates the cache on a miss. `Refresh` always fetches from the network and replaces the local value. Dependency injection lets you switch policies and test both with the same clients. After `Refresh` updates the row, the next `CacheFirst` read returns `"fresh"`.
+**Benefit.** `CacheFirst` returns the database value on a hit and populates the cache on a miss. `Refresh` always fetches from the network and replaces the local value. Dependency injection lets you switch policies and test both with the same clients.
 
 **Cost.** The policy contract must define how to handle cache misses, stale data, and errors. The example covers successful reads. In an application, include the resource key and implement the failure behavior specified in the requirements.
 
@@ -27,7 +27,7 @@ Repository(network, db, policy).read() = policy.read(network, db)
 print cacheFirstRepo.read(), refreshRepo.read(), cacheFirstRepo.read()
 ```
 
-Each example prints `old fresh fresh`.
+The expected output for each example is `old fresh fresh`.
 
 ## Java
 

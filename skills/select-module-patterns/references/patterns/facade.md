@@ -4,13 +4,13 @@
 
 A facade exposes higher-level operations to the caller and coordinates the underlying protocol across several components.
 
-**Participants.** `Publisher` is the facade. It coordinates three clients, each responsible for one step. The first allocates an upload target, the second sends the clip, and the third confirms publication.
+**Participants.** The publisher coordinates obtaining an upload URL, uploading the content, and confirming the result. Each client handles its own step.
 
-The app submits a clip through one operation, `publish`. `Publisher` obtains an upload target, sends the clip to that target through the upload client, and forwards the receipt to the catalog for confirmation.
+Publishing a clip requires obtaining an upload URL, sending the content, and confirming the result. The facade exposes a single `publish` operation to the app.
 
 **Benefit.** Callers can publish a clip without depending on the order of the three client calls or the data formats exchanged between them.
 
-**Cost.** The facade’s contract must define how to report partial success and which steps a retry repeats. The example covers successful publication only.
+**Cost.** The facade’s contract must describe partial success and how to retry the operation. The example shows the successful path.
 
 ## Pseudocode
 
@@ -22,7 +22,7 @@ Publisher.publish(clip):
 print publisher.publish("demo")
 ```
 
-Each example prints `published demo`.
+The expected output for each example is `published demo`.
 
 ## Java
 

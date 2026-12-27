@@ -4,13 +4,13 @@
 
 A request passes through a configurable chain of handlers. Each handler decides whether to forward the request to its successor or terminate processing with its own result.
 
-**Participants.** In the pseudocode, `lengthCheck` enforces the length limit and `blankCheck` rejects the empty string. Each forwards the text only if its check passes. The terminal handler, `accept`, returns `ok`.
+**Participants.** The length and empty-string checks each call the next handler only if the check passes. The final handler accepts the request.
 
-A note must pass the checks in order before the editor can send it. The input `""` passes the length check because its length is within the limit of `10`. The next handler returns `empty`, so the request never reaches `accept`.
+Several rules check the text of a note in sequence before it is sent. Each handler can reject the request or pass it on.
 
 **Benefit.** You can select and order the checks when assembling the chain, then verify the reason for the first rejection independently.
 
-**Cost.** Handler order can affect the result. The contract must also define the outcome for a request that reaches the end of the chain.
+**Cost.** The result depends on the order of the handlers. Decide what should happen when a request reaches the end of the chain.
 
 ## Pseudocode
 
@@ -21,7 +21,7 @@ the final handler returns ok
 print lengthCheck(blankCheck(accept))("")
 ```
 
-Each example prints `empty`.
+The expected output for each example is `empty`.
 
 ## Java
 

@@ -2,13 +2,13 @@
 
 [Back to behavioral patterns](behavioral.md)
 
-Each element passes itself to the visitor method for its concrete type. This double dispatch selects an operation based on both the concrete element and the visitor.
+Each element passes itself to the visitor method for its type. The choice of operation therefore depends on both the concrete element and the visitor.
 
-**Participants.** The text and numeric cells implement `accept`. `Preview` is the concrete visitor that formats both kinds of cells for display.
+**Participants.** Text and numeric cells implement `accept`. The `Preview` visitor formats both types of cells.
 
-The document editor contains text and numeric cells. In the pseudocode, `Text("A")` delegates to `Preview.text`, which returns the text unchanged. `Number(2)` delegates to `Preview.number`, which converts the value to a string.
+A document editor contains text and numeric cells. Each cell accepts a visitor and calls the visitor’s operation for that cell type.
 
-**Benefit.** A new visitor can add an operation over the existing cell types. All the formatting rules for a particular purpose, such as a preview, stay together.
+**Benefit.** You can add an operation on existing element types by defining a new visitor. This keeps formatting logic for each purpose together.
 
 **Cost.** Adding a cell type requires extending the visitor contract and updating every implementation. Visitors also need access to the cell data their operations use.
 
@@ -22,7 +22,7 @@ Preview.number(cell) = string(cell.value)
 print Text("A").accept(Preview), Number(2).accept(Preview)
 ```
 
-Each example prints `A 2`.
+The expected output for each example is `A 2`.
 
 ## Java
 

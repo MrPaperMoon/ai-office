@@ -1,14 +1,14 @@
 # A sleep timer for an audio player — from acceptance criteria to modules
 
-The [examples for C1–C3](../../define-business-requirements/references/sleep-timer.md) span the player screen, a background playback session, and a persistent store for resume positions. To assign each responsibility, compare two lifetimes. What state does playback still need after the screen closes? What data will the listener need the next day?
+The [examples for C1–C3](../../define-business-requirements/references/sleep-timer.md) span the player screen, a background playback session, and a persistent store for resume positions. One question helps separate these responsibilities. Which data is still needed after the screen closes, and which will be needed tomorrow?
 
 ## Feature and data source map
 
 | Feature and acceptance criterion | Data source and lifetime | Component responsible for the decision |
 | --- | --- | --- |
-| Player UI · C1, C3 | The listener selects a timer duration and issues commands on the player screen | The `ViewModel` invokes `TimerCommands.start` or `ResumeEpisode` for the selected recording |
-| Stop playback or extend the timer · C1, C2 | The playback session owns the timer deadline and phase. The scheduler signals the fade-out and stop times, and the sensor reports movement | A single `SleepTimer` instance processes the events and determines which state transition is valid |
-| Resume playback · C3 | The player reports the current playback position. The store persists resume positions across sessions, keyed by recording ID | When the timer stops playback, it saves the position captured at the start of the fade-out. `ResumeEpisode` retrieves that position in the next session |
+| Player UI · C1, C3 | The listener selects a timer duration and issues commands on the player screen | The `ViewModel` calls the start or resume operation for the selected recording |
+| Stop playback or extend the timer · C1, C2 | The playback session owns the timer deadline and phase. The scheduler reports timing events, and the sensor reports movement | A single `SleepTimer` instance processes the events and determines which state transition is valid |
+| Resume playback · C3 | The player reports the current playback position. The store persists resume positions across sessions, keyed by recording ID | When the timer completes successfully, it saves the required position. `ResumeEpisode` requests that position on the next launch |
 
 ## Handlers and entry points
 
@@ -35,7 +35,7 @@ flowchart TD
 
 Each arrow denotes a type import or a call to a public function. The inner ring, `:sleep:domain`, contains the timer state and transition rules. The same module defines the use cases and the ports they own. Tests can control the clock when checking the rules on the JVM.
 
-In the outer ring, `:feature:player` renders UI state and handles user actions. The `:playback:android` module contains the player and sensor adapters, the scheduler implementation, the playback progress repository, and the session factory. A change to sensor registration affects only `:playback:android`. The app shell in `:app` selects the start destination.
+In the outer ring, `:feature:player` renders UI state and handles user actions. The `:playback:android` module contains the player and sensor adapters, the scheduler implementation, the playback progress repository, and the session factory. A change to sensor registration affects `:playback:android`. The app shell in `:app` selects the start destination.
 
 **Composition.** The app shell opens a `PlaybackSession` and supplies the dependencies that `PlayerRoute` needs. The session factory encapsulates the bindings for `Playback`, `TimerSchedule`, and `ResumeMarks`. Two dependency paths from `:app` converge on `:sleep:domain`, one through `:feature:player` and one through `:playback:android`. Verify that the gesture handler and the screen share one `TimerCommands` instance per playback session. Two instances implementing the same interface would maintain independent deadlines.
 
@@ -43,10 +43,10 @@ In the outer ring, `:feature:player` renders UI state and handles user actions. 
 
 | Acceptance criterion | Domain check | Boundary check |
 | --- | --- | --- |
-| C1 | Verify that the timer issues the fade-out command before the stop command | Listen for a gradual decrease in volume until playback stops |
-| C2 | After the timer accepts a shake, deliver a stop event from the previous schedule. Verify that the handler issues no stop command | Lock the phone, shake it before the fade-out begins, and verify that playback continues past the original deadline |
+| C1 | The fade-out command arrives first, followed by the stop command | Listen for a gradual decrease in volume until playback stops |
+| C2 | After the timer accepts a shake, deliver an event from the previous schedule. Verify that the handler issues no stop command | Lock the phone, shake it before the fade-out begins, and verify that playback is still running at the original deadline |
 | C3 | If the fade-out starts at playback position `08:32` and playback stops at `08:50`, verify that `ResumeMarks` receives `08:32` | End the session, start another, and read the saved position for the same recording ID. Recording `A` resumes at `08:32`. The saved position for `B` stays unchanged |
 
-**Scope of the agreed behavior.** The fade-out duration determines when to schedule the volume change. The extension formula determines the new deadline. Whether a shake can extend the timer during a fade-out affects both the volume and the position to save for the next session. C2 covers only a shake before the fade-out. Leave the behavior during the fade-out open until the requirement is clear.
+**Scope of the agreed behavior.** The fade-out duration determines when to schedule the volume change. The extension formula determines the new deadline. Whether a shake can extend the timer during a fade-out affects both the volume and the position to save for the next session. Until this is clarified, you cannot infer the behavior of this branch from C2.
 
 [Pattern choices and alternatives for the same four modules](../../select-module-patterns/references/sleep-timer.md)
