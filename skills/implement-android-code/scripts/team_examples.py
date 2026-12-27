@@ -55,38 +55,38 @@ def contributions(team, data):
 
 
 def current_agent(team, version):
-    require(isinstance(version, str) and version, "Выберите работу агента.")
+    require(isinstance(version, str) and version, "Select an agent’s assignment.")
     data = contributions(team, team.snapshot())
     if data["mode"] == "project":
         for agent in data["agents"]:
             if agent["contribution"] == version:
                 return agent
-    raise Conflict("Поручение изменилось. Откройте карточку агента заново.")
+    raise Conflict("The assignment has changed. Reopen the agent’s card.")
 
 
 def clean_text(data, key, label, limit, required=True):
     value = data.get(key, "")
-    require(isinstance(value, str), f"Проверьте поле «{label}».")
+    require(isinstance(value, str), f"Check the “{label}” field.")
     value = value.strip().replace("\r\n", "\n").replace("\r", "\n")
-    require(not required or value, f"Заполните поле «{label}».")
-    require(len(value) <= limit and "\x00" not in value, f"В поле «{label}» допустимо до {limit} символов.")
+    require(not required or value, f"Fill in the “{label}” field.")
+    require(len(value) <= limit and "\x00" not in value, f"The “{label}” field accepts up to {limit} characters.")
     return value
 
 
 def content(data):
     """Whitelist the fields that can leave the personal library."""
-    require(isinstance(data, dict), "Проверьте текст примера.")
-    title = clean_text(data, "title", "Задача", 140)
-    require("\n" not in title, "Укажите задачу одной строкой.")
+    require(isinstance(data, dict), "Check the example text.")
+    title = clean_text(data, "title", "Task", 140)
+    require("\n" not in title, "Enter the task on a single line.")
     result = {
         "title": title,
-        "approach": clean_text(data, "approach", "Приём", 1800),
-        "check": clean_text(data, "check", "Как проверить", 1000),
-        "snippet": clean_text(data, "snippet", "Фрагмент", 4000, False),
+        "approach": clean_text(data, "approach", "Approach", 1800),
+        "check": clean_text(data, "check", "How to verify", 1000),
+        "snippet": clean_text(data, "snippet", "Snippet", 4000, False),
     }
     for value in result.values():
         require(not re.search(r"(?i)(?:https?://|file:/{2}|[a-z]:[\\/]|/(?:home|Users)/|\b[\w.+-]+@[\w.-]+\.\w+)", value),
-                "Уберите ссылки, адреса почты и локальные пути из примера.")
+                "Remove links, email addresses, and local paths from the example.")
     return result
 
 
@@ -103,7 +103,7 @@ class Library:
         directory = local_path(self.home, ".ai-office")
         path = local_path(directory, "examples.sqlite3")
         if path.exists():
-            require(path.is_file() and path.stat().st_nlink == 1, "Проверьте файл личных примеров.")
+            require(path.is_file() and path.stat().st_nlink == 1, "Check the database file for your personal examples.")
         return path
 
     def revision(self):
@@ -129,7 +129,7 @@ class Library:
                 with db.atomic("IMMEDIATE" if write else "DEFERRED"):
                     yield db
         except pw.PeeweeException as error:
-            raise OSError("Не удалось открыть личную библиотеку AI Office.") from error
+            raise OSError("Couldn’t open your AI Office library.") from error
 
     def entries(self, *columns):
         if not self.path.exists():
@@ -147,14 +147,14 @@ class Library:
         version = request["contribution"]
         current_agent(team, version)
         values = content(request)
-        note = clean_text(request, "note", "Личная заметка", 500, False)
+        note = clean_text(request, "note", "Private note", 500, False)
         with self.connect(write=True) as db:
             agent = current_agent(team, version)
             saved = Example.select().where(Example.source == agent["source"]).dicts().first(db)
             if saved:
                 if all(saved[k] == v for k, v in values.items()) and saved["note"] == note:
                     return saved
-                raise Conflict("Эта работа уже есть в «Моих примерах». Откройте сохранённую версию.")
+                raise Conflict("This work is already in My examples. Open the saved version.")
             row = dict(values, source=agent["source"], id=uuid4().hex, agent=agent["name"],
                        role=agent["role"], saved=datetime.now(timezone.utc).isoformat(), note=note)
             Example.insert(**row).execute(db)

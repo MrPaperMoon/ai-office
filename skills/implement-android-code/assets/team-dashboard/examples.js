@@ -9,13 +9,13 @@ function controls(entry, personal) {
       `<textarea ${attrs} rows="${rows}">${value}</textarea>`;
     return `<label class="example-field">${label}${input}</label>`;
   };
-  return field("title", "Задача", 1, 140, true, "Когда пригодится этот пример?") +
-    field("approach", "Приём", 3, 1800, true, "Что именно сделал агент?") +
-    field("check", "Как проверить", 2, 1000, true, "Что сделать и какой результат ожидать?") +
-    `<details ${entry.snippet ? "open" : ""}><summary>Фрагмент кода <span class="caption">по желанию</span></summary>
-      ${field("snippet", "Фрагмент", 4, 4000, false, "Только обезличенный код")}</details>` +
-    (personal ? field("note", 'Личная заметка <span class="caption">только для вас</span>', 1, 500, false,
-      "Что особенно понравилось?") : "");
+  return field("title", "Task", 1, 140, true, "When would this example help?") +
+    field("approach", "Approach", 3, 1800, true, "What did the agent do?") +
+    field("check", "How to verify", 2, 1000, true, "What should you do, and what result should you expect?") +
+    `<details ${entry.snippet ? "open" : ""}><summary>Code snippet <span class="caption">optional</span></summary>
+      ${field("snippet", "Snippet", 4, 4000, false, "Remove identifying details from the code")}</details>` +
+    (personal ? field("note", 'Private note <span class="caption">for you only</span>', 1, 500, false,
+      "What did you like most?") : "");
 }
 
 function draft(agent, task) {
@@ -39,9 +39,9 @@ function copyRequest(button, prompt) {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(prompt);
-      button.textContent = "Запрос скопирован";
+      button.textContent = "Prompt copied";
     } catch {
-      window.prompt("Скопируйте запрос для Codex", prompt);
+      window.prompt("Copy the prompt for Codex", prompt);
     }
   });
 }
@@ -80,7 +80,7 @@ export class Examples {
       this.view.libraryError = "";
     } catch (error) {
       if (serial !== this.serial || this.dialog.open || this.view.page !== "people") return;
-      const reason = error.status ? error.message : "Нет связи с личной библиотекой.";
+      const reason = error.status ? error.message : "Can’t connect to your library.";
       if (this.view.libraryError === reason) return;
       this.view.libraryError = reason;
     }
@@ -99,41 +99,41 @@ export class Examples {
     const personal = action === "praise";
     const remove = action === "forget";
     const entry = personal ? draft(target, task) : target;
-    const title = personal ? "Похвалить агента" : remove ? "Удалить пример?" : "Черновик для PR";
-    const cta = personal ? "Похвалить и сохранить" : remove ? "Удалить пример" : "Скачать патч";
+    const title = personal ? "Praise agent" : remove ? "Remove this example?" : "Draft for PR";
+    const cta = personal ? "Praise and save" : remove ? "Remove example" : "Download patch";
     const symbol = personal ? "award" : remove ? "remove" : "down";
     const hint = personal ?
-      "Агенты смогут применить этот пример во всех ваших проектах на этом компьютере. Уберите имена, ссылки и закрытый код." :
-      remove ? "Пример исчезнет из вашей библиотеки и из поиска для агентов. Работа в проекте сохранится." :
-      "Уберите названия проектов, личные данные и закрытый код. Файл .patch добавит пример в общий каталог после ревью. На GitHub ничего не отправится.";
+      "Agents can reuse this example across all your projects on this computer. Remove names, links, and private code." :
+      remove ? "Agents will no longer find this example in your library. Your project will stay unchanged." :
+      "Remove project names, personal information, and private code. You can apply the .patch file after review to add the example to the shared catalog. Nothing is sent to GitHub.";
     const owner = personal ? `<div class="agent-info">${avatar(target.index)}
       <div class="owner-meta"><b>${text(target.name)}</b><span class="caption">${text(target.role)} · ${text(target.task)}</span></div></div>` : "";
     const missing = personal && !target.example ?
-      `<p class="draft-help">Готового примера пока нет. Опишите вклад агента или попросите его подготовить пример.
-        <button type="button" class="prompt-example">Скопировать запрос</button></p>` : "";
+      `<p class="draft-help">No draft yet. Describe the agent’s contribution or ask the agent to prepare an example.
+        <button type="button" class="prompt-example">Copy prompt</button></p>` : "";
     this.dialog.innerHTML = `<form autocomplete="off">
       <header><h2 id="example-heading">${title}</h2>
-        <button type="button" data-dismiss aria-label="Закрыть">${ico("close")}</button></header>
+        <button type="button" data-dismiss aria-label="Close">${ico("close")}</button></header>
       <div class="example-body">${owner}${remove ? `<b>${text(entry.title)}</b>` : ""}
         <p class="example-hint">${hint}</p>${missing}${remove ? "" : controls(entry, personal)}</div>
       <footer><p role="alert" hidden></p><div>
-        <button type="button" class="soft-action" data-dismiss>Отмена</button>
+        <button type="button" class="soft-action" data-dismiss>Cancel</button>
         <button type="submit" class="main-action${remove ? " danger" : ""}">${ico(symbol)}${cta}</button>
       </div></footer></form>`;
     if (missing) copyRequest(this.dialog.querySelector(".prompt-example"),
-      `Используй $implement-android-code. Для поручения ${textName(target)} в AI Office подготовь по фактической работе обезличенный пример. Через PO добавь объект example только этому агенту в team.md. Укажи задачу, приём и способ проверки. Не меняй статусы и не сохраняй пример в личную библиотеку.`);
+      `Use $implement-android-code. In AI Office, prepare an anonymized example of the work actually done on the assignment ${textName(target)}. Have the PO add an example object only to this agent’s entry in team.md. Include the task, approach, and how to verify it. Leave all statuses unchanged and do not save the example to my personal library.`);
     this.dialog.showModal();
   }
 
   ready(file) {
     this.dialog.innerHTML = `<div class="example-body">
-      <h2 id="example-heading">Патч подготовлен</h2>
-      <p class="example-hint">Скопируйте запрос и отправьте его вместе с файлом <b>${text(file.name)}</b> в чат репозитория Modern Android Patterns.</p>
-      <p class="example-hint">PR ещё не открыт. Личный пример остался без изменений.</p>
-      <button type="button" class="soft-action prompt-example">Скопировать запрос</button>
-      <button type="button" class="main-action" data-dismiss>Готово</button></div>`;
+      <h2 id="example-heading">Patch ready</h2>
+      <p class="example-hint">Copy the prompt and send it with <b>${text(file.name)}</b> in the Modern Android Patterns repository chat.</p>
+      <p class="example-hint">No pull request has been opened. Your saved example is unchanged.</p>
+      <button type="button" class="soft-action prompt-example">Copy prompt</button>
+      <button type="button" class="main-action" data-dismiss>Done</button></div>`;
     const copy = this.dialog.querySelector(".prompt-example");
-    copyRequest(copy, `Проверь вложенный патч ${file.name} для Modern Android Patterns. Убедись, что в нём только обезличенный пример и ссылка в references/examples.md, без закрытого кода и данных проекта. Проверь применимость и корректность примера. Если всё в порядке, примени в отдельной ветке от main и открой PR.`);
+    copyRequest(copy, `Review the attached patch ${file.name} for Modern Android Patterns. Check that it contains only an anonymized example and a link in references/examples.md. Make sure it includes no private code or project data. Verify that the example applies and is correct. If everything checks out, apply it on a separate branch off main and open a PR.`);
     copy.focus();
   }
 
@@ -172,10 +172,10 @@ export class Examples {
       view.detail = action === "praise" && getComputedStyle(document.querySelector("main")).getPropertyValue("--small").trim() === "1";
       this.tag = null;
       this.dialog.close();
-      this.changed(action === "praise" ? "Работа агента добавлена в «Мои примеры»." : "Пример удалён.");
+      this.changed(action === "praise" ? "Saved the agent’s work to My examples." : "Example removed.");
       this.refresh();
     } catch (error) {
-      errorBox.textContent = error.status ? error.message : "Не удалось выполнить действие. Проверьте подключение и повторите.";
+      errorBox.textContent = error.status ? error.message : "Couldn’t complete the action. Check your connection and try again.";
       errorBox.hidden = false;
     } finally {
       this.busy = false;

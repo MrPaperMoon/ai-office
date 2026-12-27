@@ -1,74 +1,74 @@
 {
-  "project": "Подкасты",
+  "project": "Podcasts",
   "agents": [
     {
-      "name": "Лира",
-      "role": "Аналитик",
+      "name": "Lyra",
+      "role": "Analyst",
       "task": "CAT-12",
       "example": {
-        "title": "Разделить возврат и новый запуск",
-        "approach": "Описать два сценария отдельно. При возврате пользователь продолжает работу, а для нового запуска ему нужно выбрать начальное состояние.",
-        "check": "Для каждого сценария указать действие пользователя и ожидаемый фильтр."
+        "title": "Distinguish returning to a screen from relaunching the app",
+        "approach": "Describe the two scenarios separately. Returning lets the user pick up where they left off. For a fresh launch, ask which state the app should show initially.",
+        "check": "Specify the user action and the expected filter for each scenario."
       }
     },
     {
-      "name": "Орион",
+      "name": "Orion",
       "role": "UX",
       "task": "SLP-4",
       "example": {
-        "title": "Сравнить два варианта таймера",
-        "approach": "Показать оба варианта на одном и том же моменте воспроизведения. Меняется только действие по истечении времени.",
-        "check": "Попросить пользователя предсказать, где остановится запись в каждом варианте."
+        "title": "Compare two ways to stop playback",
+        "approach": "Start both examples at the same playback position. Vary only what happens when the timer expires.",
+        "check": "Ask the user to predict where playback will stop in each case."
       }
     },
     {
-      "name": "Пикс",
+      "name": "Pix",
       "role": "QA",
       "task": "QA-21",
       "example": {
-        "title": "Поймать сброс фильтра на тестовых данных",
-        "approach": "Добавить в каталог одну избранную и одну обычную запись. Если фильтр сбросится после возврата, в списке появится лишняя строка.",
-        "check": "Сравнить состав списка до перехода и после него. Проверить и выбранный фильтр, и сами записи."
+        "title": "Use test data to detect a filter reset",
+        "approach": "Add two episodes to the catalog and mark one as a favorite. If the filter resets when the user returns, an extra row will appear.",
+        "check": "Compare the list before and after navigation. Check both the selected filter and the episodes on screen."
       }
     },
     {
-      "name": "Байт",
-      "role": "Сборка",
+      "name": "Byte",
+      "role": "Build",
       "task": "BLD-18",
       "example": {
-        "title": "Проверять исправление на одной сборке",
-        "approach": "Передать разработчику и тестировщику один и тот же APK с номером сборки и перечнем включённых изменений.",
-        "check": "Сверить номер на устройстве с номером сборки, в которую попало исправление."
+        "title": "Verify a fix on the same build",
+        "approach": "Give the developer and tester the same APK, its build number, and a list of the changes it includes.",
+        "check": "Compare the build number on the device with the number of the build that contains the fix."
       }
     },
     {
-      "name": "Риф",
-      "role": "Техревью",
+      "name": "Reef",
+      "role": "Code review",
       "task": "REV-8",
       "example": {
-        "title": "Проверить границы исправления при ревью",
-        "approach": "Проследить путь от выбранного фильтра до возврата в список. Отдельно проверить, когда состояние должно сбрасываться.",
-        "check": "Сопоставить поведение при возврате назад и при переходе в другой раздел."
+        "title": "Review the scope of a fix",
+        "approach": "Trace the flow from selecting a filter to returning to the list. Check separately when the state should reset.",
+        "check": "Compare what happens when the user goes back with what happens when they open another section."
       }
     },
     {
-      "name": "Эхо",
+      "name": "Echo",
       "role": "KMP",
       "task": "DL-6",
       "example": {
-        "title": "Избежать повторной загрузки после обрыва",
-        "approach": "Сохранять ключ загрузки при повторной попытке. Если запись с таким ключом уже есть в очереди, возобновить её.",
-        "check": "Оборвать соединение и дважды нажать «Скачать». В очереди должна остаться одна запись."
+        "title": "Avoid duplicate downloads after a connection drops",
+        "approach": "Reuse the download key on retry. If the queue already contains an entry with that key, resume it.",
+        "check": "Disconnect, then tap Download twice. The queue should contain one entry."
       }
     },
     {
-      "name": "Норд",
+      "name": "Nord",
       "role": "Android",
       "task": "NAV-8",
       "example": {
-        "title": "Сохранить фильтр при возврате в список",
-        "approach": "Хранить выбранный фильтр в состоянии списка. При возврате из карточки обновлять только содержимое списка.",
-        "check": "Выбрать «Избранное», открыть карточку и вернуться. Видны только избранные записи.",
+        "title": "Preserve the filter when returning to the list",
+        "approach": "Keep the selected filter in the list state. When the user returns from the details screen, update only the list contents.",
+        "check": "Select Favorites, open an episode, and go back. Only favorites should appear.",
         "snippet": "fun ListState.onItemsLoaded(items: List<Item>) =\n    copy(items = items.filter(filter::matches))"
       }
     }
@@ -76,145 +76,145 @@
   "tasks": [
     {
       "id": "CAT-12",
-      "title": "Фильтр при запуске",
-      "stage": "Анализ",
-      "note": "Ждём правило для нового запуска. Возврат из карточки уже описан отдельно в NAV-7.",
-      "next": "Лира обновит критерий запуска и добавит пример в ТЗ.",
+      "title": "Filter on app launch",
+      "stage": "Analysis",
+      "note": "Which filter should appear when the app reopens? NAV-7 covers navigating back from a detail screen.",
+      "next": "Lyra will update the acceptance criterion for app launch and add an example to the specification.",
       "state": "ask",
       "history": [
         {
           "at": "2026-01-15T13:45:00Z",
           "state": "work",
-          "text": "Сверила текущие сценарии каталога."
+          "text": "Reviewed the current catalog flows."
         },
         {
           "at": "2026-01-15T14:12:00Z",
           "state": "ask",
-          "text": "Передала вопрос о новом запуске."
+          "text": "Asked which filter to show when the app reopens."
         }
       ]
     },
     {
       "id": "SLP-4",
-      "title": "Таймер сна",
+      "title": "Sleep timer",
       "stage": "UX",
-      "note": "При срабатывании таймера до конца выпуска остаётся 7 минут.",
-      "next": "Орион покажет состояние плеера и передаст макет аналитику.",
+      "note": "The sleep timer expires with 7 minutes left in the episode.",
+      "next": "Orion will show how the player looks when the timer expires and share the mockup with the analyst.",
       "state": "ask",
       "history": [
         {
           "at": "2026-01-15T13:57:00Z",
           "state": "work",
-          "text": "Подготовил два состояния плеера."
+          "text": "Prepared mockups of both player states."
         },
         {
           "at": "2026-01-15T14:23:00Z",
           "state": "ask",
-          "text": "Уточняет момент остановки."
+          "text": "Asked when playback should stop."
         }
       ]
     },
     {
       "id": "QA-21",
-      "title": "Проверка возврата",
-      "stage": "Проверка",
-      "note": "На эмуляторе стоит старая версия. Для проверки исправления нужен APK №184.",
-      "next": "Пикс проверит, сохранится ли «Избранное» при возврате из карточки.",
+      "title": "Check the filter on return",
+      "stage": "Verification",
+      "note": "The emulator is running an older build. Pix needs APK #184 to verify the fix.",
+      "next": "Pix will check that Favorites is still selected after navigating back from a detail screen.",
       "state": "block",
       "history": [
         {
           "at": "2026-01-15T14:01:00Z",
           "state": "work",
-          "text": "Подготовил тестовый каталог."
+          "text": "Prepared a test catalog."
         },
         {
           "at": "2026-01-15T14:19:00Z",
           "state": "block",
-          "text": "Ожидает сборку с исправлением."
+          "text": "Waiting for the build with the fix."
         }
       ]
     },
     {
       "id": "BLD-18",
-      "title": "Сборка APK №184",
-      "stage": "Сборка",
-      "note": "Байт собирает debug-версию приложения. В неё войдёт исправление возврата к отфильтрованному списку.",
-      "next": "Передаст APK на проверку Пиксу.",
+      "title": "Build APK #184",
+      "stage": "Build",
+      "note": "Byte is building the debug APK with the fix that preserves the list filter on back navigation.",
+      "next": "Byte will send the APK to Pix for testing.",
       "state": "work",
       "history": [
         {
           "at": "2026-01-15T14:16:00Z",
           "state": "work",
-          "text": "Получил изменения NAV-8."
+          "text": "Received the changes for NAV-8."
         },
         {
           "at": "2026-01-15T14:24:00Z",
           "state": "work",
-          "text": "Скомпилировал Kotlin-код."
+          "text": "Compiled the Kotlin code."
         }
       ]
     },
     {
       "id": "REV-8",
-      "title": "Ревью исправления",
-      "stage": "Техническое ревью",
-      "note": "Риф сверяет исправление с критерием возврата. Можно продолжать, пока собирается приложение.",
-      "next": "Проверит соседний сценарий перехода в другой раздел.",
+      "title": "Review the fix",
+      "stage": "Technical review",
+      "note": "Reef can review the back navigation fix against the acceptance criterion while the APK builds.",
+      "next": "Reef will also check what happens when the listener switches sections.",
       "state": "work",
       "history": [
         {
           "at": "2026-01-15T14:17:00Z",
           "state": "work",
-          "text": "Сверил состав изменений с задачей NAV-8."
+          "text": "Checked the scope of the changes against NAV-8."
         }
       ]
     },
     {
       "id": "DL-6",
-      "title": "Повтор загрузки",
-      "stage": "Разработка",
-      "note": "После обрыва сети слушатель снова нажимает «Скачать». В очереди должна остаться одна загрузка.",
-      "next": "Эхо сверит результат при двух быстрых нажатиях.",
+      "title": "Retry a download",
+      "stage": "Development",
+      "note": "After losing the connection, the listener taps Download again. Only one download should remain in the queue.",
+      "next": "Echo will check what happens after two quick taps.",
       "state": "work",
       "history": [
         {
           "at": "2026-01-15T13:38:00Z",
           "state": "work",
-          "text": "Воспроизвёл обрыв связи при загрузке."
+          "text": "Reproduced a dropped connection during a download."
         }
       ]
     },
     {
       "id": "NAV-8",
-      "title": "Возврат к фильтру",
-      "stage": "Исправление",
-      "note": "При возврате из карточки остаётся «Избранное». Повторный запуск — отдельный вопрос CAT-12.",
+      "title": "Preserve the list filter",
+      "stage": "Bug fix",
+      "note": "Navigating back from a detail screen now keeps Favorites selected. CAT-12 covers reopening the app.",
       "state": "done",
       "history": [
         {
           "at": "2026-01-15T13:33:00Z",
           "state": "work",
-          "text": "Воспроизвёл сброс фильтра."
+          "text": "Reproduced the filter reset."
         },
         {
           "at": "2026-01-15T14:16:00Z",
           "state": "done",
-          "text": "Передал изменения на сборку и ревью."
+          "text": "Submitted the fix for build and code review."
         }
       ]
     },
     {
       "id": "NAV-7",
-      "title": "Приёмка фичи",
-      "stage": "Приёмка",
-      "note": "Для приёмки нужны результат проверки на устройстве и заключение по коду.",
-      "next": "После двух проверок PO сверит возврат в «Избранное» с критерием К2.",
+      "title": "Feature acceptance",
+      "stage": "Acceptance",
+      "note": "To accept the feature, we need both the device test result and the code review findings.",
+      "next": "The PO will check both results against C2. Favorites must still be selected on return.",
       "state": "block",
       "history": [
         {
           "at": "2026-01-15T14:16:00Z",
           "state": "block",
-          "text": "Ожидает проверки одной версии."
+          "text": "Waiting for both checks to run against the same build."
         }
       ]
     }
@@ -223,74 +223,74 @@
     {
       "from": "NAV-8",
       "to": "BLD-18",
-      "type": "связана с",
-      "reason": "Исправление передано в сборку №184."
+      "type": "relates to",
+      "reason": "Submitted the fix for build #184."
     },
     {
       "from": "NAV-8",
       "to": "REV-8",
-      "type": "связана с",
-      "reason": "Риф проверяет исправление."
+      "type": "relates to",
+      "reason": "Reef is reviewing the fix."
     },
     {
       "from": "BLD-18",
       "to": "QA-21",
-      "type": "блокирует",
-      "reason": "Для проверки нужен новый APK."
+      "type": "blocks",
+      "reason": "Testing requires the new APK."
     },
     {
       "from": "QA-21",
       "to": "NAV-7",
-      "type": "блокирует",
-      "reason": "Нужно подтвердить возврат в «Избранное» на устройстве."
+      "type": "blocks",
+      "reason": "QA must verify on a device that Favorites stays selected on return."
     },
     {
       "from": "REV-8",
       "to": "NAV-7",
-      "type": "блокирует",
-      "reason": "Нужно независимое техническое ревью."
+      "type": "blocks",
+      "reason": "An independent technical review is required."
     },
     {
       "from": "NAV-8",
       "to": "NAV-7",
-      "type": "исправляет",
-      "reason": "После возврата из карточки сбрасывался фильтр."
+      "type": "fixes",
+      "reason": "Navigating back from a detail screen used to reset the filter."
     }
   ],
   "questions": [
     {
       "id": "cat",
       "task": "CAT-12",
-      "tab": "Фильтр",
-      "title": "Что открыть при новом запуске?",
-      "context": "Слушатель выбрал «Избранное», закрыл приложение и снова открыл его.",
-      "advice": "сохранить фильтр, чтобы слушатель вернулся к своему списку.",
+      "tab": "Filter",
+      "title": "Which filter should the app show when it reopens?",
+      "context": "The listener selects Favorites, closes the app, and opens it again.",
+      "advice": "Keep the filter so the listener returns to the same list.",
       "options": [
         {
-          "label": "Последний фильтр",
-          "effect": "Откроется «Избранное»."
+          "label": "Restore the last filter",
+          "effect": "The app opens Favorites."
         },
         {
-          "label": "Всегда «Все»",
-          "effect": "Откроется весь каталог."
+          "label": "Always show “All”",
+          "effect": "The app opens the full catalog."
         }
       ]
     },
     {
       "id": "sleep",
       "task": "SLP-4",
-      "tab": "Таймер сна",
-      "title": "Когда остановить выпуск?",
-      "context": "Сработал таймер на 20 минут. До конца выпуска осталось ещё 7 минут.",
-      "advice": "поставить на паузу сразу, чтобы не превысить выбранные 20 минут.",
+      "tab": "Sleep timer",
+      "title": "When should playback stop?",
+      "context": "The 20-minute timer expires with 7 minutes left in the episode.",
+      "advice": "Pause right away to stay within the 20 minutes the listener chose.",
       "options": [
         {
-          "label": "Сразу на паузу",
-          "effect": "Пауза на 20-й минуте."
+          "label": "Pause immediately",
+          "effect": "Playback pauses as soon as the 20-minute timer expires."
         },
         {
-          "label": "Доиграть выпуск",
-          "effect": "Выпуск прозвучит ещё 7 минут."
+          "label": "Finish the episode",
+          "effect": "The episode plays for another 7 minutes."
         }
       ]
     }
