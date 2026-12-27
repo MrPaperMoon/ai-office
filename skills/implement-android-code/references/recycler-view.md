@@ -1,10 +1,10 @@
-# Делегат строки RecyclerView
+# A RecyclerView row delegate
 
-Нужно поставить статический разделитель между двумя строками, не добавляя ветку в общий адаптер. Делегат описывает разметку и привязку конкретной строки. Адаптер выбирает его по позиции, создаёт holder и сообщает делегату о завершении привязки.
+To insert a static divider between two rows without adding a special case to the shared adapter, let each `RowDelegate` specify its layout and binding logic. The adapter selects the delegate by position, creates a `ViewHolder` for the view type, and notifies the delegate when the binding ends.
 
-## От позиции к разметке
+## From position to layout
 
-В этой схеме идентификатор XML служит типом представления. Базовый делегат допускает пустую привязку. Для статического элемента достаточно указать ресурс.
+Use the XML layout resource ID as the view type. The default implementation of `bind` does nothing, so `DividerRow` only needs to supply `layoutId`.
 
 ```kotlin
 abstract class RowDelegate {
@@ -18,9 +18,9 @@ class DividerRow : RowDelegate() {
 }
 ```
 
-## Кто получает событие освобождения
+## Which delegate receives the unbind event?
 
-При переиспользовании holder позиция уже может относиться к другому элементу. Сохрани ссылку на того, кто действительно заполнял представление. Это позволяет снять обработчики и при повторной привязке без промежуточного вызова `onViewRecycled`.
+When a holder is reused, the same position may refer to a different item. Store the delegate that last bound the view in `Holder.bound`. This lets `release()` remove the correct listeners even if the holder is rebound without an intervening call to `onViewRecycled`.
 
 ```kotlin
 class Rows(
@@ -63,6 +63,6 @@ class Rows(
 }
 ```
 
-Делегат с текстом при полной привязке задаёт все изменяемые поля, а при освобождении отменяет принадлежащую строке работу. Обработчик нажатия должен обращаться к текущей модели. Если делегат сменился, частичных данных предыдущей строки для этого недостаточно.
+On a full bind, the text row delegate must set every field that can change. In `unbind`, cancel any work scoped to the row. A click must act on the current model. If the delegate instance changes, discard the previous row’s payloads and perform a full bind.
 
-**Проверка.** Вставь `DividerRow()` между двумя строками. Прокрути их за границы экрана и вернись. Подписи и действия должны соответствовать текущим элементам. Переиспользуй один holder для двух разных строк одного типа и проверь, что первая получила `unbind`, а после нажатия приходит только действие второй строки.
+**Verification.** Insert a `DividerRow()` between two rows. Scroll them off screen and back. Check that the labels and click actions match the current items. Bind two different rows of the same view type to one holder in succession. Verify that the first delegate receives `unbind` and that a tap triggers only the second row’s action.
