@@ -1,12 +1,12 @@
 # [Feature name]
 
-[Identify the person or system using the feature and the task they need to complete. Use relative links to the relevant acceptance criteria and BDD scenarios in the project documentation.]
+[Describe the task the participant needs to accomplish. Link to the relevant acceptance criteria in the requirements specification and the corresponding BDD scenarios. Use relative links to existing sections of the project documentation.]
 
 ## How to use the feature
 
-[List the prerequisites. Start with a specific input, show the user action or API call, and describe the result you observed. If the operation is rejected, explain which data remains unchanged and how to proceed.]
+[State the prerequisites and walk the reader from a specific input through the action or call to the actual result. If the operation is rejected, explain what remains and how to proceed.]
 
-[Place screenshots of the working feature next to the steps they illustrate. Embed the files from the repository with relative Markdown paths, descriptive alt text, and captions. For a library, show the output of a sample you ran or its page in the generated Dokka reference. Use screenshots only from a working implementation. Remove the template instructions before handoff.]
+[Use Markdown to embed actual screenshots from the repository next to the relevant steps. Give each screenshot a relative path, descriptive alt text, and a caption. For a library, show a sample you ran or its page in Dokka. Do not fabricate screenshots before implementation. Remove the template instructions before handoff.]
 
 ## API reference
 
@@ -15,36 +15,36 @@
 ## Rule
 
 - **Input.** [The triggering event, who initiated it, and the relevant state before the operation.]
-- **Result.** [What the user observes, what the caller receives, and what the next call can read.]
+- **Result.** [What the participant observes and what the next call receives.]
 - **Invariant.** [A condition that must hold for every outcome.]
 
 ## Business layer pseudocode
 
-[Name the component that owns the decision and link to its contract. Isolate the business rule from UI updates, network calls, and storage. Include only the branches that the operation can take.]
+[Identify who owns the decision and link to the contract. Separate the rule from calls to the UI, network, and storage. Include only the branches that exist in this operation.]
 
 ```text
 FUNCTION operation(event, state)
-    // [Explain why this check runs first. Give the criterion and BDD scenario IDs.]
+    // [Explain why this check runs first. Identify the criterion and BDD scenario.]
     IF [precise condition on event and state] THEN
         RETURN (state, [reason for rejection])
     END IF
-    // [Explain why the related case has a different outcome. Give the criterion and BDD scenario IDs.]
+    // [Explain why the neighboring case has a different outcome. Identify the criterion and BDD scenario.]
     next ← [compute the new state from state and event]
     RETURN (next, [outcome])
 END FUNCTION
 ```
 
-[Replace the placeholders with the actual algorithm. Specify how to iterate over the input, which bounds apply, and what side effects occur, if any. Define each independent rule in its own function.]
+[Replace all placeholders with the algorithm. Describe any traversal, bounds, and side effects that apply. Add a separate function for each additional independent rule.]
 
 ## Operation dependencies
 
-| Step and operation | Owner and contract | Required guarantee | Consumer and verification |
+| Step and operation | Owner and contract | Required guarantee | Where it is used and how to verify it |
 |---|---|---|---|
-| [Step and operation] | [Relative link to the relevant README section or component] | [Data or behavior the caller relies on] | [Caller and a case that distinguishes the possible outcomes] |
+| [Step] | [Relative link to a README section or component] | [Required data or behavior] | [Consumer and an example that distinguishes the outcomes] |
 
 ## Checking the results
 
-[For interacting rules, trace one input that triggers both rules and another that differs by a single condition. Show the intermediate values, any early return, the resulting state, and the reason the user sees. Identify a scenario that would fail if the checks ran in the wrong order.]
+[For overlapping rules, include an input to which the rules apply together and a neighboring case. Show intermediate values, any early return, the state change, and the visible reason for the outcome. Identify an example that would reveal an error in rule precedence.]
 
 | Criterion and BDD scenario | Input, branch taken, and computed result | Comparison with the `Then` step |
 |---|---|---|
@@ -52,8 +52,8 @@ END FUNCTION
 
 ## How to verify behavior
 
-[Specify the initial state, action, and expected outcome for the main flow and its boundary cases. Give the command or steps to reproduce the check. If an automated test exists, identify the risk it covers. Report the results of this run and the review findings in chat or in the PR description.]
+[Specify the preconditions, action, and expected outcome for the main case and the boundary case. Give the command or steps to reproduce the check. If an automated test exists, identify the risk it covers. Report the results of this run and the review findings in chat or in the PR description.]
 
 ## Status
 
-[Record the current decision and its basis. State what users can do and which limitations remain. Link to any open questions in the requirements.]
+[Record the current decision and its basis. State what users can do and which limitations remain. Link to any open questions in the requirements specification.]

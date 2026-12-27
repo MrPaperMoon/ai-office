@@ -22,7 +22,7 @@ sequenceDiagram
     A-->>C: 200 OK, book details
 ```
 
-The HTTP request `GET /books/B12` terminates at the gateway on `A`. Over Nearby, `A` asks `B` for the book details. The handler on `B` initiates a separate shelf lookup on `C` and correlates the result with the original request. This flow requires only the `A ↔ B` and `B ↔ C` links. Verifying that nodes can forward arbitrary packets across the mesh would require a separate transport scenario.
+The HTTP request terminates at `A`. Node `B` receives the request for book details over Nearby and initiates a second operation on `C`. Node `B` correlates the result with the original request. This flow requires only the `A ↔ B` and `B ↔ C` links. Verifying that nodes can forward arbitrary packets across the mesh would require a separate transport scenario.
 
 ## How a single APK is built
 
@@ -71,13 +71,13 @@ flowchart TB
   services -->|NodeId and ServiceDefinition| model
 ```
 
-The `:entity:mesh` module defines `NodeId`, `NodeRole`, and `ServiceDefinition`. The next ring contains the application use cases and their input and output contracts. The network screen, service editor, and repositories depend on those contracts. Platform drivers integrate the app with Nearby, Room, and HTTP. The Ktor controller maps an HTTP request to a command for the `PublicApi` facade and maps the result to an HTTP response.
+The entity module defines node identifiers, roles, and the service description. The next ring contains the application use cases and their input and output contracts. The network screen, service editor, and repositories depend on those contracts. Platform drivers integrate the app with Nearby, Room, and HTTP. The Ktor controller maps an HTTP request to a command for the `PublicApi` facade and maps the result to an HTTP response.
 
 ## Composition and object lifetimes
 
-The app shell in `:app` opens a session with `MeshRuntime.open` and registers two navigation destinations. The network screen receives `runtime.networkEntry`, and the service editor receives `runtime.editorEntry`. Each feature declares its own public entry point type. A change to the start destination affects `:app`. A change to an index on the peers table affects only `:data:room`.
+In `:app`, opening a session with `MeshRuntime.open` and connecting two routes is sufficient. The network screen receives `runtime.networkEntry`, and the service editor receives `runtime.editorEntry`. Each feature declares its own public entry point type. A change to the start destination affects `:app`. A change to an index on the peers table affects only `:data:room`.
 
-For the current device, the session owner in `:mesh:runtime` creates the store and the communication channel. It constructs the repositories and use cases and passes them to the `NetworkEntry` and `EditorEntry` factories. Each ViewModel is scoped to its screen. The session continues to receive events after the editor closes. When the device becomes the gateway, the session owner starts `RestGateway` with an instance of `PublicApi`.
+For the current device, the session owner in `:mesh:runtime` creates the store and the communication channel. It constructs the repositories and use cases and passes them to the `NetworkEntry` and `EditorEntry` factories. Each ViewModel lives until its screen closes. The session continues to receive events even when the form is closed. When the device becomes the gateway, the session owner starts `RestGateway` with an instance of `PublicApi`.
 
 | Consumer | Input and expected result |
 | --- | --- |
@@ -87,7 +87,7 @@ For the current device, the session owner in `:mesh:runtime` creates the store a
 
 ## Who defines the ports and who implements them?
 
-| Module that declares the port | Contract and implementation | Binding at session creation |
+| Owner | Contract and implementation | Binding at session creation |
 | --- | --- | --- |
 | `:application:network` | `MeshNetworkRepository` implements `NetworkRepository` | `ObserveNetwork` and `SelectGateway` use the same local projection of connection state |
 | `:application:services` | `MeshServiceRepository` implements `ServiceRepository`. `MeshPeerCalls` implements `PeerCalls` | The editor, local service, and REST entry points share one catalog per node and apply the same visibility rules |
@@ -100,23 +100,23 @@ At session startup, a handler subscribes to transport events. It distinguishes p
 ### C1. Peer discovery and gateway selection
 
 - **Write.** The Nearby adapter maps an SDK callback to an event on `MeshLink.events`. The network repository calls `MeshStore.upsertPeer` with the key `(sessionId, nodeId)`. The DAO writes the new peer status. Discovery and connection confirmation are separate events.
-- **Read.** The network screen subscribes to `MeshStore.observePeers(sessionId)` through `ObserveNetwork` and `NetworkRepository.observePeers`. Room emits an initial snapshot and subsequent updates after writes. A peer listed in a previous session may no longer be connected.
-- **Role assignment.** `SelectGateway` calls `NetworkRepository.selectGateway`. The repository persists the selection through `MeshStore.setGateway` and broadcasts it to peers. Each recipient updates its local projection. After delivery, all three phones must show the same gateway, and `A` must accept REST requests.
+- **Read.** The network screen subscribes to `MeshStore.observePeers(sessionId)` through `ObserveNetwork` and `NetworkRepository.observePeers`. Room emits an initial snapshot and subsequent updates after writes. A list from a previous session does not confirm that a connection exists now.
+- **Role assignment.** The `SelectGateway` command reaches `NetworkRepository.selectGateway`. The repository persists the selection through `MeshStore.setGateway` and sends it to peers. Each recipient updates its local projection. After delivery, all three phones must show the same gateway, and `A` must accept REST requests.
 
 ### C2. The “+” form and route registration
 
 1. On `B`, the editor passes the service definition to `PublishService`. The write goes through `ServiceRepository.saveDefinition` to `MeshStore.saveDefinition`, which saves the definition in a local table keyed by `serviceId`.
 2. When the user reopens the form, `ReadDefinition` retrieves the same row through `ServiceRepository.readDefinition` and `MeshStore.readDefinition`. Verify that the form shows the updated access mode.
 3. The repository on `B` announces the operation. On `A`, the registration use case calls `ServiceRepository.registerRoute`. The repository implementation updates the route catalog through `MeshStore.upsertRoute`. The route on `A` is scoped to the active session. The local service definition on `B` survives a restart.
-4. Check the interval between steps 1 and 3. The editor on `B` may already show the saved settings while the gateway on `A` still has no route for the operation.
+4. Check the interval between steps 1 and 3. Saving the form does not guarantee that the gateway already knows the route.
 
 ### C3 and C4. Reads and access restrictions
 
-The Ktor controller passes a command to `PublicApi`. The facade looks up the operation in the catalog and verifies that it is public. Only then does `PeerCalls` send the request to `B`. The book details handler on `B` reads the title from its own repository and queries `C` for the shelf number. On `C`, `MeshServiceRepository` implements `ServiceRepository.readRecord` and delegates the read to `MeshStore.readRecord`, which calls the local DAO.
+The Ktor controller passes a command to `PublicApi`. The facade looks up the operation in the catalog and verifies that it is public. Only then does `PeerCalls` send the request to `B`. The book details handler on `B` reads the title from its own repository and queries `C` for the shelf number. On `C`, the read path goes through `ServiceRepository.readRecord`, `MeshServiceRepository`, `MeshStore.readRecord`, and the local DAO.
 
 To verify C3, have the record owner on `C` change the shelf number for `B12` from `3` to `5`. The handler checks permissions, computes the change, and submits the write through `ServiceRepository.updateRecord` to `MeshStore.updateRecord`. In this design, the DAO updates the record and invalidates the cache in a single transaction. The repository repopulates the cache on the next read. Once the transaction commits, a direct read must return `5` even if `B` still has the old value cached.
 
-To verify C4, request the shelf number from outside the mesh. The gateway must reject the request before calling `C`. The public book details route must still accept a request for the same key. Keeping the record fixed and varying only the entry point lets you check operation visibility independently of whether the record exists.
+To verify C4, request the shelf number from outside the mesh. The gateway must reject the request before calling `C`. The public book details route must still accept a request for the same key. Varying only the entry point lets you check operation visibility independently of whether the record exists.
 
 ## Checking for diamond dependencies
 

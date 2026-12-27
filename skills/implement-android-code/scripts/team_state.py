@@ -49,7 +49,7 @@ def require(ok, message):
 def fields(row, required, optional=""):
     require(isinstance(row, dict), "Expected a JSON object.")
     for key in required.split():
-        require(isinstance(row.get(key), str) and row[key].strip(), f"Field '{key}' must be a nonempty string.")
+        require(isinstance(row.get(key), str) and row[key].strip(), f"Fill in the '{key}' field.")
     for key in optional.split():
         if key in row:
             require(isinstance(row[key], str), f"'{key}' must contain text.")
@@ -109,7 +109,7 @@ def validate(snapshot):
         fields(link, "from to type reason")
         a, b, kind = link["from"], link["to"], link_type(link["type"])
         require(a in tasks and b in tasks and a != b and kind in LINKS,
-                f"Invalid link {a} → {b}. Check the link type and use two distinct, existing task IDs.")
+                f"Check the link {a} → {b}.")
         pair = tuple(sorted((a, b))) if kind == "relates to" else (a, b)
         require((pair, kind) not in seen, f"Duplicate link {a} → {b}.")
         seen.add((pair, kind))
@@ -223,7 +223,7 @@ def parse(text, project):
 def local_path(parent, name):
     path = parent / name
     require(not path.is_symlink() and not getattr(path, "is_junction", lambda: False)()
-            and path.resolve() == path, f"Invalid path for {name}. Use a direct path without symbolic links or junctions.")
+            and path.resolve() == path, f"Invalid link to {name}.")
     return path
 
 
@@ -282,7 +282,7 @@ class Team:
     def database(self):
         path = local_path(self.directory, DB)
         if path.exists():
-            require(path.is_file() and path.stat().st_nlink == 1, "The replies database must be a regular file with no additional hard links.")
+            require(path.is_file() and path.stat().st_nlink == 1, "Check the replies database file.")
         return path
 
     def revision(self):
@@ -303,7 +303,7 @@ class Team:
             return {"mode": "empty", "project": self.root.name, "tasks": [], "agents": [],
                     "links": [], "questions": [], "updated": None}
         require(path.is_file() and path.stat().st_size <= MAX_DOCUMENT,
-                "team.md must be a regular file no larger than 2 MB.")
+                "Check team.md. The maximum file size is 2 MB.")
         data = parse(path.read_text(encoding="utf-8-sig"), self.root.name)
         data["updated"] = int(path.stat().st_mtime * 1000)
         for q in data["questions"]:

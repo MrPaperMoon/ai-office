@@ -34,7 +34,7 @@ async function fetchLocal(url, options = {}) {
     headers: { ...apiHeaders, ...options.headers } });
   if (res.ok || res.status === 304) return res;
   const body = await res.json().catch(() => ({}));
-  const error = new Error(body.error || "Couldn’t load the project data. Check the project folder.");
+  const error = new Error(body.error || "Couldn’t load the project data. Check the project.");
   error.status = res.status;
   throw error;
 }
@@ -145,7 +145,7 @@ async function refresh(force = false) {
     if (id !== requestId) return;
     root.dataset.stale = "true";
     const reason = error.status ? error.message : "Can’t connect to the local dashboard.";
-    message(reason + (ui ? " Showing the last known task status." : " Reconnecting…"), true);
+    message(reason + (ui ? " Showing the latest available version." : " Reconnecting…"), true);
     if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Checking the project</h2>
       <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="retry">Try again</button></div></section>`;
   }
