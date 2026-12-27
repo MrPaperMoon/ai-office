@@ -4,11 +4,11 @@
 
 A context delegates an algorithm to a strategy through a common interface. You can choose a different strategy when wiring the objects together without changing the context’s public API.
 
-**Participants.** The repository is the context. The `CacheFirst` and `Refresh` strategies decide when to call the network client and when to read or update the database.
+**Participants.** The repository is the context. The CacheFirst and Refresh policies decide how to use the network and database clients supplied to the repository.
 
-Both repositories expose the same read operation. Their constructors receive the same network and database clients but different cache policies. The example uses one resource. Its database row starts with the value “old” and the network returns “fresh”.
+The repository receives a network client, a local database client, and a cache policy through its constructor. It exposes a single read operation to callers. This example uses one resource. Its database row starts with the value “old” and the network client returns “fresh”.
 
-**Benefit.** `CacheFirst` returns the stored value on a hit and fills the cache on a miss. `Refresh` always fetches from the network and overwrites the local value. Inject either policy and test it with the same clients. After a refresh, the next cache hit returns “fresh”.
+**Benefit.** CacheFirst serves a hit from the database and fills the cache on a miss. Refresh always fetches from the network and replaces the local value. You can switch policies through dependency injection and test each one with the same two clients.
 
 **Cost.** Define how each policy handles misses, stale values, and errors. The example covers successful reads. In an app, add the resource key and apply the failure behavior specified in the requirements.
 

@@ -4,9 +4,9 @@
 
 Leaves and groups implement the same interface. A group delegates an operation to its children, which can themselves be groups.
 
-**Participants.** A track stores its own duration. A playlist asks each item for its duration and adds the results.
+**Participants.** A track stores its own duration. A playlist sums the durations of its items through a common interface.
 
-A playlist contains a three-second track and another playlist with a four-second track. The outer playlist calls the same duration operation on both children. The nested playlist computes its own subtotal.
+A playlist can contain individual tracks and nested playlists. The same duration operation works on a leaf, which returns its own duration, and on a composite, which traverses its children.
 
 **Benefit.** The caller can ask for the total duration through one interface, regardless of how deeply playlists are nested.
 

@@ -1,4 +1,4 @@
-# Binding color swatches in a RecyclerView
+# Palette rows in a RecyclerView
 
 The sample palette contains color swatches and a static divider. Each row specifies an XML layout and how to bind its data to the inflated view. The adapter delegates binding to the item at the current position.
 

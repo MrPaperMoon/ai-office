@@ -6,7 +6,7 @@ A flyweight holds immutable data shared by many objects. Each object keeps its i
 
 **Participants.** An icon represents a type of place. Each map marker stores its own coordinates and a reference to an icon from the pool.
 
-Two cafés appear at different positions on a map. Both markers request an icon using the same key. The pool returns the same immutable icon to both markers, while each keeps its own position.
+Map markers have different coordinates, but markers of the same type share an icon. The pool returns a single immutable icon for each key. Each marker stores its position separately.
 
 **Benefit.** Memory use for the expensive icon data scales with the number of distinct icon types, even when the map contains many markers of each type.
 

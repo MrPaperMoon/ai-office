@@ -2,7 +2,7 @@
 
 A listener starts a long recording and locks their phone. They want the audio to fade out as the sleep timer expires. If they are still awake, they want to extend the timer with a gesture. When they resume playback, they want to hear the part they may have missed as the volume dropped.
 
-## Listening flow
+## The listener’s journey
 
 1. Open recording A, start playback, and set the sleep timer.
 2. Lock the phone and shake it before the fade-out begins. Check that the audio is still playing when the original timer would have expired.

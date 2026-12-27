@@ -6,7 +6,7 @@ The object that owns the data creates a snapshot and knows how to restore it. Th
 
 **Participants.** The editor captures the current text. The caller holds on to the snapshot and passes it back to the editor when the user requests an undo.
 
-The editor takes a snapshot before changing the text from “draft” to “published”. Undo retrieves that snapshot from the history and asks the editor to restore “draft”.
+The editor takes a snapshot of the current draft before making a change. The undo history stores the snapshot and returns it to the editor so it can restore the draft.
 
 **Benefit.** The undo history can store and return snapshots without knowing how the editor represents a document internally.
 

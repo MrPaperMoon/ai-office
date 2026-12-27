@@ -1,4 +1,4 @@
-# A single entry point for the ribbon calculator
+# Entry point for a local calculation
 
 A workshop enters the length of a roll and the desired piece length in whole centimeters. For positive inputs, the calculator must return the number of whole pieces and the length left over. This example assumes that no ribbon is lost at each cut. Choosing a warehouse and calculating costs are out of scope.
 
@@ -18,7 +18,7 @@ cut.form → cut.rule               imports cut and the result type
 
 The first line is a Gradle module dependency. The second is a package import within `:cut`. The form parses input and localizes error messages. The calculation is independent of UI widgets. The application module only needs the route, so it has no direct dependency on the calculator’s internals.
 
-## Walkthrough
+## Checking the results
 
 1. Enter 53 and 12. The rule returns 4 and 5. The form shows four pieces and 5 cm left over.
 2. Change 12 to 0. The previous result disappears and the second field prompts the user to enter a positive length.

@@ -1,22 +1,22 @@
-# Choosing a domain pattern
+# Domain layer — pattern selection criteria
 
-## Start with a business decision
+## How to choose
 
 1. Pick a confirmed acceptance criterion. Identify the command, who can issue it, the business decision it triggers, and the invariant that must hold. Trace the state it affects, how long that state lives, which calls cross a boundary, and what the caller can observe. If two callers can change the same object, check whether command order matters. If it does, show a pair of commands and the expected outcome.
 2. Find the simplest design that fits. For a direct read or write with no business decision of its own, `no_domain` may suffice. For a group of commands, check whether you need to keep state between calls, coordinate multiple ports, give independent operations their own contracts, or process messages from several senders in sequence.
 3. Compare the trade-offs using a scenario from the requirements. Consider the number of contracts and state owners, their lifetimes, synchronization, and failure handling. If several options meet the requirements and none has a clear advantage, choose the simpler one. Justify added complexity by showing an outcome the simpler design cannot deliver.
 4. Name your choice and the closest alternative. Trace who receives the command, who enforces the invariant, and who performs the external side effect. Describe a test with an observable result. If one module needs several roles, explain each one and identify the single owner responsible for enforcing the shared invariant.
 
-## Choose a starting point for a new module
+## Approaches for new designs
 
-| Module type | Domain design |
+| Module type | Choice for the domain layer |
 |---|---|
 | UI module with business operations | Use `use_cases` for the operations the screen needs. Choose `actor + use_cases` when several asynchronous sources update shared business state and an acceptance criterion depends on command order or on whether results are still valid when they arrive. Each use case keeps its own contract and passes any commands or results that change shared state to the actor. |
 | Business module | Choose a `manager` when callers need a shared API to manage a subsystem, resource, or session. If a dedicated client can do the job, describe its contract and inject it directly. Consider a structural pattern at the client boundary if you need to reconcile interfaces, simplify access to a subsystem, or add behavior. |
 
-In a UI module, this choice covers the business operations. Use the [presentation guide](presentation.md) to decide how to structure the screen and keep `ViewState` consistent. Preserve the module boundaries and the direction of imports shown in the diagram.
+In a UI module, this choice covers the business operations. To decide how to structure the screen and keep `ViewState` consistent, follow the [presentation layer guidelines](presentation.md). Preserve the module boundaries and the direction of imports shown in the diagram.
 
-## Compare component roles
+## Overview of the options
 
 Identify roles by what each contract promises. Terminology varies. For example, the Android Developers guide uses `interactor` and `use case` interchangeably. This guide distinguishes the two to help you decide whether to group operations or give each one its own contract. [Android Developers guide to the domain layer](https://developer.android.com/topic/architecture/domain-layer)
 
@@ -31,18 +31,18 @@ Identify roles by what each contract promises. Terminology varies. For example, 
 
 To estimate allocations, check which dependencies are actually instantiated along with the operation. Splitting out a use case can defer allocating objects needed only by other methods, provided the DI container or the repository has not already created them.
 
-## Identify a component’s role in existing code
+## How to identify a component’s role from its implementation
 
 - **Controller.** Trace the commands or events the component receives and where it passes control. Examples at different boundaries include `StatusBarController`, `NavigationBarController`, `MediaController`, and `NavController`. On a screen, an `Activity`, `Fragment`, or `UIViewController` can play this role. [AOSP NavigationBarController](https://android.googlesource.com/platform/frameworks/base/+/38f8607d5a2aa53d4d4a83c3b81449ada5541b06/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarController.java) · [Android NavController](https://developer.android.com/reference/androidx/navigation/NavController) · [UIKit UIViewController](https://developer.apple.com/documentation/uikit/displaying-and-managing-views-with-a-view-controller)
 - **Manager.** Identify the subsystem the component exposes and what it hides from the caller. Android managers obtained through `Context.getSystemService` illustrate the boundary between an app and the system. Examples include `BluetoothManager`, `WifiManager`, `ConnectivityManager`, `AudioManager`, `WindowManager`, `InputMethodManager`, `ClipboardManager`, `AlarmManager`, and `DownloadManager`. For instance, `WifiManager` forwards calls from the app to the system Wi-Fi service over Binder. Trace that call to identify the manager’s role. Check state ownership separately. [Android getSystemService](https://developer.android.com/reference/android/content/Context#getSystemService(java.lang.Class)) · [AOSP WifiManager](https://android.googlesource.com/platform/packages/modules/Wifi/+/refs/heads/android16-release/framework/java/android/net/wifi/WifiManager.java)
 
-## Coordinate concurrent updates
+## Coordinating asynchronous operations
 
 Start with a sequence that could break an invariant. A customer applies a promo code and then changes the delivery address. Both actions trigger a recalculation. The total for the new address arrives first, followed by the total for the old address. The actor for this cart processes commands in queue order and checks each response against the current cart version. That version check lets it discard the stale total. The queue establishes processing order. The business rule determines whether a result is still valid.
 
 Use a simpler implementation if messages already arrive in sequence, a short critical section can protect the transition, or an atomic write suffices. If you need an actor, specify the resource key, how long the queue lives, and the expected outcome when commands conflict. If an acceptance criterion depends on message priority, durability, or consistency between state and external side effects, explain how the design handles that requirement. [Actor model and message processing](https://doc.akka.io/libraries/akka-core/current/typed/guide/actors-intro.html)
 
-## Integrate a dedicated client
+## How to integrate a dedicated client
 
 Identify the contract the caller depends on, the concrete client, and the composition root. Bind the implementation through dependency injection and choose a scope that fits the scenario. For example, `PickupPointsAdapter` implements the `PickupPoints` port by calling `CarrierClient`. The composition root binds that port to the adapter. Choose a structural pattern according to the problem at this boundary. [Structural pattern catalog](patterns/structural.md)
 

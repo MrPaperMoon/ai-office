@@ -1,4 +1,4 @@
-# Jira-flow for features, bug fixes, and research
+# Jira-flow for tasks
 
 The PO maintains the product backlog and [team chart](agent-team.md#save-the-team-chart-in-the-working-project). The PM responsible for a task tracks its status and dependencies. For each transition, report the task ID, previous status, action taken, reason, new status, and assignee to the PO. Keep the same ID when reassigning a task or sending it back for rework.
 
@@ -14,7 +14,7 @@ Choose one type based on the expected outcome. To complete each task, provide [i
 | Bug fix | Restore the agreed behavior of a feature | Link the fix directly to the feature. Reproduce the defect on the original build, then verify the same case and any affected scenarios on the fixed build. |
 | Research | Answer a question that requires evidence | Record the question, method, observations, conclusion, and limitations. Distinguish recommendations from decisions the team can act on. |
 
-**Every bug fix needs a direct “fixes” link to the affected feature**, including defects found during demos and reviews. [If the feature has no ticket](#registering-a-bug-fix), identify it by the scenario that failed and the source of the expected behavior.
+**Every bug fix needs a direct “fixes” link to the affected feature.** This includes defects found during demos and reviews. [If the feature has no ticket](#registering-a-bug-fix), identify it by the scenario that failed and the source of the expected behavior.
 
 ## Task links
 
@@ -54,7 +54,7 @@ NAV-8 prevents the team from handing off NAV-7 until the filter survives the ret
 
 ## Bug fix workflow
 
-Reproduce the failure, then use the [root cause table](#which-stage-should-handle-the-fix) to decide where to fix it. If the algorithm is correct and the code diverges from it, go straight to development. If the defect originated earlier, fix it at that stage and repeat only the downstream work affected by the change before verifying the fix.
+Reproduce the failure, then use the [root cause table](#rework-transitions-by-cause) to decide where to fix it. If the algorithm is correct and the code diverges from it, go straight to development. If the defect originated earlier, fix it at that stage and repeat only the downstream work affected by the change before verifying the fix.
 
 ```mermaid
 flowchart TD
@@ -77,9 +77,9 @@ flowchart TD
 
 Verify the feature link, affected version, reproduction steps, expected behavior, and actual behavior. Repeat those steps and check all affected scenarios on the fixed build. For an intermittent failure, describe the conditions under which you retried and what remains unverified. If the issue persists, move the same ticket back to defect analysis. Once the fix is verified, remove only the “blocks” link for this defect, keep the “fixes” link, and check for other blockers. Repeat any affected reviews before handing off a feature that is still open.
 
-### Which stage should handle the fix?
+### Rework transitions by cause
 
-Use the same table when [sending a feature back](#sending-work-back). Only the selected task changes status. Linked tasks stay in their current states.
+Use the same table when [sending a feature back](#sending-tasks-back-for-rework). Only the selected task changes status. Linked tasks stay in their current states.
 
 | Cause | Transition → stage | Who fixes what |
 |---|---|---|
@@ -122,13 +122,13 @@ flowchart TD
     R -->|Present result| Z["Done"]
 ```
 
-| Stage | Who is responsible and when the task can move forward |
+| Workflow stage | Who hands off the work and under what conditions |
 |---|---|
 | Backlog | The PO sets out the value, scope, and priority based on the CEO’s decisions. The PM identifies contributors and links related tasks. |
 | Requirements analysis | The analyst links criteria to BDD examples. The PM checks conditions that can apply together. Changes to the interaction require UX design. If behavior stays the same, “Keep existing UX” leads straight to the architect. |
 | UX | The designer describes the action, feedback, what happens while the user waits, and how the user can recover. If a new rule is needed, the designer sends the task back to requirements analysis. |
 | Architecture | The architect maps each acceptance criterion to an operation, its owner, its contract, and its consumers. |
-| Technical design | The TL identifies the operations and dependencies. The developer writes [pseudocode](feature-workflow.md#document-business-logic-before-coding-ddd) for new or changed business rules. The PM checks how the rules interact. Before coding, have the PO show the user how the pseudocode handles the BDD scenarios step by step. For unchanged rules, check the existing contract. |
+| Technical design | The TL identifies the operations and dependencies. The developer writes [pseudocode](feature-workflow.md#ddd--describe-how-the-business-layer-makes-the-decision) for new or changed business rules. The PM checks how the rules interact. Before coding, have the PO show the user how the pseudocode handles the BDD scenarios step by step. For unchanged rules, check the existing contract. |
 | Development | The developer wires the relevant layers together and reproduces the expected behavior through the normal entry point. |
 | Verification and documentation | The team verifies the scenario, checks for regressions, and reviews the affected documentation, deliverables, and screenshots in the project README. Before independent review, the Team Lead [personally checks the solution](agent-team.md#how-the-team-lead-checks-a-solution) and sends it back for revision if needed. The PM records which version both independent reviewers will check. |
 | Independent review | [The TL and the PM responsible for the task](agent-team.md#independent-review) each appoint a separate independent reviewer. The PM verifies that both findings apply to the same version and that no blockers remain for handoff. |
@@ -136,9 +136,9 @@ flowchart TD
 
 **Demo feedback.** As soon as one end-to-end scenario works, [show it to the CEO](feature-workflow.md#demo) and run the [Funnel usability check](agent-team.md#funnel). Feedback alone does not change the task’s status. For a confirmed defect, the PM [logs a bug fix](#registering-a-bug-fix). Use “Revise after demo” while the feature is in development and “Fix implementation” once it reaches verification. If the product rule changes, [communicate the decision](agent-team.md#how-to-share-a-decision) and return the feature to requirements analysis.
 
-## Sending work back
+## Sending tasks back for rework
 
-A dotted arrow sends work back to an earlier stage or starts another pass through the current stage. [Find the root cause](#which-stage-should-handle-the-fix) by locating the first point where the result diverges from the expected behavior. The PM records the cause and a concrete example. The manager responsible for that part of the work assigns the revision. If the expected behavior is unclear, first establish [who can decide](agent-team.md#decision-boundaries).
+A dotted arrow sends work back to an earlier stage or starts another pass through the current stage. [Find the root cause](#rework-transitions-by-cause) by locating the first point where the result diverges from the expected behavior. The PM records the cause and a concrete example. The manager responsible for that part of the work assigns the revision. If the expected behavior is unclear, first establish [who can decide](agent-team.md#decision-boundaries).
 
 ```mermaid
 flowchart TD
@@ -158,7 +158,7 @@ flowchart TD
     P -.->|Extend verification| V
 ```
 
-If you discover the problem later, even during handoff, use the [root cause table](#which-stage-should-handle-the-fix) to go directly to the appropriate stage. After the fix, repeat only the affected stages of the main workflow. Keep earlier decisions that still apply. Assign a new independent reviewer to each part that needs another review.
+If you discover the problem later, even during handoff, use the [root cause table](#rework-transitions-by-cause) to go directly to the appropriate stage. After the fix, repeat only the affected stages of the main workflow. Keep earlier decisions that still apply. Assign a new independent reviewer to each part that needs another review.
 
 ## Waiting for a decision and reopening a task
 
@@ -185,6 +185,6 @@ flowchart TD
 
 If the defect recurs, keep the bug fix ID and feature link. Attach new steps to reproduce it and check which transitions are blocked again. For a new requirement, the PO adds a separate linked feature to the backlog. The original feature remains complete.
 
-### Example of sending a feature back
+### Example of sending a task back
 
 In [NAV-7](#registering-a-bug-fix), criterion C2 requires the list to retain the selected filter. The pseudocode does so, but the PM’s independent product reviewer reproduces a filter reset on Android in E3. The PM links bug fix NAV-8 to feature NAV-7 and moves the still-open feature from product review back to development. On NAV-8, the “Fix implementation” transition takes the bug fix straight from defect analysis to development. After the fix, rerun E3 and repeat the affected reviews on the new build.

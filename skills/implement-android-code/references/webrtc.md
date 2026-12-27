@@ -1,6 +1,6 @@
-# Handling SDP answers and offer retries in a WebRTC client
+# The WebRTC client and the limits of its responsibilities
 
-Assume the peers already have a [signaling mechanism](../../define-business-requirements/references/webrtc-signaling.md). On the offering side, the client owns a single `PeerConnection`. It receives the remote peer’s SDP answer over the signaling channel and applies it to that connection. If the caller already uses `SessionDescription`, duplicating every SDK field in another model adds no value here.
+Assume the peers have already agreed on [how to exchange parameters before opening the channel](../../define-business-requirements/references/webrtc-signaling.md). On the offering side, the client owns a single `PeerConnection`. It receives the remote peer’s SDP answer over the signaling channel and applies it to that connection. If the caller already uses `SessionDescription`, duplicating every SDK field in another model adds no value here.
 
 ## When applying the answer is enough
 

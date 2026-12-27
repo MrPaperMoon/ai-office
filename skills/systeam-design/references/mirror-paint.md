@@ -2,9 +2,9 @@
 
 A sample editor displays a strip of five cells. A stroke changes the color of a cell and its mirror image. The center cell counts once. A lock on any target blocks the entire stroke. The editor works locally and keeps changes until the drawing closes.
 
-## From criterion to operation
+## From acceptance criterion to operation
 
-| Criterion | Input | Expected behavior of the responsible component |
+| Criterion | Input | What to verify in the component that makes the decision |
 | --- | --- | --- |
 | C1. Symmetry | Tap 2 on a white strip | Only 2 and 4 change |
 | C2. Center | Tap 3 | One target, one change |
@@ -27,8 +27,8 @@ In all four cases, the selected color differs from the original one. If the colo
 
 The rules module owns the strip representation and the painting algorithm. The screen module handles taps and UI state. The app only needs to know how to open the route. Keeping the rules in a separate build module lets you test them with plain Kotlin tests without an Android runtime.
 
-## Check the boundary
+## Checking the boundary
 
-Trace C3 from a tap on cell 2. The ViewModel passes the current snapshot and position 2 to the rule. The rule computes the pair, finds that cell 4 is locked, and rejects the stroke before changing either cell. The UI receives the original strip and an explanation. Comparing the complete snapshot catches a UI that optimistically painted cell 2 and left it changed.
+Trace C3 from the screen. The ViewModel passes the current snapshot and position 2 to the rule. The rule computes the pair, finds that cell 4 is locked, and rejects the stroke before changing either cell. The UI receives the original strip and an explanation. Comparing the complete snapshot catches a partial change if the UI paints cell 2 before checking the rule.
 
 Replace the tap with a keyboard selection. The mapping from user action to position changes. The rule tests stay the same. If drawings need to persist across sessions, revisit who owns loading and saving.

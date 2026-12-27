@@ -1,16 +1,16 @@
-# Painting symmetric cells in a single stroke
+# Mirror stroke
 
 Call `paint` once to color a cell and its mirror image. Start with five white cells and select the second cell to get ⬜🟦⬜🟦⬜. The function leaves the original strip untouched and returns a new strip you can use for the next stroke.
 
 This example is a Kotlin/JVM library. The screenshots show pages from the API reference generated from KDoc.
 
-[Run the example](#your-first-stroke) · [Understand the result](#which-cells-need-redrawing) · [Look up a type](#api-reference) · [Build the HTML reference](#build-the-reference)
+[Run the example](#your-first-stroke) · [Understand the result](#targeted-cells-and-changed-cells) · [Look up a type](#api-reference) · [Build the HTML reference](#building-the-api-reference)
 
 ## Your first stroke
 
 In `examples/mirror-paint`, run `gradle runSample`. This example was built with Gradle 9.6.0 and JDK 25. Gradle downloads the dependencies on the first run.
 
-The [sample](samples/MirrorStroke.kt) creates a strip of five cells. The API numbers positions from left to right, starting at 1.
+The [sample code](samples/MirrorStroke.kt) creates a strip of five cells. The API numbers positions from left to right, starting at 1.
 
 ```kotlin
 val strip = Strip(List(5) { Cell() })
@@ -20,7 +20,7 @@ when (val result = paint(strip, 2, Color.BLUE)) {
 }
 ```
 
-The sample prints `[2, 4]`. The mirror of position 2 is `6 − 2 = 4`. If you select position 3 on the white strip instead, only the center cell changes because it mirrors itself.
+The sample prints `[2, 4]`. The mirror position is `6 − 2 = 4`. The center cell mirrors itself, so selecting position 3 changes only that cell.
 
 ### When the mirror cell is locked
 
@@ -35,15 +35,15 @@ if (paint(strip, 2, Color.BLUE) == Blocked) {
 }
 ```
 
-Kotlin passes a zero-based list index as `it`, so index 3 locks the fourth cell. Tapping cell 2 would also paint cell 4. The call therefore prints “Choose another cell” and leaves both cells white. Retrying at position 1 paints the unlocked pair and prints `[1, 5]`.
+Here `it` is a zero-based list index, so the fourth cell is locked. Selecting the second cell prints “Choose another cell” and leaves the second cell white as well. The next call paints the unlocked pair and prints `[1, 5]`.
 
-## Which cells need redrawing?
+## Targeted cells and changed cells
 
-Go back to the first example, where cells 2 and 4 turned blue. Pass the returned strip into another call with the same position and color. The result is still `Applied`. The `targets` set contains 2 and 4, but `changed` is empty. The caller can see which cells the stroke targeted without redrawing either one.
+Repeating the stroke on the same pair of blue cells returns `Applied` again. The `targets` set still contains positions 2 and 4, but `changed` is empty. The caller can tell which cells the stroke targeted and which ones need redrawing.
 
 ![Dokka lists the properties of Applied and explains the changed cells, the new strip, and all targets](docs/images/applied.png)
 
-The editor still needs a [product decision](../../skills/define-business-requirements/references/mirror-paint.md#what-still-needs-clarification) about what the counter should display. The library exposes both sets so the UI can count either targets or actual changes.
+The team [has yet to decide](../../skills/define-business-requirements/references/mirror-paint.md#what-still-needs-clarification) which count the editor should display. The library returns both sets.
 
 ## API reference
 
@@ -53,7 +53,7 @@ The editor still needs a [product decision](../../skills/define-business-require
 | Apply a stroke | Pass a position from 1 to 5 to [paint](src/main/kotlin/mosaic/Paint.kt). The function throws `IllegalArgumentException` for any other position. |
 | Continue painting | [PaintResult](src/main/kotlin/mosaic/PaintResult.kt) distinguishes a successful stroke (`Applied`) from a blocked one (`Blocked`). If the stroke is blocked, reuse the original strip. |
 
-## Build the reference
+## Building the API reference
 
 Run this command in the example directory.
 

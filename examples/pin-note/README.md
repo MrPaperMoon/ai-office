@@ -1,12 +1,12 @@
-# Pinning notes
+# Important notes
 
-This sample follows the Pin command through a single local session. It shows how the user can tell whether a note was pinned, was already on the list, or could not be added because the list was full.
+This sample project shows how a user pins important notes during a local session and receives feedback after each command.
 
-Start with the [Pin feature](docs/features/pin-note.md). Its [status and next step](docs/features/pin-note.md#status) explain where to resume development.
+The active feature is [Pin](docs/features/pin-note.md). Its [current status and next step](docs/features/pin-note.md#status) are recorded alongside the feature description.
 
 ## How the rule works
 
 1. The [requirements](docs/requirements.md) define the scope and three acceptance criteria. The [six BDD examples](docs/requirements.md#bdd-examples) specify the expected message and note order for each action.
 2. Follow the [command model](docs/features/pin-note.md#command-model) and [pseudocode](docs/features/pin-note.md#pseudocode) to see which condition determines the outcome in each example.
-3. The [notes module](notes/README.md) defines the proposed API. The [call flow](docs/features/pin-note.md#how-the-operations-work-together) shows how the session, the pinning rule, and the message function divide responsibility for storing the list, deciding the outcome, and displaying the right text.
+3. The [notes module](notes/README.md) describes the proposed operations. The [relationships between operations](docs/features/pin-note.md#relationships-between-operations) show who maintains the order, determines the outcome, and selects the message.
 4. The [manual walkthrough](docs/features/pin-note.md#manual-walkthrough) traces all six examples. It shows how the list can be correct while the message is wrong, and vice versa.

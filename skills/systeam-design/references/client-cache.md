@@ -1,8 +1,8 @@
-# Choosing between a cached response and a network request
+# When to read the local copy and when to contact the server
 
 Choose a read strategy for each piece of data the app displays. A cache entry must match both the resource and the requested representation. Include the user in the cache key for personal data and the language for translated content.
 
-## What should the user see first?
+## Which result should the app show first?
 
 | Strategy | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Choose a read strategy for each piece of data the app displays. A cache entry mu
 
 The same product screen may need several strategies. Show a cached description immediately. If checkout requires the server to confirm the price, the app can still display the cached price offline as an estimate, but it cannot use that price to confirm the order.
 
-## When to invalidate or refresh a cache entry
+## When is the local copy no longer usable?
 
 | Mechanism | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
@@ -21,7 +21,7 @@ The same product screen may need several strategies. Show a cached description i
 
 If an update returns the complete product representation, replace its cached entry without another GET. The same response may lack the information needed to reorder a product collection. In that case, mark the collection stale and fetch it again on the next read.
 
-## When to use a conditional GET
+## When is a conditional GET worthwhile?
 
 If the client still has the response body and the server supports validators, a conditional GET can avoid retransmitting an unchanged representation. It still requires a round trip to the server.
 

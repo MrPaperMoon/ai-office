@@ -1,10 +1,10 @@
-# Coordinating a team of Codex subagents
+# The Codex subagent team
 
 ## Who owns the product and the team
 
 **The Product Owner (PO) maintains a shared understanding of the product** across teams, tasks, and agent runs. The PO tracks how the original request, goals, constraints, and decisions made or delegated by the CEO translate into acceptance criteria, open questions, and each team’s deliverables. When work resumes, the PO checks those records against the project and briefs each team on what it needs to know. The PO also manages the backlog, gives demos, and verifies that the result meets the goal.
 
-**Each Product Manager (PM) leads a team** responsible for one area of the product. The PM requests the necessary roles from the PO, coordinates work across teams, tracks dependencies, and sends tasks back for rework when needed. Each Team Lead (TL) assigns developers on their team to implement specific operations. [Roles and reporting structure](glossary.md#team)
+**Each Product Manager (PM) leads a team** responsible for one area of the product. The PM requests the necessary roles from the PO, coordinates work across teams, tracks dependencies, and sends tasks back for rework when needed. Each Team Lead (TL) assigns developers on their team to implement specific operations. [Glossary of roles and reporting levels](glossary.md#team)
 
 ```text
 CEO · user
@@ -29,7 +29,7 @@ One agent can handle a localized change. Involve a PM before writing detailed re
 2. The PO reconciles the requests, assigns existing teams or sets up new ones, and [records the reporting structure](#save-the-team-chart-in-the-working-project). For each task, name one accountable PM, list the teams involved, and specify which files or directories each team may modify. If several TLs contribute, name the person responsible for integrating their work.
 3. PMs and TLs assign work to the agents they manage. The PM reports any staffing changes to the PO. Moving a task to the next workflow status does not require a new staffing request.
 
-**Shared dependencies.** If multiple PMs need the same deliverable, such as a shared API for checking permissions, create one assignment under one manager and link it to all affected tasks. Create separate assignments for distinct deliverables. PMs agree on the order of work based on dependencies and existing priorities. Serialize edits to the same file. Independent changes can proceed in parallel.
+**Overlapping requests.** If multiple PMs need the same deliverable, such as a shared API for checking permissions, create one assignment under one manager and link it to all affected tasks. Create separate assignments for distinct deliverables. PMs agree on the order of work based on dependencies and existing priorities. Serialize edits to the same file. Independent changes can proceed in parallel.
 
 ## How the Product Manager coordinates with the PO
 
@@ -39,7 +39,7 @@ The PO gives the PM the product goal, constraints, and the user’s answers. The
 2. For each significant interaction, find an input for which changing the order of the checks or returning early would change the outcome. Compare it with a case that differs by just one condition. Trace the pseudocode to work out the resulting state, which actions run and which must be skipped, what message the user sees, and how they can recover. Check each outcome against the relevant requirement. If the order makes no difference, explain why.
 3. Before implementation, require a BDD scenario that exercises both rules together and a manual walkthrough of the relevant code paths in the pseudocode. If precedence is defined, send any discrepancy to the author of the affected document. Otherwise, immediately present both outcomes to the PO for a [decision](#decision-boundaries). Keep the affected part of the task open. Use the same input in the demo and record any differences or gaps in verification.
 
-In the [mosaic editor](feature-workflow.md#mirror-stroke), E2 tests the single target at the center of the strip. E3 tests a locked mirror cell. An implementation that immediately returns success for every tap on the center would pass both. E4 catches that bug by locking the center cell. An early return would bypass the lock check required by C3. Compare E4 with E2 and verify the entire strip, the number of cells changed, and the reason the stroke was rejected.
+In the [mosaic editor](feature-workflow.md#mirror-stroke), E2 tests the single target at the center of the strip. E3 tests a locked mirror cell. An implementation that immediately returns success for every tap on the center would pass both. In E4, the center cell is locked. Returning success before checking the lock would violate C3. Compare this case with E2 and verify the entire strip, the number of cells changed, and the reason the stroke was rejected.
 
 ### When to check in
 
@@ -70,7 +70,7 @@ If you find a workaround, point the developer to the specific code and explain w
 
 Check the original request, the CEO’s answers, and the agreed acceptance criteria. If they determine the outcome, apply the rule and cite its source. Continue to apply the existing rule while a proposed change awaits approval. If the same input could lead to different actions, restrictions, or user-visible outcomes, use the table below to identify who can decide.
 
-| Role | Decision authority | When to involve someone else |
+| Role | What they can decide independently | When to seek input and from whom |
 |---|---|---|
 | CEO | Sets the goal, priorities, required scenarios, and acceptance criteria. Decides what can be left out of the release or simplified. | Can delegate a specific question to the PO and set constraints. |
 | PO | Manages the backlog and applies agreed rules. May resolve an open question only if the CEO has specifically delegated it to the PO. | Shows the CEO the options and a recommendation for every other open product question. |
@@ -112,7 +112,7 @@ Each subagent, including a subteam manager, has one role and one assignment. Sen
 
 - **Revision.** If the role and task stay the same, the manager can resume a finished agent through `followup_task` with the same ID. Clarifying a criterion in the same scenario counts as a revision. Send the feedback, current decisions, changed files, and an example for verification. If the agent is still running, send the clarification directly. If the original agent is unavailable, confirm it has stopped before assigning the work to a new one.
 - **New assignment.** For a different task, a change of role, a separate deliverable, or a new independent check, start a new agent with a unique name and a clean context (`spawn_agent` with `fork_turns="none"` where available). Do not copy the conversation history of the parent or the previous contributor.
-- **Briefing.** Give the [Funnel participant](#funnel) only access to the demo and the conditions for the session. Give [reviewers](#independent-review) the original materials for the task. For other agents, specify the goal, constraints, files they may edit, decisions already made, links to the relevant files and role instructions, how to verify the result, and when to stop.
+- **Assignment materials.** Give the [Funnel participant](#funnel) only access to the demo and the conditions for the session. Give [reviewers](#independent-review) the original materials for the task. For other agents, specify the goal, constraints, files they may edit, decisions already made, links to the relevant files and role instructions, how to verify the result, and when to stop.
 - **Documentation.** The PM assigns ownership of the [guide, screenshots, and Dokka archive](documentation.md) so teams do not duplicate each other’s work.
 - **Environment limits.** If all slots are occupied, continue independent work while waiting for one to open. If delegation is unavailable, explicitly state which duties you performed yourself. Identify any self-checks and say which independent assessments are missing.
 
@@ -194,11 +194,11 @@ Reproduce the scenario through the normal entry point. Check the main flow, edge
 
 ### How to accept the result
 
-For each expectation, send your manager a verdict of “confirmed”, “discrepancy”, “decision needed”, or “unverified” with brief supporting evidence. For a discrepancy, include the input and both the expected and actual behavior. The Team Lead sends the technical assessment to the PM. The PM [links each confirmed defect to the feature](jira-flow.md#registering-a-bug-fix), [sends tasks back according to the cause](jira-flow.md#which-stage-should-handle-the-fix), escalates [open product questions](#decision-boundaries) to the PO, and sends the PO the two review conclusions separately.
+For each expectation, send your manager a verdict of “confirmed”, “discrepancy”, “decision needed”, or “unverified” with brief supporting evidence. For a discrepancy, include the input and both the expected and actual behavior. The Team Lead sends the technical assessment to the PM. The PM [links each confirmed defect to the feature](jira-flow.md#registering-a-bug-fix), [sends tasks back according to the cause](jira-flow.md#rework-transitions-by-cause), escalates [open product questions](#decision-boundaries) to the PO, and sends the PO the two review conclusions separately.
 
 After a fix, the manager responsible for each affected review appoints a new independent reviewer. Carry a finding forward only if you can show that the part it covers has not changed. Both reviewers must have confirmed the current result before handoff. If verification is incomplete, the PO explains the limitation to the user and leaves the disputed criterion open.
 
-## Stop a team and its subteams
+## Disband a team and its subteams from the bottom up
 
 1. When canceling work, replacing a manager, or disbanding a team, stop issuing assignments to that manager and everyone reporting to them. Check the reporting tree against active runs, including nested agents. Other teams can keep working.
 2. Finish or interrupt the deepest nested runs first and work up to the manager. Each parent agent must confirm that its children have stopped before it exits. If a manager is unavailable, the nearest active ancestor takes over. Until shutdown is confirmed, mark the affected agents in the team chart and do not reassign their work to another agent.

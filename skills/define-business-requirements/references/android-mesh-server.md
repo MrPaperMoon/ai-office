@@ -17,10 +17,10 @@ Take a book catalog as an example. Phone A acts as the gateway. B stores book ti
 | --- | --- | --- | --- |
 | C1. Discovery and gateway selection | B has discovered A and C | Confirm both connections and select A as the gateway | B shows two connected peers and identifies A as the gateway |
 | C2. Publishing a service | The book details handler is available on B | Use the “+” form to enable external reads, save the settings, and wait for registration | The gateway on A exposes the route for retrieving book details |
-| C3. Looking up the shelf as part of a book request | B lists the title of B12 as “Atlas” and C lists its shelf as 3. The lookup is configured to read directly from the data source | Request the details of B12, change its shelf to 5 on C, and repeat the request | Both responses contain “Atlas”. The shelf number changes from 3 to 5 without republishing the service |
+| C3. Nested read | On B, the title of book B12 is “Atlas”. On C, its shelf number is 3. The lookup is configured to read directly from the data source | Request the book’s details, change its shelf to 5 on C, and repeat the request | Both responses contain “Atlas”. The shelf number changes from 3 to 5 without republishing the service |
 | C4. Operation visibility | Only internal services can look up shelf numbers | Request the shelf number from outside the network, then request the details of B12 | The gateway rejects the direct shelf lookup. The book details handler on B retrieves the shelf number through an internal call |
 
-## What these scenarios cover
+## Scope of verification
 
 These acceptance scenarios cover reads only. Choose who can call each operation and how it accesses data. Permission to read a record does not grant permission to create or update it. Write separate examples for those operations.
 

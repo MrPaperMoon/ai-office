@@ -18,7 +18,7 @@
 - **Result.** [What the user or caller observes and what state the next call sees.]
 - **Invariant.** [What must hold for every outcome.]
 
-## Pseudocode for the business logic
+## Business layer pseudocode
 
 [Identify the component responsible for the decision and link to its contract. Keep UI updates, network calls, and persistence separate from the rule itself. Show only the control flow that applies to this operation.]
 
@@ -42,11 +42,11 @@ END FUNCTION
 |---|---|---|---|
 | [Step] | [Relative link to the README section or component] | [Data or behavior the caller relies on] | [Caller and an example that distinguishes the outcomes] |
 
-## Walkthrough
+## Checking the results
 
 [When rules overlap, trace an input that triggers both and a second case that differs by one condition. Show intermediate values, any early return, the state change, and the reason shown to the user. Identify a scenario that would fail if the checks ran in the wrong order.]
 
-| Criterion and BDD example | Input, path through the algorithm, and computed result | Does it match the Then step? |
+| Criterion and BDD example | Input, branch taken, and computed result | Comparison with the Then step |
 |---|---|---|
 | [Link to the example] | [Which check triggered, what was returned, and what changed] | [What matched or needs a decision] |
 

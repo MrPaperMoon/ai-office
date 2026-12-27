@@ -1,8 +1,8 @@
-# Recognizing MVVM, MVI, and UDF in code
+# MVVM, MVI, and UDF
 
 The TypeScript examples below show how to identify each pattern by tracing what the code does. For native ViewModels in KMP, see the [Kotlin example](kmp-presentation.md), which moves the decision to start work and the handling of results out of the ViewModel.
 
-## Find the code that changes state
+## Where does state change?
 
 **Where does an operation’s result go, and who decides how it changes state?** Follow one user action through the request, the response, and the next UI update. Look for three distinct aspects of the implementation.
 
@@ -10,7 +10,7 @@ The TypeScript examples below show how to identify each pattern by tracing what 
 - **UDF** describes the direction of data flow. State flows to the View and actions flow back to the state owner.
 - **MVI** describes a loop that processes user actions and operation results as events. Given the current state and an event, the loop determines the next state and any effects to run. The whole loop can live inside a ViewModel.
 
-### Two ways to handle a tap on Save
+### A single save scenario
 
 A user taps Save twice before the first request finishes. In this example, the second tap must leave the original request in progress without starting another one. The `saving` state gives you a way to test that rule. Check how users know the first tap registered and what they can do while waiting. Both TypeScript implementations call `save()` to send the request and `render(state)` to update the UI. They use the same state definition.
 
@@ -107,7 +107,7 @@ button.onclick = () => void vm.submit();
 
 A single entry point can dispatch events to independent handlers, and several methods can feed a single event loop. Seeing `vm.submit()` at the call site tells you little about which design is in use. Follow the call to the response handler and limit your conclusion to the transitions you actually traced.
 
-## Decide which state to share and what to observe
+## State and subscription boundaries
 
 In a document editor, typing should leave the zoom level unchanged, and zooming should preserve the text. The toolbar and preview can both read the title from the document. If each keeps its own editable copy, trace which title actually gets saved.
 

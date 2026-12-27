@@ -6,7 +6,7 @@ An abstract factory gives a client one interface for creating several related ty
 
 **Participants.** The theme factory creates labels and separators. The report renderer uses both through their interfaces.
 
-A report needs labels and separators that match. For example, the bracket theme surrounds each label with square brackets and supplies a dashed separator. The renderer gets both from the same factory.
+A report’s labels and separators must use the same theme. The report renderer gets a factory that creates a matching set of components.
 
 **Benefit.** You can switch themes at the composition root without changing the report renderer.
 

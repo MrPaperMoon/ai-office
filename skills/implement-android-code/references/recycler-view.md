@@ -1,8 +1,8 @@
-# Delegating row binding in a RecyclerView
+# A RecyclerView row delegate
 
 Suppose you need a static divider between two rows without adding a special case to the shared adapter. Each row delegate specifies the layout and how to bind the row. The adapter looks up the delegate by position, creates a view holder, and notifies the delegate when its binding ends.
 
-## Map a position to a layout
+## From position to layout
 
 Use the XML layout resource ID as the view type. The base delegate provides a no-op binding method, so a static divider only needs to specify a layout.
 
@@ -18,7 +18,7 @@ class DividerRow : RowDelegate() {
 }
 ```
 
-## Unbind the delegate that populated the view
+## Which delegate receives the unbind event?
 
 By the time a holder is reused, the same position may refer to a different item. Store a reference to the delegate that last bound the view. That lets you remove its listeners even if the holder is rebound without a call to `onViewRecycled` in between.
 
@@ -65,4 +65,4 @@ class Rows(
 
 On a full bind, the text row delegate must set every field that can change. On unbind, it cancels any work scoped to the row. Clicks must act on the current model. When the delegate changes, discard the previous row’s payloads and perform a full bind.
 
-**Test holder reuse.** Insert a `DividerRow()` between two rows. Scroll them off screen and back. Check that the labels and click actions match the current items. Bind two different rows of the same view type to one holder in succession. Verify that the first delegate receives `unbind` and that a tap triggers only the second row’s action.
+**Verification.** Insert a `DividerRow()` between two rows. Scroll them off screen and back. Check that the labels and click actions match the current items. Bind two different rows of the same view type to one holder in succession. Verify that the first delegate receives `unbind` and that a tap triggers only the second row’s action.

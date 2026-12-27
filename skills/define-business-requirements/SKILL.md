@@ -3,7 +3,7 @@ name: define-business-requirements
 description: Analyze feature requests and write or review requirements specifications. Trace the end-to-end user journey, surface missing prerequisites and conflicting rules, and define acceptance criteria and BDD scenarios that reviewers can use to check the pseudocode and implementation independently.
 ---
 
-# Define business requirements
+# Defining business requirements
 
 As the business analyst, establish what the user expects to happen and which requirement or decision supports that expectation. If the task includes updating the project, write the specification and BDD scenarios in the project’s usual location, defaulting to `docs/requirements.md`. For a discussion, present your analysis in chat.
 
@@ -24,21 +24,21 @@ For mobile features, choose the example that best matches the unresolved accepta
 - [Android mesh](references/android-mesh-server.md) · Which requests can an external client make, and which operations are internal to the network?
 - [WebRTC signaling](references/webrtc-signaling.md) · How do the peers establish a channel before sending the first playback command?
 
-## Check that the main flow can run end to end
+## First, check whether the main flow can be completed
 
 State the goal, then walk through the primary use case from the initial state to the first result the user can use. At each required step, identify how the person or system acting next gets the data, permissions, or state it needs. Pay particular attention to handoffs. What does one party already have, and which agreed step makes it available to the other?
 
-If a required step lacks a prerequisite and filling the gap would change the user’s actions, available infrastructure, or product scope, **ask for clarification at that step**. Show the last step that works, the first one that cannot proceed, and how the gap affects the goal. Ask the author to complete that part of the specification. Do not invent a solution or assume the missing prerequisite in the Given step. If every use case depends on the answer, stop the analysis here. Otherwise, continue with the independent flows. Once the author answers, walk through the step again before defining any acceptance criteria, BDD scenarios, or architecture that depend on it. [Example of a missing scale in a floor plan](references/map-scale.md)
+If a required step lacks a prerequisite and filling the gap would change the user’s actions, available infrastructure, or product scope, **ask for clarification at that step**. Show the last step that works, the first one that cannot proceed, and how the gap affects the goal. Ask the author to complete that part of the specification. Do not invent a solution or assume the missing prerequisite in the Given step. If every use case depends on the answer, stop the analysis here. Otherwise, continue with the independent flows. Once the author answers, walk through the step again before defining any acceptance criteria, BDD scenarios, or architecture that depend on it. [Example of a clarification question about a floor plan’s scale](references/map-scale.md)
 
 If the primary flow works, list unresolved questions about alternative paths in the requirements review. For instance, you can verify the colors after a stroke before settling the counter rule. Leave routine implementation choices for the design stage when the behavior of the step is already clear.
 
 ## Identify the three parts of the request
 
-1. **Product goal.** Identify the problem and describe the improvement the user wants. If several changes serve the same purpose, state that purpose once and list the individual improvements below it. If the request proposes a solution such as “add a button” without explaining the problem, ask in the review, “What problem should this change solve?”
+1. **Goal or idea.** Identify the problem and describe the improvement the user wants. If several changes serve the same purpose, state that purpose once and list the individual improvements below it. If the request proposes a solution such as “add a button” without explaining the problem, ask in the review, “What problem should this change solve?”
 2. **Acceptance criteria.** Would meeting every criterion be enough to call the work complete? Define the smallest set of independently verifiable outcomes that together cover the requested scope. Label them C1, C2, and so on. Specify the conditions and expected behavior for each one.
 3. **User journey.** Trace one complete flow from the initial situation to the user’s goal. At each significant step, name the action and what the user or client can observe afterward. For an API client, specify the request and observable response. Include alternative paths when they change the outcome. If the interaction design is still open, describe the task in domain terms.
 
-## Review the requirements for gaps and inconsistencies
+## Review the requirements for completeness and consistency
 
 Compare the goal, criteria, and user journey. Look for steps that depend on an unspecified rule, conflicting expectations for the same input, and outcomes that cannot be verified. For each gap in this particular request, quote or identify the wording in question. Use one concrete example to show the different outcomes it allows, explain what that prevents the team from verifying, and ask which behavior the user expects.
 

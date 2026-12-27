@@ -1,4 +1,4 @@
-# Measuring a floor plan without a scale
+# When the requirements omit a necessary step
 
 A user opens a photo of a floor plan, marks two points, and wants the distance between them in meters. Assume the photo was taken straight on, with no distortion. The plan has no dimensions marked on it.
 
@@ -6,7 +6,7 @@ A user opens a photo of a floor plan, marks two points, and wants the distance b
 
 **The requirements are incomplete.** The user can select the image and mark two points. The app can calculate the distance between them in pixels.
 
-**First blocked step.** To convert pixels to meters, the app needs a scale. The same 120 pixels could represent 2 m or 6 m. The image alone cannot distinguish the two.
+**The user journey breaks down at the conversion to meters.** The same 120 pixels could represent 2 m or 6 m. The image alone cannot distinguish the two.
 
 **Question for the author.** How will the user or app obtain the scale of this particular plan? If the user supplies it, what known distance can they enter, and at which step?
 

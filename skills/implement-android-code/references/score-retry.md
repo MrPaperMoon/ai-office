@@ -1,4 +1,4 @@
-# Retrying a score submission after a lost response
+# Resubmitting an exercise score
 
 In this practice app, each completed attempt has a unique number. The scoreboard may have recorded the score even if the app never received the response. Retrying must confirm that submission without counting it twice. Two distinct attempts must count separately even if they earn the same score.
 
@@ -30,7 +30,7 @@ class ScoreRepository(private val scores: Scores, private val board: Board) {
 
 If the local read fails, the repository never calls the scoreboard. If the acknowledgment is lost or the local write fails after the server accepts the score, the next call uses the original attempt number. Scoring belongs to the practice app’s business logic. The repository coordinates the local store and the remote scoreboard.
 
-## How to reproduce a lost response
+## Simulating a lost response
 
 In a demo session, submit eight points for attempt 17. Let the scoreboard commit the write, then drop the response. A connection failure before the write exercises a different failure mode.
 

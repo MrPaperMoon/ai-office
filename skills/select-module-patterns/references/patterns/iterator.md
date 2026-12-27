@@ -4,9 +4,9 @@
 
 An iterator tracks a position in a collection and provides a standard way to retrieve the next element. The collection creates independent iterators on request.
 
-**Participants.** The archive stores the entries. Each iterator over the archive keeps its own cursor.
+**Participants.** The archive stores the entries. Each request for an iterator creates a cursor with its own position.
 
-Two readers open the same archive. The first reads entry A and advances to B. The second can still start at A because advancing one cursor leaves the other untouched.
+An archive contains several entries. Each reader needs a separate cursor to resume from its current position independently of other readers.
 
 **Benefit.** Callers use the same iteration protocol without sharing a mutable index.
 

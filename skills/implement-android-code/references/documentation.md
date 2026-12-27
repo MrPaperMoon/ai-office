@@ -1,17 +1,17 @@
-# Writing a feature guide and delivering the API reference
+# Feature guide and API reference
 
-Deliver the generated Dokka API reference as a [ZIP file](feature-workflow.md#deliverables) so readers can open it without building the project. Keep the guide, KDoc source, and screenshots in the repository and embed the screenshots in the project README. Respect requests limited to analysis, requirements, or design. For a small change, update only the affected material. When a screen changes, update its screenshot in both the project README and the guide.
+The ZIP archive of the Dokka API reference is a [product deliverable](feature-workflow.md#deliverables) that readers can open without building the project. Keep the guide, KDoc source, and screenshots in the repository and embed the screenshots in the project README. Respect requests limited to analysis, requirements, or design. For a small change, update only the affected material. When a screen changes, update its screenshot in both the project README and the guide.
 
 Reuse a verified reference when the API, KDoc, and examples are unchanged. Rebuild it when a documented contract, KDoc comment, or example changes, or when there is no ready-to-use archive at handoff.
 
-## Organize the guide around the reader’s task
+## The reader’s journey
 
 Use the [MDN WebRTC API documentation](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API) as a model for the structure. Give readers a short overview in the README and organize links by task. For a small feature, the following sections can fit on [one page](../assets/feature-template.md).
 
 - **Concepts and use cases.** Identify the reader, their goal, any prerequisites, and how they will recognize success. Introduce terms using actual values from the example.
-- **Walkthrough.** Show the input, the steps or a working API call, the observable result, and an important limitation. If the operation is rejected, explain what remains intact and how to continue. Place illustrations beside the corresponding steps.
+- **How to complete the task.** Show the input, the steps or a working API call, the observable result, and an important limitation. If the operation is rejected, explain what remains intact and how to continue. Place illustrations beside the corresponding steps.
 - **API reference.** Group operations by purpose. Summarize what each guarantees and link to the contract in KDoc. Explain how to obtain the archive, open the index, and find the relevant module, package, and symbol.
-- **Related material.** Link to examples, criteria, pseudocode, related operations, and platform constraints where they help the reader. Leave agent activity logs out of the guide.
+- **Related resources.** Link to examples, criteria, pseudocode, related operations, and platform constraints where they help the reader. Leave agent activity logs out of the guide.
 
 ## Screenshots
 
@@ -25,7 +25,7 @@ Write [KDoc](https://kotlinlang.org/docs/kotlin-doc.html) in the source for each
 
 Link to types with `[Type]`. Use `@param` and `@property` to explain the meaning of values, `@return` to describe outcomes, and `@throws` for exceptions the code actually throws. Avoid repeating the signature or adding empty tags. Show a working call to the main operation and its result. For `@sample`, use the function’s fully qualified name and add its directory to the appropriate Dokka source set with `samples.from(...)`. Build and run the sample. For a short call, a verified Kotlin snippet is enough.
 
-## Build and deliver the Dokka reference
+## Building and delivering the Dokka reference
 
 1. Locate the documentation task, modules, source sets, and output directory. If the project has no documentation generator, configure [Dokka](https://kotlinlang.org/docs/dokka-introduction.html). Choose a compatible version using the [Gradle plugin documentation](https://kotlinlang.org/docs/dokka-gradle.html) and the project’s conventions. In v2 mode, apply `org.jetbrains.dokka` to each module you document. For an aggregated reference, also apply the plugin to the aggregator module and add dependencies such as `dokka(project(":core"))` there. Check the required KMP targets and Android variants. Keep API visibility unchanged.
 2. Run the project’s documentation task through the Gradle Wrapper. If the project has no wrapper, use a compatible local installation of `gradle` and record the version and command you verified. For HTML in v2 mode, use `./gradlew :dokkaGeneratePublicationHtml` or, for a single module, `./gradlew :core:dokkaGeneratePublicationHtml`. On Windows, use `.\gradlew.bat`. The default output directory is `build/dokka/html` in the module that generates the publication. Confirm the actual path, review warnings, and check that the latest descriptions appear in the generated pages.

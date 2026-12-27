@@ -4,9 +4,9 @@
 
 An adapter implements the interface a caller expects and translates between that interface and an existing implementation.
 
-**Participants.** The scheduler reads delays in milliseconds through a port. A device driver reports whole seconds. The adapter implements the port and handles the unit conversion.
+**Participants.** The scheduler uses a port that reports delays in milliseconds. The adapter reads the delay from a driver and converts the units.
 
-The driver returns a delay of three seconds. The adapter calls the driver, multiplies the result by 1,000, and returns 3,000 milliseconds to the scheduler.
+The scheduler’s port expects milliseconds, but the driver returns whole seconds. The adapter implements the port by calling the driver and converting the result to milliseconds.
 
 **Benefit.** You can replace the driver without changing the scheduler’s contract.
 

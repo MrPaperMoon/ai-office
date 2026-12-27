@@ -1,4 +1,4 @@
-# Module architecture for [application or change]
+# Module structure — [application or change]
 
 **Design inputs.** [Goal, link to the requirements, existing modules, and constraints. Mark assumptions.]
 
@@ -30,13 +30,13 @@
 |---|---|---|---|
 | [User, OS, or client] | [Screen, service, controller, or event handler] | [Handler] | [Outcome] |
 
-**Dependency wiring.** [Which component owns this flow and manages the lifetimes of its dependencies? Where does the composition root pass concrete implementations to consumers?]
+**Object composition.** [Which component owns this flow and manages the lifetimes of its dependencies? Where does the composition root pass concrete implementations to consumers?]
 
 **Entry point responsibility.** [Which changes require edits to the app shell? Which module changes when you swap the transport or storage implementation without changing the contract?]
 
-**Direct dependencies.** [For every outgoing edge from the app shell and composition root, identify the imported type and where the code uses it. Separately, name the feature or external client that consumes the result.]
+**Checking direct dependencies.** [For every outgoing edge from the app shell and composition root, identify the imported type and where the code uses it. Separately, name the feature or external client that consumes the result.]
 
-| Criterion, UI field, or API response | Where the value originates and where the app reads it | Read path | Who updates the value and how the consumer observes it |
+| Criterion, UI field, or API response | Where the value originates and where the app reads it | Read path to the source | Who updates the value and how the consumer observes it |
 |---|---|---|---|
 | [Field] | [SDK, database, cache, or session memory] | [Specific methods] | [Event, subscription, or response] |
 
@@ -48,7 +48,7 @@
 
 ## Build dependency graph
 
-[Draw concentric rings for entities, use cases and ports, presentation and data access, then platform code and dependency wiring. Place the modules and packages on the diagram. Label each direct dependency A → B with the contract A imports from B. Where dependencies are inverted, show the port, its implementation, and where the implementation is bound.]
+[Draw concentric rings for entities, use cases and ports, presentation and data access, then platform code and dependency wiring. Place the modules and packages on the diagram. Label each direct dependency A → B with the contract A imports from B. For calls that use dependency inversion, show the binding as port → implementation → composition root.]
 
 | Shared module / contract D | Two paths from A via independent branches | Compatibility and binding in this build |
 |---|---|---|
@@ -60,6 +60,6 @@
 |---|---|---|---|
 | [C…] | [Event] | [Component] | [Verification level, input, and expected outcome] |
 
-**Impact of replacing an implementation.** [Which technical detail can change without altering its contract? List the modules that would need edits and explain why.]
+**Localizing the impact of a change.** [Which technical detail can change without altering its contract? List the modules that would need edits and explain why.]
 
 **Open decisions.** [Question from the requirements, affected handler or contract, and the part of the scenario that can already be verified.]

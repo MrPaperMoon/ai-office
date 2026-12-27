@@ -1,8 +1,8 @@
-# Choosing a client-server interaction model
+# How to choose a client-server interaction model
 
 In all of these models the app initiates communication, so the device needs no publicly reachable address. Choose a model based on how long the user needs updates, which side produces new data, and how much delay the user can tolerate.
 
-## When request-response works
+## When are individual responses enough?
 
 | Model | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
@@ -13,7 +13,7 @@ In all of these models the app initiates communication, so the device needs no p
 
 In [long polling](https://www.rfc-editor.org/rfc/rfc6202.html#section-2), an update can occur after one response and before the next request. If the server only waits for a future event, the UI can stay stale indefinitely. For a current-state view, let the client send its last known version and have the server respond immediately if that version is out of date.
 
-## When to stream updates
+## When do you need a stream?
 
 | Model | When to use it | Benefits | Costs and limitations |
 |---|---|---|---|
@@ -21,6 +21,6 @@ In [long polling](https://www.rfc-editor.org/rfc/rfc6202.html#section-2), an upd
 | Client streaming | The device sends a sequence of readings and the user needs a single aggregate result | The server can process readings as they arrive. The client need not buffer the entire set in memory | A single final response cannot provide intermediate results for individual readings |
 | Bidirectional streaming | Both sides send messages independently, as in speech recognition with partial transcripts | The user sees the transcript take shape while still speaking | The protocol must correlate each response with the right segment of input and define how each side signals the end of its stream |
 
-**Initial state on subscription.** An event feed may only need events that occur after the client subscribes. A scoreboard must also show the current score, even if neither team scores again. One option is to send the score as the first message. Specify this behavior in the [streaming method’s contract](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition).
+**What users see when they open the screen.** An event feed may only need events that occur after the client subscribes. A scoreboard must also show the current score, even if neither team scores again. One option is to send the score as the first message. Specify this behavior in the [streaming method’s contract](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition).
 
 If the UI observes a local database table, it sees an update from another device only after the client writes it to that table. A message containing the full value can be persisted immediately. An invalidation event tells the client to [fetch fresh data](client-cache.md) without supplying the replacement value.

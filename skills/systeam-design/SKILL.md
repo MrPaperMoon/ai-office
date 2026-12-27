@@ -3,7 +3,7 @@ name: systeam-design
 description: Design Android and KMP module boundaries, integrate a feature from its requirements, and document the architecture in project and module READMEs. Use Clean Architecture to identify who owns each contract, map build dependencies, and define the responsibilities of the app entry point. For client-server features, choose an interaction model, protocol, and on-device caching strategy.
 ---
 
-# Designing a modular application
+# Designing the module structure
 
 As the architect or technical lead, decide where to draw module boundaries so the team can implement the agreed behavior. If a missing step in the user journey requires clarification, defer only the design choices that depend on that step. Keep any design decisions that still hold for independent flows.
 
@@ -11,26 +11,26 @@ When using the plugin, follow the [team workflow](../implement-android-code/refe
 
 Start with the product goal, acceptance criteria, user journey, and Given / When / Then scenarios. Preserve their identifiers. In an existing project, check the proposed architecture against the build files, imports across modules, entry points, and dependency wiring. Distinguish modules you can reuse unchanged, modules you need to modify, and modules you propose adding. When only a specification exists, label the diagram as a proposal.
 
-## Identify features from end-to-end scenarios
+## Identify features from the required behavior
 
 Trace each scenario from its trigger to the result a user or caller can observe. Group related steps by responsibility. For a UI feature, identify the user action, the state the screen displays, and the operation it invokes. For a feature implemented entirely in business logic, describe the rule, inputs, outputs, and trigger. A screen, a system event handler, and a background job may all use the same business logic. Reference that feature from each relevant entry point.
 
 Use the Given step to identify the data needed to make the decision and where it comes from. For each piece of state, specify who owns it, which components can read or update it, how long it must survive, and which API exposes it. Use When and Then to identify event handlers. For each one, document the triggering event, decision or transformation, observable result or side effect, and responsible component. A tap and a keyboard selection, for example, can invoke the same operation through different entry points.
 
-## Assign responsibilities and define module boundaries
+## Assign owners and define module boundaries
 
 Clean Architecture isolates business rules from the UI, network transport, and persistence. Start with the user journey and identify the component responsible for each decision. For each boundary, name a change that could stay on one side of it. Apply the dependency rule by checking which types the inner layers reference. Use the modules’ responsibilities to decide whether to extract an interface or a use case class and which module should own it.
 
-- **Entities and domain logic.** Define domain types, invariants, and the use cases that apply the rules. Where a boundary needs a port, express its API in terms of operations and types available to the consumer. Verify the rule with controlled inputs, independently of the UI and infrastructure.
+- **Entity / domain.** Define domain types, invariants, and the use cases that apply the rules. Where a boundary needs a port, express its API in terms of operations and types available to the consumer. Verify the rule with controlled inputs, independently of the UI and infrastructure.
 - **Data and external systems.** Identify the component implementing each port and explain its role. An event handler receives SDK callbacks, a client fetches a reading from a station, and a repository reads and writes through a DAO. Specify the source of truth and where external data is mapped to domain types.
 - **Presentation.** Show how the screen and its state holder invoke domain operations and map their results to UI state. Follow the project’s conventions for handling UI events.
 - **Modules and packages.** Document the path, responsibility, public API, and direct consumers of each module or package. A logical layer can live in a package within a module. Introduce a separate build module when it serves a concrete need, such as testing a rule without infrastructure or sharing an implementation across features.
 
-## What belongs in the application entry point?
+## Check the responsibility of the entry point
 
 State the single responsibility of the app’s entry module (SRP). Test the boundary by asking which code changes when the app starts on a different screen and which code changes when the database schema changes. If a migration requires editing the entry point even though the storage contract is unchanged, trace the direct dependency and move the work to the module responsible for storage or session setup. Justify each outgoing dependency with a call the app shell needs to make. Check the dependency inversion principle (DIP) on the graph by locating the module that declares each port and the composition root that binds its implementation.
 
-When naming a design pattern in the diagram, check its intent against the bundled reference. Describe the problem and identify the participating types in this project, then link to the relevant catalog entry. For example, an Adapter translates an SDK interface into the interface the caller expects. If a component simply acts as a controller, handler, or store, describe that role. [Pattern catalog](../select-module-patterns/references/patterns/catalog.md) · [Adapter](../select-module-patterns/references/patterns/adapter.md)
+When naming a design pattern in the diagram, check its intent against the bundled reference. Describe the problem and identify the participating types in this project, then link to the relevant catalog entry. For example, an Adapter translates an SDK interface into the interface the caller expects. If a component simply acts as a controller, handler, or store, describe that role. [Local pattern catalog](../select-module-patterns/references/patterns/catalog.md) · [Adapter](../select-module-patterns/references/patterns/adapter.md)
 
 ## Trace reads and writes across boundaries
 
@@ -38,7 +38,7 @@ For each field on a screen, API response, or outbound event, trace the value bac
 
 For each write, start with the trigger in the UI, a REST request, an SDK event, or a call from another service. Trace the command through the component that applies the business rule, across the relevant API, and down to the code that persists the result. Name the store and say when readers can observe the write. Include internal writes such as cache fills, catalog updates, and changes applied in response to network events. For in-memory state, specify its owner and lifetime. For cached data, distinguish the authoritative source, the locally stored representation, and the source the consumer actually reads. The domain entity computes the new value. The data layer persists it through a data source.
 
-## Choose a client-server interaction and caching strategy
+## Choose a client-server interaction model and a read strategy
 
 The architect makes these decisions per operation. Consult the reference that matches the design question.
 
@@ -48,7 +48,7 @@ The architect makes these decisions per operation. Consult the reference that ma
 
 For a request limited to one of these decisions, compare the trade-offs of the viable options using the user’s scenario. Explain which change in requirements or operating conditions would make you choose differently.
 
-## Map entry points and dependencies
+## Identify entry points and build the dependency graph
 
 For each external trigger, trace the initiating actor or system, the first application component to receive the event, the handler it invokes, and the resulting effect. Choose where to wire dependencies based on which component owns the use case and how long each dependency must live. A self-contained feature can hide its wiring behind its public entry point. A session shared across features may need its own lifecycle owner. Check whether an event handler must outlive the screen that started the operation.
 

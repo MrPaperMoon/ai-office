@@ -6,7 +6,7 @@ A creator defines the steps of an operation and delegates object creation to an 
 
 **Participants.** The report exporter defines the export workflow. Its factory method creates a heading formatter. The Markdown exporter supplies a formatter that prefixes the title with Markdown heading syntax.
 
-When exporting a report titled “Notes”, the exporter asks the formatter chosen for that document format to render the heading. The rest of the export process stays the same.
+When exporting a report, the exporter needs a heading in the format of the selected document.
 
 **Benefit.** You can support a new document format without rewriting the export workflow.
 

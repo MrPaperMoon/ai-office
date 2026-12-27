@@ -1,8 +1,8 @@
-# Designing the modules of an Android mesh server
+# Android mesh server modules
 
 [Criteria C1–C4](../../define-business-requirements/references/android-mesh-server.md) trace a single client request across three phones. All three run the same app and offer the same set of handlers. Each node has its own database. In the “+” form, the user configures an instance of a built-in service.
 
-## How the phones handle a request
+## What happens between the phones?
 
 ```mermaid
 sequenceDiagram
@@ -24,7 +24,7 @@ sequenceDiagram
 
 A handles the incoming HTTP request and asks B for the book details over Nearby. B makes a separate call to C for the shelf number and correlates the reply with the original request. The A ↔ B and B ↔ C connections are sufficient. Testing whether nodes can forward arbitrary packets would require a separate transport scenario.
 
-## Module dependencies within one APK
+## How a single APK is built
 
 Each arrow points from the module that imports a type to the module that defines it. The nested groups represent the rings of Clean Architecture. This is one possible way to divide the app into modules.
 
@@ -79,29 +79,29 @@ In `:app`, open a session with `MeshRuntime.open` and wire up two navigation des
 
 The session owner in `:mesh:runtime` creates the store and the communication channel for this device. It constructs the repositories and use cases and passes them to the factories for the two feature entry points. Each ViewModel lives until its screen closes. The session keeps receiving events even when the editor is closed. When the device becomes the gateway, the session owner starts `RestGateway` with an instance of `PublicApi`.
 
-| Consumer | Entry point and expected result |
+| Consumer | Input and expected result |
 | --- | --- |
 | Network screen | Observes the current session’s peers and their roles via `ObserveNetwork`. Calls `SelectGateway` to designate a gateway |
 | Service editor | Calls `ReadDefinition` with the service key. Once the user confirms the changes, the editor passes the new settings to `PublishService` |
 | HTTP client | Calls a route on the gateway. `PublicApi` checks whether the operation is public before contacting the node that handles it |
 
-## Port owners and implementations
+## Who defines the ports and who implements them?
 
-| Module that defines the port | Contract and implementation | How the session uses the binding |
+| Owner | Contract and implementation | Binding at session creation |
 | --- | --- | --- |
-| `:application:network` | `MeshNetworkRepository` implements `NetworkRepository` | Observing the network and selecting a gateway use the same view of connection state |
-| `:application:services` | `MeshServiceRepository` implements `ServiceRepository`. `MeshPeerCalls` implements `PeerCalls` | The editor, local service, and REST API share one catalog per node and apply the same visibility rules |
-| `:data:mesh` | `NearbyLink` implements `MeshLink` and `RoomMeshStore` implements `MeshStore` | Both repositories share the transport and database. The transport adapter encapsulates the SDK types and the store hides the DAO |
+| `:application:network` | `NetworkRepository` is implemented by `MeshNetworkRepository` | Network observation and gateway selection use the same view of connection state |
+| `:application:services` | `ServiceRepository` is implemented by `MeshServiceRepository`. The `PeerCalls` port is implemented by `MeshPeerCalls` | The editor, local service, and REST API share one catalog per node and apply the same visibility rules |
+| `:data:mesh` | `MeshLink` is bound to `NearbyLink` and `MeshStore` to `RoomMeshStore` | Both repositories share the transport and database. The transport adapter encapsulates the SDK types and the store hides the DAO |
 
 At session startup, a handler subscribes to connection events. It distinguishes peer status changes, operation announcements, and calls to published services. Replies to incoming calls travel over the same transport and carry the request ID. The peer ID alone cannot distinguish concurrent requests from the same node.
 
-## Reads and writes by key
+## Writes and reads by key
 
-### C1. Discover peers and select a gateway
+### C1. Peer discovery and gateway selection
 
 - **Write.** The Nearby adapter converts a callback into an event on `MeshLink.events`. The network repository calls `MeshStore.upsertPeer` with the key `(sessionId, nodeId)`. The DAO writes the new status. Discovery and connection confirmation arrive as separate events.
 - **Read.** Through `ObserveNetwork` and `NetworkRepository.observePeers`, the screen subscribes to `MeshStore.observePeers(sessionId)`. Room emits an initial snapshot and subsequent updates. A peer listed in a previous session may no longer be connected.
-- **Gateway selection.** `SelectGateway` calls `NetworkRepository.selectGateway`. The repository persists the selection via `MeshStore.setGateway` and broadcasts it to the other peers. Each recipient updates its local view. Once all three phones have received the update, they should identify the same gateway and A should be serving REST requests.
+- **Role assignment.** `SelectGateway` calls `NetworkRepository.selectGateway`. The repository persists the selection via `MeshStore.setGateway` and broadcasts it to the other peers. Each recipient updates its local view. Once all three phones have received the update, they should identify the same gateway and A should be serving REST requests.
 
 ### C2. The “+” form and route registration
 
@@ -118,9 +118,9 @@ To check C3, have the record owner on C change the shelf number from 3 to 5. The
 
 To check C4, request a shelf number from outside the network. The gateway must reject the request before calling C. The public book details route still works for the same key. Keeping the record fixed and changing only the entry point isolates the visibility check from the question of whether the record exists.
 
-## Verify dependencies that form a diamond
+## Checking for diamond dependencies
 
-| Two paths from the same module | Shared dependency | What to check |
+| Where the two paths start | Where they converge | What to check |
 | --- | --- | --- |
 | Runtime → network screen and runtime → data | `:application:network` | Both paths use the same observation port and the same store for peer status within the session |
 | Runtime → REST and runtime → data | `:application:services` | The facade applies the same access rules as the service handlers |

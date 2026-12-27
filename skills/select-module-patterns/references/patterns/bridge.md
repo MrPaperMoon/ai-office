@@ -4,9 +4,9 @@
 
 A Bridge separates an abstraction from its implementation. The abstraction holds a reference to the implementation through an interface, so the two can evolve independently.
 
-**Participants.** A notice determines the message content, including whether to mark it urgent. A delivery channel decides where the message goes.
+**Participants.** Regular and urgent notices determine the message content. The channel determines how the message is delivered.
 
-The same urgent notice can appear on screen or go to a log. The notice receives a channel through a common interface, so choosing the format is independent of choosing the destination.
+The notice format (regular or urgent) and the delivery channel (screen or log) can vary independently. Each notice receives its channel through a common interface.
 
 **Benefit.** You can add a delivery channel without creating a subclass for every notice format.
 

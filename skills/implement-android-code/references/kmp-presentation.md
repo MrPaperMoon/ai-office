@@ -1,10 +1,10 @@
-# Sharing state transitions across native ViewModels with Kotlin Multiplatform
+# Shared state transitions and native ViewModels
 
 When adding a second platform to an app, identify which decisions must be the same on both platforms. Trace a local edit, a request and its response, and what happens when the user leaves the screen. Separate the rules for changing state from how each platform observes it and manages subscriptions.
 
 If both platforms already share a state owner that meets the requirements, keep it. The design below is for apps that need native ViewModels but share transition rules and the code that runs operations in KMP. For a single screen, trace just that screen’s event flow. For an app-wide change, also inspect state at the root of the app, shared use cases, the dependency graph, factories, and tests.
 
-## Decide what belongs on each platform
+## The platform boundary
 
 - Keep plain state models, input events, results, effects, reducers, and actors in `commonMain`. You should be able to test state transitions without Android, SwiftUI, or a real ViewModel.
 - The native ViewModel owns the observable state and the lifetime of work scoped to the screen. Inject the Actor using the project’s existing DI mechanism. Create a Reducer with access to the ViewModel’s state and coroutine scope, then forward each event in a single call. The Reducer validates the event and decides whether to start work. It is fine to repeat these few lines of setup on the second platform.
@@ -13,7 +13,7 @@ If both platforms already share a state owner that meets the requirements, keep 
 - On Android, keep a `MutableStateFlow` in the ViewModel, expose it as a read-only `StateFlow`, and run screen work in `viewModelScope`. In SwiftUI, a property on a native `@Observable` model can serve the same purpose, with mutations isolated to the main actor. Verify synchronous reads, writes, and cancellation on the platform itself. Compiling Kotlin alone does not establish that the Swift bridge works.
 - Move lifecycle and SavedState dependencies, native factories, and adapters with the code that uses them. Check the shared module’s dependencies again after moving the last consumer. A few repeated lines of setup do not justify introducing a shared ViewModel base class.
 
-## Follow one event from the UI back to the UI
+## How an event flows through the system
 
 `View → ViewModel → Reducer → [Actor → Reducer] → ViewModel state → View`
 
@@ -24,7 +24,7 @@ If both platforms already share a state owner that meets the requirements, keep 
 
 Watch for work started indirectly from a result handler. If a request depends on a resource becoming ready, wait inside that request’s flow. The wait and the operation then share a lifetime, so canceling the request also cancels the wait. The screen can observe the same resource through an independent subscription. Do not keep a pending command, callback, or `CompletableDeferred` in the reducer to release a waiting request from `onResult`.
 
-### Give the reducer typed access to state
+### Access to state
 
 Keep state access generic over the state type. Use separate marker interfaces for inputs and results. If the platforms already send a common `Event`, keep that entry point and one `Actor` contract for the different requests. Check the event type in the reducer. Repeat that check in the Actor only to select the operation or enforce the Actor’s own contract. Add a type parameter only when it prevents a caller from making an invalid call. Put each independent contract in its own file.
 
@@ -69,11 +69,11 @@ internal fun <S> MutableStateFlow<S>.updateIf(
 }
 ```
 
-### Event ordering, backpressure, and cancellation
+### Event ordering, load management, and cancellation
 
 Replacing a snapshot atomically does not determine the order in which different events are handled. If the state owner already runs transitions one at a time, use that mechanism. Otherwise, when concurrent inputs and results require ordering, serialize the short state transitions in the reducer. A long-lived subscription must leave the reducer free to accept new input.
 
-| Requirement | How to handle it |
+| Operation characteristic | How to choose a handling strategy |
 |---|---|
 | A second request is forbidden while the first is in flight | Mark the operation as busy with `updateIf`. Call `act` only if the update succeeds. Check that the user can try again after a failure. |
 | The user can keep typing | Send a snapshot, match the response to the submitted revision, and preserve edits made since submission. |
@@ -127,19 +127,19 @@ abstract class EventReducer<S>(
 
 Queue the input before changing state. In diagnostics, distinguish a full queue from a closed one and omit the event payload. Once an operation has been accepted, use `send` to wait for room to deliver its result. Dropping that result could leave the screen stuck in a loading state. Canceling the owner stops collection and cancels suspended senders. When a new request supersedes an older one, call `collectResults` directly inside `collectLatest`. Calling `act` there would launch work in a separate scope, so canceling the previous collection would no longer cancel that work.
 
-### Choose when to refresh
+### Refreshing data
 
 Creating a model, showing a screen, gaining a subscriber, and receiving a refresh request from the user are distinct events. They occur for different reasons and at different rates. Choose refresh triggers based on the required freshness and the cost of a request. For a one-time refresh, send an event and make one request. For a live subscription, define when to start and stop observing. For polling, justify the need, specify the interval, and define a stopping condition. Subscriber count alone cannot answer these questions.
 
 Check what the user sees before the first response, after an empty response, during a refresh, and on failure. Trace what happens to data already on screen when several triggers overlap. The initial value of a flow alone tells you little about what the UI actually displays.
 
-### Handle failures
+### Errors
 
 Handle expected failures where the operation runs. Propagate coroutine cancellation and fatal errors. Pass the original exception and a lazy message of type `() -> String` all the way to the logger. If the result handler needs the cause, keep that same exception instance in the internal result. Expose only a safe error category in observable state.
 
 Two features can perform the same operation through different platform implementations. When the input, error handling, and result are identical, extract that logic into a shared handler that depends on a contract. Each screen still decides when the action is available and how to display feedback.
 
-## Test the boundary between shared and native code
+## Verifying the platform boundary
 
 Send events through the public entry point and use an Actor you can control in the test. Exercise a local action that starts no work, the agreed policy for repeated requests, a request that emits several results, and a separate operation while a subscription is active. Force an atomic update to retry. If the condition still holds on retry, the operation must start exactly once. If it no longer holds, the operation must never start. For a bounded queue, check ordering, overflow, delivery of a waiting result when capacity becomes available, and cancellation of the owner.
 

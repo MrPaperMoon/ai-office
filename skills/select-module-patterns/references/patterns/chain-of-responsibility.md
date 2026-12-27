@@ -6,7 +6,7 @@ A request passes through a configurable sequence of handlers. Each handler can r
 
 **Participants.** One handler checks the length of a note and another checks for an empty string. Each forwards the text only if its check passes. The final handler accepts the note.
 
-Before sending a note, the app runs the checks in order. An empty string passes the length limit of ten characters but fails the next check. The final handler never sees it.
+Before a note is sent, a series of rules checks its text in order. Each handler can reject the request or pass it to the next handler.
 
 **Benefit.** You can choose and order the checks when assembling the chain and test which check rejects a request first.
 

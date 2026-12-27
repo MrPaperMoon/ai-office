@@ -6,7 +6,7 @@ A facade exposes a higher-level operation and coordinates the calls to the under
 
 **Participants.** The publisher coordinates three clients. One allocates an upload URL, one uploads the clip, and the third confirms publication.
 
-The app makes a single `publish` call. The facade obtains the upload target, sends the clip to that target, and passes the upload receipt to the catalog for confirmation.
+Publishing a clip requires obtaining an upload URL, sending the clip, and confirming the upload. The facade exposes a single operation called publish to the app.
 
 **Benefit.** Callers can publish a clip without knowing the sequence of calls or the data formats of the three clients.
 

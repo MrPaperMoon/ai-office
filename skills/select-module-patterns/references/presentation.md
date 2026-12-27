@@ -1,13 +1,13 @@
-# Choosing a presentation pattern
+# Presentation layer — pattern selection criteria
 
-## Trace an event through the screen
+## How to choose
 
 1. Start with a confirmed acceptance criterion. Identify the event sources, who owns each piece of state, which transitions depend on event order, and what must survive screen recreation. Find out where dependencies are created and how long they and their subscriptions live.
 2. Consider keeping state local to the screen, using unidirectional data flow (UDF) with a state holder, or adopting MVVM or MVI. In this guide, use MVC and MVP only to describe existing code.
 3. Compare the trade-offs using a scenario from the requirements. Count the state owners, contracts, transitions, and subscriptions you would need to coordinate. If several designs meet the requirements and none has a clear advantage, choose the simpler one. If the simplest design fails an acceptance criterion, show the sequence of events that justifies a more complex approach.
 4. Name your choice and its closest viable alternative. Explain what you gain and what it costs. Trace an event through to the next state and describe how to verify the result.
 
-## Compare the options
+## Overview of the options
 
 | Approach | Benefits | Costs and limitations | What it adds |
 |---|---|---|---|
@@ -22,10 +22,10 @@ A screen can manage a local flag that shows or hides a hint. If an input field a
 
 When analyzing existing MVC code, use [Observer](patterns/observer.md) if the model notifies multiple views of changes.
 
-## When to use a reducer
+## When is a reducer needed to keep state in sync?
 
 When user input overlaps a load, a cache update, or a background event, identify which fields of `ViewState` must change together. On a cart screen, the delivery address, total, and recalculation status must all refer to the same cart version. Change the address and let the calculation for the previous address finish last. Verify that the screen never presents the old total as the price for the new address.
 
 Send UI events and asynchronous results to one state owner. For each event, the owner applies `current state + event → new ViewState` and publishes all related fields in a single snapshot. The reducer computes the next state. The event handler processes events one at a time. A version or request ID check tells you whether a response still applies. If a single late response is the only risk, cancellation or an ID check in the ViewModel may suffice. A reducer earns its place when several transitions interact and it is easier to express and test their rules together. [Reducer example with multiple event streams](https://hannesdorfmann.com/android/mosby3-mvi-3/)
 
-If event order affects a business invariant that spans more than one screen, consider `actor + use_cases` as described in the [domain guide](domain.md). The actor coordinates changes to shared business state. The reducer keeps the fields shown on screen consistent. If you need both, specify what to verify in the business state and what the user should see.
+If event order affects a business invariant that spans more than one screen, consider `actor + use_cases` as described in the [domain layer guidelines](domain.md). The actor coordinates changes to shared business state. The reducer keeps the fields shown on screen consistent. If you need both, specify what to verify in the business state and what the user should see.

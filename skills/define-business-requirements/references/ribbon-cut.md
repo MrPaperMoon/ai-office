@@ -1,4 +1,4 @@
-# Scoping an MVP for a ribbon cutting calculator
+# How to scope the first version of a cutting calculator
 
 A workshop wants to know how many equal pieces it can cut from a roll of ribbon. The full product could select rolls, track offcuts, and calculate costs. The immediate need is simpler. Enter the roll length and the desired piece length to see how many pieces one roll yields.
 

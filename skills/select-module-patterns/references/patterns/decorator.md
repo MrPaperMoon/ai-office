@@ -6,7 +6,7 @@ A decorator implements the same interface as the component it wraps and adds beh
 
 **Participants.** A counting reader wraps the document reader. On each call it increments a counter and then delegates the read.
 
-A caller requests document “A” through the usual reader interface. The wrapper counts the call and returns the underlying reader’s result.
+The document reader gains a new behavior, counting how many times it is called. The wrapper and the original reader implement the same read interface.
 
 **Benefit.** You can add the counter at the composition root and combine it with other wrappers.
 

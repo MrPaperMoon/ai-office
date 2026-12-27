@@ -1,4 +1,4 @@
-# Painting a cell and its mirror image
+# A mirror stroke in a mosaic
 
 In this exercise, an artist paints a strip of five cells. They want to create a symmetrical pattern with a single tap. Some cells are locked to prevent changes.
 
@@ -23,8 +23,8 @@ Each check starts with a white strip. A dot represents a white cell and X repres
 | E3 | Cell 4 | 2 | `.....`, 0, message explaining that a cell is locked | C3 |
 | E4 | Cell 3 | 3 | `.....`, 0, message explaining that a cell is locked | C3 takes precedence over C2 |
 
-In E3, compare the entire strip before and after the tap. If you check only the locked cell, an implementation that incorrectly paints cell 2 would pass.
+To check E3, compare the entire strip before and after the tap. Checking only the locked cell would miss a stroke that painted the other half of the pair.
 
 ## What still needs clarification
 
-Suppose cell 2 already has the selected color and cell 4 is white. After the artist taps cell 2, both cells have the selected color. Should the counter show two cells targeted or one cell changed? The resulting colors are clear. Leave only the expected count for this case open until the user decides.
+Suppose cell 2 already has the selected color and cell 4 is white. Should the counter show two cells targeted or one cell changed? Which result does the artist need? The colors after the stroke are known either way. Until the user decides, leave only the expected count for this case open.

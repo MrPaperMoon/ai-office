@@ -42,7 +42,7 @@ FUNCTION decide(pinned, note)
 END FUNCTION
 ```
 
-3. The session saves the returned snapshot, passes the outcome to the [message function](../../notes/README.md#message-selection), and returns the snapshot and the message to the caller.
+3. The session saves the returned snapshot, passes the outcome to the [message function](../../notes/README.md#message), and returns the snapshot and the message to the caller.
 
 ```text
 FUNCTION message(outcome)
@@ -60,18 +60,18 @@ END FUNCTION
 
 [C2](../requirements.md#c2) requires the duplicate check to run first. Only an unpinned note reaches the capacity check, which distinguishes a full list ([C3](../requirements.md#c3)) from one with a free slot ([C1](../requirements.md#c1)). The E identifiers refer to rows in the [BDD table](../requirements.md#bdd-examples).
 
-## How the operations work together
+## Relationships between operations
 
-| Step | Who calls what | Required guarantee | How to verify it |
+| Step | Provider and type of relationship | What the command needs | How to verify it with an example |
 | --- | --- | --- | --- |
-| 1 and 3 | The [notes session](../../notes/README.md#notes-session) runs the command and owns the ordered list | Each call sees the previous result. Earlier snapshots remain immutable | E3 starts with C, A from E2. After E3, the snapshot returned by E2 still contains C, A |
-| 2 | The session calls the [pinning rule](../../notes/README.md#pinning-rule) | The rule returns both the resulting list and the outcome of this command | E5 and E6 leave the same list but return different outcomes |
-| 3 | The session calls the [message function](../../notes/README.md#message-selection) | The function maps the outcome to the exact message without inspecting the list again | E3 and E5 both leave C, A, B pinned but require different messages |
+| 1 and 3 | The [notes session](../../notes/README.md#notes-session) runs the command and owns the ordered list | Each call sees the previous result. Earlier snapshots remain immutable | After E2, the input to E3 is C, A. After E3, the snapshot returned by E2 still contains C, A |
+| 2 | The session calls the [pinning rule](../../notes/README.md#pinning-rule), which selects the branch to take | Both the resulting order and the reason for the decision | E5 and E6 leave the same list but return different outcomes |
+| 3 | The session calls the [message function](../../notes/README.md#message) | The function maps the outcome to the exact message without inspecting the list again | E3 and E5 both leave C, A, B pinned but require different messages |
 | 2 and 3 | The rule and the message function share the same [model types](../../notes/README.md#model-types) | The session forwards the outcome unchanged | In E5 the message function receives Repeat even though all slots are taken |
 
 All three operations live in the same module. The session calls both functions. They share an outcome type without calling each other or importing anything from another module.
 
-**Why return an outcome as well as a snapshot?** E3, E5, and E6 all leave C, A, B pinned. In E3 the user added B. In E5 they tried to pin A again. In E6 they tried to add D to a full list. A function that received only the final list would have identical inputs for three different messages. The rule therefore returns the outcome alongside the snapshot.
+**Why the operation needs an outcome.** E3, E5, and E6 all leave C, A, B pinned. Choosing the message from the final list alone would give the message function identical inputs in all three cases. Yet one command added a note, one repeated a pin, and one was rejected. The rule therefore returns the outcome alongside the ordered snapshot.
 
 ## Manual walkthrough
 
@@ -86,9 +86,9 @@ For each row, use only the Given and When columns in the [BDD table](../requirem
 | E5 | A is already second → Repeat | C, A, B | “Already pinned” | Match |
 | E6 | D is unpinned, 3 slots used → Full | C, A, B | “Pin limit reached” | Match |
 
-The proposed contracts cover all six examples. Follow E1 → E2 → E4 → E3 in a single session. E4 leaves C, A in place, so E3 appends B to that list. E5 and E6 then illustrate why the message function needs to distinguish Repeat from Full even when the list stays the same.
+The proposed contracts cover these examples. In the sequence E1 → E2 → E4 → E3, the session passes on the same list, C, A, after E4. In E5 and E6, the rule distinguishes two outcomes for the same final order, and the message function preserves that distinction in the text.
 
-## Isolating a bug in the pinning rule
+## A targeted fix
 
 Checking the limit first would leave the list in E5 in the correct order but display “Pin limit reached”. [C2](../requirements.md#c2) already tells us what to do when the note is pinned. Fix the order of the two checks and rerun E4 and E5 for duplicate pins and E6 for a new pin.
 

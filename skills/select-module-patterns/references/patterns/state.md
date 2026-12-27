@@ -4,9 +4,9 @@
 
 A context delegates each event to its current state object. That object decides how to respond and whether to transition to another state.
 
-**Participants.** The player receives button presses. The `Paused` and `Playing` states each define what the next press does.
+**Participants.** The player receives the button press. Paused and Playing each define the next state for that event.
 
-The player starts paused. Pressing the button once starts playback. Pressing it again pauses playback. The same event triggers a different action because the player has changed state.
+The same player button starts or pauses playback depending on the current state. Each state defines what happens when the user presses the button.
 
 **Benefit.** Each state defines its own transitions. You can verify them by replaying a sequence of events.
 

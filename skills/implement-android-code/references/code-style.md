@@ -1,6 +1,6 @@
 # Ordering Kotlin declarations and modifiers
 
-## Order of declarations in a class
+## Class structure
 
 After the class header and primary constructor, group declarations in the following order. Skip any groups that do not apply.
 

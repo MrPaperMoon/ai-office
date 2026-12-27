@@ -6,7 +6,7 @@ A template method fixes the order of the steps in an algorithm and lets subclass
 
 **Participants.** The importer prepares the input string. A concrete decoder determines how to format the result.
 
-Every note import trims leading and trailing whitespace before decoding the input. The tagged importer customizes only the decoding step, so the input “ A ” becomes “note/A”.
+Importing a note always starts by trimming leading and trailing whitespace, then decoding the value. The subclass defines only the decoding step.
 
 **Benefit.** You can verify the shared behavior and the order of the steps in one place.
 

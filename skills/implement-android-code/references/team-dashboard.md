@@ -1,6 +1,6 @@
 # AI Office for the Product Owner
 
-## Open the dashboard
+## How to open the dashboard
 
 Locate the project root using the current workspace and follow the [rules for storing the team chart locally](agent-team.md#save-the-team-chart-in-the-working-project). AI Office can display entries it recognizes in older logs without rewriting them. Confirm with the relevant managers which assignments are still active before marking them as such.
 
@@ -61,7 +61,7 @@ Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve earlier
 - Record each [task link](jira-flow.md#task-links) once, with its rationale. For `blocks`, specify the condition for removing the link. A dependency can block a single workflow transition while other work continues. Set the overall task status separately.
 - Give each new question a new ID. Offer at least two options and illustrate the consequences of each using the same example. If you have a screenshot, put it in `.codex-agents/previews/` and add `"image": "first.png"` to the option (PNG, up to 5 MB). Use a new filename when replacing an image.
 
-## Process a reply
+## How to process a reply
 
 Before resuming a task with an open question, read the current replies from the project.
 

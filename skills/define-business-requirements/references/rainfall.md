@@ -1,8 +1,8 @@
-# Refreshing rainfall readings by plot and date
+# An iteration focused on data refresh
 
 A gardener uses the app to check rainfall on a particular date. The data source publishes readings for each plot and sometimes corrects earlier measurements. Forecasts and watering recommendations are separate product discussions.
 
-## Scope of verification
+## What to verify
 
 For this iteration, the gardener selects a plot and a past date, then refreshes the reading. The screen shows the date and rainfall in millimeters. Switching plots must show the newly selected plot’s data. Forecasting and starting irrigation are out of scope.
 

@@ -1,6 +1,6 @@
-# Choosing, styling, and laying out UI components
+# UI components, styles, and screen layout
 
-## Find the guidelines for the toolkit in use
+## How to choose the right guidelines
 
 Identify the UI toolkit used by the screen you are changing. Check its imports, the module’s dependencies, and a similar screen in the project. A single KMP project can use Compose on Android and SwiftUI on iOS.
 
@@ -10,13 +10,13 @@ Identify the UI toolkit used by the screen you are changing. Check its imports, 
 
 If material.io only shows a prompt to enable JavaScript, open it in a browser or consult the toolkit’s official documentation for that component. A blank page tells you nothing about platform support.
 
-## Match the component to the interaction
+## Which component should you use?
 
 Complete the sentence “The user … and the app …”. A control labeled “button” in a mockup might execute a command, change a selection, or open another screen. Find the component family that fits the interaction in the [Material catalog](https://m3.material.io/components), then check how the project handles similar cases.
 
 Consider a control labeled “Notifications”. What changes when the user taps it? Use a `Switch` to turn notification delivery on or off, a clickable row to open notification settings, or a `FilterChip` to show only notifications in a mixed feed.
 
-| User goal | Material and Compose components | How to choose |
+| What should happen | What to look for in Material and Compose | What determines the choice |
 |---|---|---|
 | Create an item or confirm input | [Floating action button](https://m3.material.io/components/floating-action-button/overview), [buttons](https://m3.material.io/components/buttons/overview) | A floating Create action can remain visible as the list scrolls. A filled `Button` works well for Confirm when it submits a form. |
 | Select options | `RadioButton`, `Checkbox`, [FilterChip](https://developer.android.com/develop/ui/compose/components/chip) | Use radio buttons to choose one option from a group, checkboxes for independent items, and chips to filter results. |
@@ -25,7 +25,7 @@ Consider a control labeled “Notifications”. What changes when the user taps 
 | Report a result | [Snackbar](https://developer.android.com/develop/ui/compose/components/snackbar), [Dialog](https://developer.android.com/develop/ui/compose/components/dialog) | Use a Snackbar for a brief message with an undo option. Consider a dialog if the user must make a decision before continuing. |
 | Switch sections or move between steps | `NavigationBar`, `NavigationRail`, tabs, [progress indicator](https://m3.material.io/components/progress-indicators/overview) | Distinguish top-level navigation, switching between related views in a section, and progress through a single task. If users can jump to a step, give each destination its own accessible action. |
 
-### Read a component page with a specific action in mind
+### How to read a component page
 
 Suppose a wizard lets the user create a custom button. Work through the documentation for the wizard’s Confirm button, starting with what it does and ending with details you can verify.
 
@@ -38,7 +38,7 @@ Suppose a wizard lets the user create a custom button. Work through the document
 
 Reuse an existing project component that provides this behavior. If there is none, start with a [standard button](https://developer.android.com/develop/ui/compose/components/button). Use the library’s built-in handling of press, focus, and hover. Decide what a second tap should do given the effect of the first. Verify that the button looks and behaves consistently with whether the action is available.
 
-## Trace a color back to its source
+## Where to find a color in the project
 
 Check [Styles](https://m3.material.io/styles) for the relevant color, type, or shape role and [Customization](https://m3.material.io/foundations/customization) for what changes with the theme. A design token gives a style value a name. For example, a filled button uses the `primary` role for its background. Light and dark color schemes can assign different values to [the same role](https://m3.material.io/styles/color/system/overview).
 
@@ -48,7 +48,7 @@ First identify the button state and which part you are inspecting, such as the c
 2. **Theme.** For [Compose Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3), find the closest enclosing `MaterialTheme` or app theme. Trace `colorScheme` back to where the app selects a light, dark, or dynamic scheme and defines the role. Look in `Theme.kt`, `Color.kt`, the design system package, and its extensions. Trace `typography` and `shapes` the same way.
 3. **Android Views.** For [XML layouts and Views](https://developer.android.com/develop/ui/views/theming/themes), inspect the view’s attributes and style. If they reference `?attr/colorPrimary`, resolve it against the active theme, including local overrides. Check `values`, `values-night`, and color state lists in `res/color`. Searching for a hex value will miss dynamic colors.
 
-### Three places a color can come from
+### Three sources of color
 
 Identify where the color is set and which other elements a change there would affect.
 
@@ -62,7 +62,7 @@ Tap a gray button with the form incomplete. If the tap validates the form and re
 
 Check contrast too. A white label on `Color.Gray` (`#888888`) has a contrast ratio of about 3.54∶1. For regular 14 sp text, [Android recommends at least 4.5∶1](https://developer.android.com/guide/topics/ui/accessibility/apps). To improve legibility, choose a pair of colors with sufficient contrast for the enabled button and keep the text explaining the error.
 
-## Style a reusable component
+## How to style a simple component
 
 Keep the library defaults when the standard style fits. To change the same role across the app, update the theme and check other components that use it. For a distinct role such as a warning, first look for an existing pair of container and content colors. If needed, [extend the theme](https://developer.android.com/develop/ui/compose/designsystems/custom) with `warningContainer` and `onWarningContainer` and define both in every supported color scheme.
 
@@ -92,13 +92,13 @@ internal fun FormError(
 
 Put a shared component like this in its own file, such as `widget/FormError.kt`. The screen supplies the localized message, decides when to show it, and sets the spacing around the component. The component controls its own styling and [announces changes to the message](https://developer.android.com/develop/ui/compose/accessibility/semantics). Verify with TalkBack that users hear the error once, without duplicate announcements or repetition on every keystroke.
 
-## Adapt the layout to the available space
+## How to arrange components and adapt the screen layout
 
 Use the [Layout overview](https://m3.material.io/foundations/layout/layout-overview/overview) to map out the screen hierarchy. What must be visible at the same time? What scrolls? Which action must stay within reach? Place navigation, main content, and supporting panes first. Then set margins, columns, alignment, and spacing between adjacent elements.
 
 Choose a [layout pattern](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) based on how the data fits together. Use **list-detail** for a list and the selected item, a **supporting pane** for an editor and its preview, and a **feed** with a variable number of columns for equally important cards.
 
-### Adapt a multistep form with a live preview
+### Example of adapting a wizard to different window sizes
 
 Suppose users need to see a preview as they type. Here is one layout for Android. Start with the [window size class](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes), then measure the width and height available to the pane itself after accounting for navigation and margins.
 
@@ -111,8 +111,8 @@ Suppose users need to see a preview as they type. Here is one layout for Android
 
 In Compose, apply the padding provided by [Scaffold](https://developer.android.com/develop/ui/compose/components/scaffold) to its content. Account for [system bars and the keyboard](https://developer.android.com/develop/ui/compose/system/insets) without applying the same insets twice. For top-level sections, [a navigation rail may replace the navigation bar](https://developer.android.com/develop/ui/compose/layouts/adaptive/build-adaptive-navigation). Keep the same section selected and keep navigation between steps local to the wizard.
 
-### Test the layout as the feature grows
+### What happens as the project grows?
 
-- **Add a step.** An offset based on the number of steps grows from 168 dp for three 56 dp rows to 224 dp for four. Let the parent lay out the step list and form using the list’s measured height. For longer content, allow scrolling or use a separate pane.
-- **Reuse the component on another screen.** Check that `FormError` fits both a narrow column and a side pane without knowing which screen contains it. The theme controls color and style, the component controls its internal structure, and the parent controls width and placement. Draft validation stays with the state owner.
-- **Resize the window while typing.** Enter a long string, bring up the keyboard, widen the window, and narrow it again. Verify that the current step, draft, and error survive, the action is still available, and the preview has not created a second form. Repeat with light and dark themes, larger text, and a long localized string. For supported right-to-left languages, check layout order and spacing.
+- **A step is added.** An offset based on the number of steps grows from 168 dp for three 56 dp rows to 224 dp for four. Let the parent lay out the step list and form using the list’s measured height. For longer content, allow scrolling or use a separate pane.
+- **A second screen uses the same component.** Check that `FormError` fits both a narrow column and a side pane without knowing which screen contains it. The theme controls color and style, the component controls its internal structure, and the parent controls width and placement. Draft validation stays with the state owner.
+- **The window size changes while the user is typing.** Enter a long string, bring up the keyboard, widen the window, and narrow it again. Verify that the current step, draft, and error survive, the action is still available, and the preview has not created a second form. Repeat with light and dark themes, larger text, and a long localized string. For supported right-to-left languages, check layout order and spacing.

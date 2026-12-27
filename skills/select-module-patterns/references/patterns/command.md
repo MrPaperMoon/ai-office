@@ -4,9 +4,9 @@
 
 A command packages a request as an object or callable that holds everything needed to carry out the action.
 
-**Participants.** `AddTrack` holds a reference to the playback queue and the title of the track to add. The invoker keeps the command until it is time to run it.
+**Participants.** AddTrack stores the receiver and the track title. The invoker runs the saved command later.
 
-The user chooses a track called “demo”. The queue editor creates the command immediately, but the track only appears in the queue when the scheduler runs that command.
+The playback queue editor defers adding a track. A command object stores the receiver and the arguments together. The scheduler decides when to run the command.
 
 **Benefit.** You can enqueue the command, hand it to another invoker, or test it independently of the button that created it.
 

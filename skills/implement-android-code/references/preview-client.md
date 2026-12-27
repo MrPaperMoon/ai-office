@@ -1,8 +1,8 @@
-# Wrapping a thumbnail SDK in a cancellable client
+# A client for generating thumbnails
 
 The sample SDK takes a sketch number and renders a thumbnail. If the first call returns “Busy”, the app can retry once after a short delay. Selecting another sketch cancels the previous request.
 
-## Adapt a single callback to a suspending function
+## The SDK boundary
 
 Each SDK call takes a result callback and returns a cancellation handle. A `Ready` response carries the thumbnail. `Busy` means the SDK is temporarily unavailable, and `Invalid` means the input is invalid. Assume that cancellation is thread-safe and that the SDK releases the callback when the call completes or is canceled.
 
@@ -16,7 +16,7 @@ suspend fun PreviewClient.render(sketch: Int): Reply =
 
 The client uses `kotlin.coroutines.resume` because the SDK promises to invoke the callback only once. If the real SDK also reports progress, use a contract that can deliver multiple events.
 
-## Decide when to retry
+## Who handles retries?
 
 ```kotlin
 suspend fun loadPreview(
@@ -33,9 +33,9 @@ suspend fun loadPreview(
 
 The client exposes the SDK call as a suspending function. The loading operation retries only when the first reply indicates that the SDK is busy. In production, `pause` uses a cancellable delay. In a debug build, you can extend that delay manually. When the selection changes, the screen’s state owner cancels the previous job and accepts only results for the current request.
 
-## Test the retry policy with a fake client
+## Verification with a fake client
 
-| SDK replies or user action | SDK calls | Expected outcome |
+| SDK replies or event | SDK calls | Result |
 | --- | --- | --- |
 | Ready on the first call | 1 | Show the thumbnail immediately |
 | Invalid sketch | 1 | Report an error without retrying |

@@ -1,4 +1,4 @@
-# Defining the MVP for a message template editor
+# The message template editor and the scope of the MVP
 
 A user frequently sends similar messages. They want to create a template once, find it by name and color in a list, and reuse its text. The first-run flow explains how to open the editor and preview a card. It leaves one question unanswered. What happens to the draft when the user closes the editor?
 
@@ -28,10 +28,10 @@ For this walkthrough, assume the first release only needs a live preview. Confir
 | E4 · C4 | The dialog is open with the name “Books” | Choose green | The card turns green, the name stays the same, and the dialog stays open |
 | E5 · C4 | The preview card is green | Rename the template to “Library” | The preview immediately shows “Library” and stays green. No confirmation is required |
 
-## Where does the first release end?
+## Where the agreed user journey ends
 
 Close the dialog after E5. If the list is empty, the user has seen the live preview but cannot reuse the template. Which outcome is required in the first release? Is previewing the card enough, should the user be able to save it, or must they also be able to send a message from it?
 
 If saving is required, ask whether the guest should still see the card after restarting the app. For the preview, clarify whether the subject and body fields are enough or the user needs a preview of the message as the recipient would see it. For KMP, agree on which clients must pass acceptance.
 
-**Proposed scope.** Let the guest save a template and find it again after reopening the list. That would give them one complete workflow. The [module design for the template list](../../systeam-design/references/template-list.md) assumes this proposal has been accepted.
+**Proposal.** Let the guest save a template and find it again after reopening the list. That would give them one complete workflow. The [module design for the template list](../../systeam-design/references/template-list.md) assumes this proposal has been accepted.

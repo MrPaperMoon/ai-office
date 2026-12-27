@@ -4,9 +4,9 @@
 
 A proxy implements the same interface as another object and controls access to it. This example uses a virtual proxy to defer construction.
 
-**Participants.** The caller depends on `Covers`. The `LazyCovers` proxy holds a factory and retains the real catalog after the first request.
+**Participants.** The client uses the Covers interface. LazyCovers keeps the real catalog after the first request.
 
-A catalog of cover images is expensive to create. When a caller first asks for a title, the proxy creates the catalog and forwards the request. Subsequent reads reuse that catalog.
+A catalog of cover images is expensive to create. A virtual proxy accepts requests through the same interface and creates the real catalog on the first read.
 
 **Benefit.** Injecting the proxy is cheap. Callers that never request a cover avoid the cost of constructing the catalog.
 

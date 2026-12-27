@@ -1,6 +1,6 @@
 # Choosing patterns for a mirror stroke
 
-## Requirements and module design
+## The two input documents
 
 **Requirements.** C1 requires painting a cell and its mirror image on a strip of five cells. C2 counts the center once. Under C3, a lock on any target blocks the entire stroke. Each check starts with a white strip and a different color selected.
 
@@ -8,7 +8,7 @@
 
 ## Decisions by module
 
-| Module | Constraint | Design and components | Trade-offs | When to reconsider | Verification |
+| Module | Rationale | Choice and participants | Benefits and costs | When to reconsider | Verification |
 | --- | --- | --- | --- | --- | --- |
 | `:app` | Single route | Call `PaintRoute` directly | The app controls when the route closes without knowing how the strip is represented | If the app gains several independent entry points, consider whether they need a shared coordinator | Exit the editor and open a new drawing |
 | `:paint:screen` | C1–C3, one snapshot | [MVVM with UDF](presentation.md) and a ViewModel scoped to the route | The drawing survives rotation. The ViewModel must publish the strip, count, and any reason for rejection together | Local state is enough for transient press feedback. Consider a reducer if results start arriving on independent streams | Rotate the screen after a blocked stroke and check the colors |

@@ -3,7 +3,7 @@ name: select-module-patterns
 description: Use this skill to choose the internal architecture of each Android or Kotlin module once the requirements and module diagram are available. Match presentation, domain, and data patterns to the responsibilities and complexity of each module. Explain the trade-offs and test the choice against an acceptance scenario.
 ---
 
-# Choose an architecture for each module
+# Choosing an architecture for each module
 
 As Team Lead, break the feature down into operations you can verify individually. If the project maintains a README for each module, read the sections that define the relevant contracts. For a change to one operation, focus on that part of the diagram, its dependencies, and the consumers it affects. Keep existing decisions for the other modules intact.
 
@@ -19,7 +19,7 @@ Coordinate dependencies with the PM and assign implementation work within your t
 
 Account for every module in the diagram. If a module spans layers or has several responsibilities, give each responsibility its own row and keep the existing build module intact. A composition root, a library of shared types, or a platform component may need none of the patterns below. In that case, explain what it does and why. Consider `no_domain` for a simple operation with no business rules of its own. If the diagram already assigns a domain responsibility, identify its owner. Propose any change to a module boundary separately and explain why it is needed.
 
-| Layer | What to look for in the requirements and diagram |
+| Layer | What to look for in the requirements and module diagram to assess complexity |
 |---|---|
 | Presentation | Which states does the user see? What besides the UI changes them? Which transitions depend on response order? What must survive screen recreation? |
 | Domain | Which decisions have their own invariants? Which entry points use the same rule? Which commands can change the same object concurrently, and how long does it live? |
@@ -39,9 +39,9 @@ Compare your choice with the closest viable alternative using the same acceptanc
 
 If you encounter a more specific design problem, use the local catalog to find a pattern that addresses it. Map its participants to actual project types, explain the cost, and link to the pattern’s reference page. Incompatible interfaces between a port and an SDK may call for an Adapter. A complex sequence of calls across several clients may warrant a Facade. A matching class name alone tells you little about the role the class plays. [Local pattern catalog](references/patterns/catalog.md)
 
-## What to deliver
+## Result
 
-| Module and responsibility | Layer, complexity, and evidence from the requirements | Design and participants | Trade-offs | Closest alternative and when to reconsider | Verification scenario |
+| Module / role | Layer, complexity, and rationale from the requirements | Choice and participants | Benefits and costs | Closest alternative and when to reconsider | Verification scenario |
 |---|---|---|---|---|---|
 | Module path from the diagram | Criterion and relevant states, rules, or data sources | Pattern, owner, and dependencies | What gets simpler and what needs maintenance | A change that would justify switching designs | Event → observable result |
 

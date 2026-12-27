@@ -1,4 +1,4 @@
-# From a product decision to verified behavior
+# From product decision to verification
 
 Use [Jira-flow](jira-flow.md) to choose the task type, links, owner, and transition. The sections below describe the work within each stage. For a confirmed bug, first [link the bug fix to the feature](jira-flow.md#registering-a-bug-fix). If research reveals a defect, keep the research conclusion and include it in the linked bug fix.
 
@@ -29,7 +29,7 @@ Choose one acceptance criterion, a specific initial state, and a single action. 
 
 If there is no agreed rule and the choice changes the outcome for the user, describe both outcomes for the same input and [identify who decides](agent-team.md#decision-boundaries). Keep the confirmed part of the scenario and specify what depends on the answer. Neither an existing test nor a convenient implementation is enough to confirm a product hypothesis.
 
-## Document business logic before coding (DDD)
+## DDD — describe how the business layer makes the decision
 
 Before changing a rule, describe the business operation in the feature document. Keep it separate from navigation, network calls, and persistence. Identify the component that makes the decision, its inputs, current state, invariants, and possible outcomes. Spell out the order of checks, boundary conditions, state transitions, and reason for each return. Explain each conditional branch in a comment that points to the relevant criterion and example. A reader must be able to compute the outcome without looking at the Kotlin implementation or the expected result in the BDD scenario.
 
@@ -81,7 +81,7 @@ If the meaning of the counter is undefined, ask the decision maker, “Cell 2 al
 
 After each change, compare the expected and observed results. Find the first decision that conflicts with the rule or evidence behind it. If several causes are plausible, choose a check that distinguishes them.
 
-| Observation | What to change or check next |
+| Observation | Targeted action |
 |---|---|
 | The expected outcome is undefined or two rules conflict | Route the question [according to the decision rules](agent-team.md#decision-boundaries). After the answer, update the criterion and dependent examples. |
 | The rule is clear, but an example misstates it or misses a combination of conditions | Correct the BDD scenario. Check the related code paths and verification steps. |
@@ -97,7 +97,7 @@ If the chosen approach violates a confirmed constraint, record why you rejected 
 
 Implement the agreed rule in Kotlin and wire in the necessary data and presentation components. Exercise the feature through its normal entry point. For parts that are still evolving, build the project, run relevant existing checks, try the scenario manually, and demo it. Distinguish results observed with test doubles from those reproduced with the real implementation. Keep the project’s existing checks enabled even if the guidance for adding new tests differs.
 
-### When to add an automated test
+### When is an automated test needed?
 
 After implementation, add a test only when all three conditions hold.
 
@@ -153,7 +153,7 @@ For every completed task, deliver a result the recipient can open, run, or verif
 | Technical design | A diagram of modules and contracts or a description of the operations and the rationale for the design. |
 | Android feature or bug fix | The APK containing the change, its build variant, and a short set of steps to verify the behavior. |
 | Library development | A library build in the project’s usual format and an example call. |
-| Product documentation for a Kotlin feature | A [verified ZIP of the Dokka reference](documentation.md#build-and-deliver-the-dokka-reference) and a link to the guide. |
+| Product documentation for a Kotlin feature | A [verified ZIP of the Dokka reference](documentation.md#building-and-delivering-the-dokka-reference) and a link to the guide. |
 | Review | Findings and supporting evidence for each criterion, shared in chat or in the PR description. [Internal reports](agent-team.md#review-materials) stay local. |
 
 Link directly to each file you prepared and identify what to check in it. For work without edits, the analysis or diagram in chat is the result. If you could not produce a deliverable, state what is missing, why, and what you verified. Leave that part incomplete.

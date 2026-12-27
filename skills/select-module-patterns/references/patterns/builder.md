@@ -4,9 +4,9 @@
 
 A builder collects the settings or parts of an object over several calls, then produces the finished object. Callers can combine the steps in different ways.
 
-**Participants.** The builder holds the selected team and the report limit. Calling `build` gives the code that runs the report a snapshot of those settings.
+**Participants.** The builder collects the team name and the report limit. Once the caller invokes build, the report runner receives a snapshot of those settings.
 
-A user selects the mobile team and sets a limit of five. The builder keeps the intermediate settings until the user finishes configuring the request. Only the completed request goes to the report runner.
+The user builds a report request one step at a time and passes the completed request to the report runner. The builder holds the intermediate settings.
 
 **Benefit.** Named steps make the call site easy to read. The builder can validate the combination of settings before returning the request.
 

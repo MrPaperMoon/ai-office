@@ -6,7 +6,7 @@ The client asks an existing, configured object to copy itself. The object’s ty
 
 **Participants.** A template acts as the prototype. Its copy operation creates a draft with a separate list of tags.
 
-The template starts with one tag. Adding a tag to the draft should leave the template unchanged. The template’s copy operation therefore copies the mutable list as well as the object that holds it.
+Copying a template creates a draft with its own set of tags. The template defines how to copy its fields, including mutable collections.
 
 **Benefit.** The client can request a configured copy through a common interface without knowing how to construct one.
 

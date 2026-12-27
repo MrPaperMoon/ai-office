@@ -1,4 +1,4 @@
-# Unidirectional data flow with Nearby
+# Nearby and UDF — the adapter, manager, and actor
 
 In the [Android mesh network example](../../systeam-design/references/android-mesh-server.md), the user starts a data exchange and watches its progress. The adapter wraps the Nearby SDK. The manager routes each event to the handler for the corresponding peer. The actor processes commands and exposes the current state to the ViewModel.
 
@@ -34,7 +34,7 @@ suspend fun observe(listener: (LinkEvent) -> Unit) {
 
 The manager’s listener forwards each event to the `events` stream. The manager processes these events one at a time. The screen can stop observing service state while the manager remains subscribed to the SDK.
 
-## Route events to the right peer
+## Who owns each exchange?
 
 Keep one active exchange handler per `endpointId`. The send lambda captures that peer’s ID so each reply goes to the correct recipient.
 
@@ -68,7 +68,7 @@ private suspend fun routeEvents() {
 
 Only a connection event creates a handler. If a payload arrives after disconnection, the manager ignores it. If the SDK can reuse an ID while events from an earlier connection are still in flight, include a connection generation number in the key.
 
-## Turn a command from the UI into observable state
+## How a UI command becomes state
 
 The ViewModel enqueues a start command and observes the actor’s `StateFlow`. The `send` method reports whether the queue accepted the command so the caller can handle a closed or full queue. Launch the long-running session in a separate coroutine so the actor can keep processing commands.
 
@@ -101,9 +101,9 @@ private suspend fun stopService() {
 }
 ```
 
-The manager calls the readiness callback as soon as the adapter starts successfully. It then keeps listening for events until cancellation, when it unsubscribes. The callback is valid only for the lifetime of the session. If the actor waited for `run` to return before setting `Ready`, the screen would show the service as starting until the session ended.
+The manager calls the readiness callback as soon as the adapter starts successfully. It keeps listening for events until cancellation, when it unsubscribes. The callback is valid only for the lifetime of the session. If the actor set `Ready` only after `run` returned, the screen would show the service as starting for the entire session.
 
-## Test the session lifecycle
+## Verification
 
 1. Delay the readiness callback. A second start command while the state is `Starting` must not create another session. Once the callback fires, the state must be `Ready` even though the manager is still running.
 2. Connect two peers. Check the destination of each response, end the exchange with the first peer, and deliver data to the second.

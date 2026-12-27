@@ -6,9 +6,9 @@
 
 **The requirements are incomplete.** [Describe the user’s goal and the last step the current requirements allow.]
 
-**First blocked step.** [Describe the next required action, the missing prerequisite, and the impact on the user’s goal.]
+**Where the user journey breaks down.** [Describe the next required action, the missing prerequisite, and the impact on the user’s goal.]
 
-**Question for the author.** [Ask how the missing prerequisite will be met. Who provides the input, where does it come from, and at which step does it become available?]
+**What needs to be added.** [Ask the author one specific question about who will provide the missing input, where it will come from, and what action will make it available at this step.]
 
 ## Goal
 
@@ -28,7 +28,7 @@
 2. [What the user or client does and what result they get.]
 3. [How the user knows they have reached the goal.]
 
-## Review for gaps and inconsistencies
+## Requirements review for completeness and consistency
 
 - **[Ambiguity and affected criterion or step].** [Show the possible outcomes for a single input.] [Identify what cannot be verified.] [Ask which behavior the user expects.]
 
@@ -38,7 +38,7 @@
 
 ## BDD examples for business logic
 
-### E1. [Business rule illustrated by this scenario] (C1)
+### E1. What to verify — [business rule] (C1)
 
 - **Given** [a specific initial state].
 - **When** [an action or event occurs].

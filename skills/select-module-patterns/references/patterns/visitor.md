@@ -4,9 +4,9 @@
 
 Each element passes itself to the visitor method for its concrete type. The operation that runs depends on both the element type and the visitor.
 
-**Participants.** Text and numeric cells each implement `accept`. The `Preview` visitor knows how to format both kinds of cells.
+**Participants.** Text and numeric cells each implement the accept method. The Preview visitor formats both kinds of cells.
 
-To render a document preview, the editor passes a visitor to each cell. A text cell calls the visitor’s text method, which returns its contents. A numeric cell calls the number method, which converts its value to a string.
+The document editor contains text and numeric cells. Each cell accepts a visitor and calls the visitor method for its specific cell type.
 
 **Benefit.** You can add an operation over the existing cell types by writing another visitor. All the formatting logic for a given purpose stays together.
 

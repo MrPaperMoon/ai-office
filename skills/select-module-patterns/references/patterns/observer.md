@@ -6,7 +6,7 @@ A publisher manages subscriptions and notifies all registered observers when som
 
 **Participants.** The playback session publishes episode title changes. The player screen and the system panel each register a handler.
 
-When an episode title changes, the session emits one event. Both handlers receive the new title through the same callback contract.
+The player notifies subscribers when an episode title changes. It stores all subscribers through a common interface.
 
 **Benefit.** The screen and panel can subscribe independently. The publisher only needs to emit the change once.
 

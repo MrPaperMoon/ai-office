@@ -1,4 +1,4 @@
-# Choosing an API style, communication channel, and transport
+# How to choose an API, communication channel, and transport
 
 REST and RPC describe how the API exposes an operation. Both can run over HTTP/2 on TCP. Decide whether to use [a single response or a stream](client-server-interactions.md) for each operation based on how the client uses the result.
 
@@ -8,7 +8,7 @@ REST and RPC describe how the API exposes an operation. Both can run over HTTP/2
 |---|---|---|---|
 | [REST](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) | Several clients need representations of the same resources, such as a product catalog and individual products | A uniform interface works across resources. HTTP GET supports standard [cache validation](client-cache.md) | For an action spanning multiple resources, you must also model the operation and its result |
 | [RPC](https://grpc.io/docs/what-is-grpc/introduction/) | A single method call with arguments expresses the intent, such as calculating a fare | The method contract specifies the action and its result. The calculation stays on the server | Clients depend on the service’s methods. Decide separately for each method whether a caller can reuse a previous result |
-| [gRPC](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition) | Clients and servers can share an RPC service definition and need typed methods or streaming | Generate client and server code from the same schema. Methods can be unary, server-streaming, client-streaming, or bidirectional streaming | Integrate code generation into the build, keep the schema compatible with released clients, and verify that gateways support the selected gRPC call type |
+| [gRPC as an implementation of RPC](https://grpc.io/docs/what-is-grpc/core-concepts/#service-definition) | Clients and servers can share an RPC service definition and need typed methods or streaming | Generate client and server code from the same schema. Methods can be unary, server-streaming, client-streaming, or bidirectional streaming | Integrate code generation into the build, keep the schema compatible with released clients, and verify that gateways support the selected gRPC call type |
 
 ## What the channel must support
 
