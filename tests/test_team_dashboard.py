@@ -285,7 +285,7 @@ NAV-8 · po/lead/android · Android · app/ · вернуть фильтр
         self.path.write_bytes(source.read_bytes())
         self.team.decide(self.selection(choice=1))
         answer, = replies(self.team.read())
-        self.assertEqual(("NOTE-1", "В конец"), (answer["task"], answer["answer"]))
+        self.assertEqual(("CAT-12", "Всегда «Все»"), (answer["task"], answer["answer"]))
 
     def test_tracked_folder_rejected_even_with_ignore_rule(self):
         self.publish()
