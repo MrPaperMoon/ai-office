@@ -28,7 +28,7 @@ async function fetchLocal(url, options = {}) {
     headers: { ...apiHeaders, ...options.headers } });
   if (res.ok || res.status === 304) return res;
   const body = await res.json().catch(() => ({}));
-  const error = new Error(body.error || "Данные недоступны. Проверьте проект.");
+  const error = new Error(body.error || "Couldn’t load the project data. Check the project folder.");
   error.status = res.status;
   throw error;
 }
@@ -39,7 +39,7 @@ async function loadPreview() {
   if (!image) return;
   const missing = () => {
     image.replaceWith(Object.assign(document.createElement("span"), {
-      textContent: "Скриншот недоступен. Проверьте файл в previews.",
+      textContent: "Can’t load the screenshot. Check the file in .codex-agents/previews/.",
     }));
   };
   try {
@@ -95,7 +95,7 @@ function apply(data, initial = false) {
     data.questions.find(item => !item.answer) || data.questions[0];
   if (!initial && (old?.version !== q?.version || old?.answer?.revision !== q?.answer?.revision)) {
     if (view.page === "answers" && old && (view.editing || view.choice != null)) {
-      message("Вопрос или ответ изменился. Проверьте новый выбор.");
+      message("The question or reply changed. Review the current selection.");
     }
     clearDraft();
   }
@@ -108,7 +108,7 @@ function apply(data, initial = false) {
     view.detail = false;
   }
   if (view.page === "flow" && data.links.length && !data.links.some(l => [l.to,l.from].includes(view.task))) {
-    view.task = data.links.find(l => l.type === "блокирует")?.to || data.links[0].to;
+    view.task = data.links.find(l => l.type === "blocks")?.to || data.links[0].to;
   }
   if (view.page === "people" && data.agents.length && !data.agents.some(a => a.task === view.task)) {
     view.task = data.agents[0].task;
@@ -133,10 +133,10 @@ async function refresh(force = false) {
   } catch (error) {
     if (id !== requestId) return;
     root.dataset.stale = "true";
-    const reason = error.status ? error.message : "Нет соединения с локальной панелью.";
-    message(reason + (ui ? " Показана последняя доступная версия." : " Повторяю подключение."), true);
-    if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Проверяю проект</h2>
-      <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="demo">Открыть демо</button></div></section>`;
+    const reason = error.status ? error.message : "Can’t connect to the local dashboard.";
+    message(reason + (ui ? " Showing the last known task status." : " Reconnecting…"), true);
+    if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Checking the project</h2>
+      <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="demo">Open demo</button></div></section>`;
   }
 }
 
@@ -167,9 +167,9 @@ async function submit() {
         body: JSON.stringify({version:q.version, previous:q.answer?.revision || 0, choice})});
     }
     clearDraft();
-    announce.textContent = demo ? "Сохранён учебный выбор." : "Ответ сохранён для PO.";
+    announce.textContent = demo ? "Demo choice saved." : "Reply saved for the PO.";
   } catch (error) {
-    message(error.status ? error.message : "Не удалось подтвердить запись. Проверяю состояние.");
+    message(error.status ? error.message : "Couldn’t verify that your reply was saved. Checking for updates…");
     if (error.status === 409) clearDraft();
   } finally {
     view.saving = false;
@@ -179,14 +179,14 @@ async function submit() {
 }
 
 async function copyPrompt() {
-  const prompt = "Используй $implement-android-code. Обнови AI Office по фактическим поручениям текущего проекта. " +
-    "Сохрани прежние записи team.md, укажи исполнителей, этапы, причины ожидания, известные отметки времени и открытые вопросы с вариантами. " +
-    "Проверь ответы через --answers. Не запускай новых исполнителей.";
+  const prompt = "Use $implement-android-code. Update AI Office with the current agent assignments for this project. " +
+    "Preserve existing entries in team.md. Include assignees, workflow stages, reasons for waiting, known timestamps, and each open question with its options. " +
+    "Check for replies with --answers. Do not start any new agents.";
   try {
     await navigator.clipboard.writeText(prompt);
-    message("Запрос скопирован. Вставьте его в чат проекта.");
+    message("Prompt copied. Paste it into the project chat.");
   } catch {
-    window.prompt("Скопируйте запрос для Codex", prompt);
+    window.prompt("Copy this prompt for Codex", prompt);
   }
 }
 
@@ -276,7 +276,7 @@ document.addEventListener("keydown", event => {
 });
 
 if (demo) {
-  openDemo().catch(() => message("Не удалось открыть демо. Обновите страницу.", true));
+  openDemo().catch(() => message("Couldn’t open the demo. Refresh the page.", true));
 } else {
   refresh(true);
   setInterval(refresh, 3000);

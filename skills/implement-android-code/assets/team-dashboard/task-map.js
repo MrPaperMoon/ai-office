@@ -147,14 +147,14 @@ export function connections(board, links) {
 }
 
 export const types = {
-  "связана с": "related", "блокирует": "blocking", "исправляет": "fix", "исследует": "research",
+  "relates to": "related", "blocks": "blocking", "fixes": "fix", "investigates": "research",
 };
 
 function draw(canvas, board, links, selected) {
   canvas.querySelector(".edges").innerHTML = connections(board,links).map(({link,path,from,to,arrow}) => {
     const active = selected === link.from || selected === link.to;
     const dot = ([x,y]) => `<circle cx="${x}" cy="${y}" r="3.6"/>`;
-    const target = link.type === "связана с" ? dot(to) : `<polygon points="${to} ${arrow.join(" ")}"/>`;
+    const target = link.type === "relates to" ? dot(to) : `<polygon points="${to} ${arrow.join(" ")}"/>`;
     return `<g class="${types[link.type]} ${active ? "current" : ""}">
       <path d="${path}"/>${dot(from)}${target}</g>`;
   }).join("");

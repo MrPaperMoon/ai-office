@@ -4,9 +4,9 @@ import test from "node:test";
 import { connections, layout } from "../skills/implement-android-code/assets/team-dashboard/task-map.js";
 
 const links = [
-  {from:"A", to:"C", type:"связана с"},
-  {from:"B", to:"D", type:"связана с"},
-  {from:"C", to:"D", type:"связана с"},
+  {from:"A", to:"C", type:"relates to"},
+  {from:"B", to:"D", type:"relates to"},
+  {from:"C", to:"D", type:"relates to"},
 ];
 
 for (const [width, height, horizontal] of [[1100, 735, true], [350, 600, false]]) {
@@ -30,9 +30,9 @@ for (const [width, height, horizontal] of [[1100, 735, true], [350, 600, false]]
 
 test("Cyclic context and parallel dependencies keep their own endpoints", () => {
   const edges = [...links,
-    {from:"A", to:"D", type:"блокирует"},
-    {from:"A", to:"D", type:"исправляет"},
-    {from:"D", to:"A", type:"связана с"},
+    {from:"A", to:"D", type:"blocks"},
+    {from:"A", to:"D", type:"fixes"},
+    {from:"D", to:"A", type:"relates to"},
   ];
   const board = layout(edges, 800, 640);
   const routes = connections(board, edges);
