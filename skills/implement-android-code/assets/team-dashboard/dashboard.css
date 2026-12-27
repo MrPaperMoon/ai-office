@@ -641,3 +641,94 @@ button:focus-visible { outline:3px solid var(--brand);outline-offset:-3px }
   .map-tools { bottom:12px;right:12px }
   .map-tools button { min-width:38px;height:38px }
 }
+
+/* Recognition belongs to an assignment. The library lives under Team. */
+.team-tabs { grid-auto-columns:minmax(0,1fr);flex-shrink:0;gap:4px;padding-inline:9px }
+.team-tabs .switch-key { gap:6px;min-height:44px }
+.team-tabs .switch-key[aria-pressed=true]::after { bottom:0 }
+.team-tabs .badge { font-size:11.5px }
+.team-tabs + .roster .name b { display:flex;align-items:center;gap:5px }
+.medal { display:inline-flex;--isz:16px;color:var(--ask) }
+.recognition { display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 15px;
+  background:color-mix(in srgb,var(--gold) 9%,var(--paper));border-radius:13px }
+.recognition>div { flex:1 1 190px }
+.recognition h3 { display:flex;align-items:center;gap:5px }
+.recognition h3 .icon { color:var(--ask) }
+.recognition .caption { margin-top:4px;font-size:13px;line-height:1.42 }
+.recognition .soft-action { border-color:color-mix(in srgb,var(--gold) 50%,var(--line));flex:auto;
+  background:var(--paper);color:var(--ask);--isz:19px;min-height:42px }
+.recognition .soft-action:hover { background:color-mix(in srgb,var(--gold) 13%,var(--paper)) }
+.award-icon { background:color-mix(in srgb,var(--gold) 15%,var(--paper));color:var(--ask);
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;--isz:21px }
+.library-copy { margin:17px var(--w-pad) 6px;font-size:13.5px;color:var(--secondary-ink);line-height:1.5 }
+.examples-list { display:grid;gap:6px;padding:10px }
+.example-row { display:flex;align-items:center;gap:11px;width:100%;padding:13px;
+  border:1px solid transparent;border-radius:var(--w-agent-radius);overflow-wrap:anywhere }
+.example-row .owner-meta { flex:1;gap:5px }
+.example-row>.icon { color:var(--secondary-ink);--isz:16px }
+.example-text { display:grid;gap:6px }
+.example-text p { white-space:pre-line;line-height:1.55;color:var(--secondary-ink) }
+.private-note { padding:13px 15px;background:var(--wash);border-radius:12px }
+.example-code { margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;
+  font:13px/1.55 var(--w-code);color:var(--brand);background:var(--pale);border-radius:12px }
+.forget-example,#example-dialog header [data-dismiss] { display:grid;place-items:center;
+  width:40px;height:40px;border-radius:10px;--isz:19px;color:var(--secondary-ink) }
+.forget-example:hover { color:var(--stop);background:var(--wash) }
+.office-main:has(.team-tabs) .list-pane:only-child { grid-column:1/-1 }
+.list-pane:only-child .team-tabs { grid-template-columns:repeat(2,minmax(0,240px));justify-content:center }
+.list-pane:only-child .library-copy { text-align:center }
+
+#example-dialog { width:min(530px,100% - 32px);max-width:none;max-height:none;overflow:hidden;
+  padding:0;border:1px solid var(--line);border-radius:var(--round);box-shadow:0 12px 64px rgb(0 0 0 / 18%);
+  font:inherit;letter-spacing:inherit;background:var(--paper);color:var(--ink);--inset:23px }
+#example-dialog::backdrop { background:rgb(8 19 24 / 42%) }
+#example-dialog form { display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100dvh - 44px) }
+#example-dialog header { display:flex;align-items:center;gap:10px;justify-content:space-between;
+  padding:12px 14px 12px var(--inset);border-bottom:1px solid var(--line) }
+#example-dialog h2 { font-size:20px }
+#example-dialog header [data-dismiss]:hover { background:var(--wash) }
+.example-body { padding:18px var(--inset);overflow:auto;scrollbar-width:thin;display:flex;
+  flex-direction:column;gap:14px;overflow-wrap:anywhere;overscroll-behavior:contain }
+.example-hint,.draft-help { font-size:13.5px;line-height:1.5;color:var(--secondary-ink) }
+.draft-help { padding:12px;background:var(--wash);border-radius:10px }
+.draft-help .prompt-example { font-weight:600;color:var(--brand);display:block;padding-top:5px }
+#example-dialog>.example-body { max-height:calc(100dvh - 32px) }
+.example-field { display:grid;gap:6px;font-weight:600;font-size:13px;line-height:1.4 }
+.example-field .caption,.example-body summary .caption { font-weight:400;margin-left:4px }
+.example-field:has(.caption) { display:block }
+.example-field:has(.caption) input { margin-top:6px }
+.example-field input,.example-field textarea { display:block;appearance:none;width:100%;padding:9px 11px;
+  color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:9px;
+  font:400 14px/1.45 var(--w-type);letter-spacing:-.006em;resize:vertical;min-height:40px }
+.example-field textarea { field-sizing:content;max-height:46dvh }
+.example-field textarea:not([name=title]) { min-height:62px }
+.example-field :is(input,textarea):focus { outline:2px solid var(--brand);outline-offset:1px }
+.example-field :is(input,textarea)::placeholder { color:var(--quiet) }
+.example-body summary { cursor:pointer;color:var(--brand);font-weight:600;font-size:13px;padding:3px 0 }
+.example-body details .example-field { font-size:0 }
+.example-body textarea[name=snippet] { font:13px/1.45 var(--w-code);background:var(--tint) }
+#example-dialog footer { border-top:1px solid var(--line);padding:15px var(--inset) }
+#example-dialog footer>div { display:flex;gap:10px;justify-content:flex-end }
+#example-dialog footer .main-action { padding-inline:18px }
+#example-dialog footer .danger { background:var(--stop);color:var(--paper) }
+#example-dialog [role=alert] { color:var(--stop);font-size:13px;margin-bottom:12px;overflow-wrap:anywhere }
+@container office-layout (max-width:950px) {
+  .team-tabs .switch-key { font-size:12.5px;gap:4px;--isz:15px }
+  .recognition { padding:13px;gap:10px }
+  .recognition .caption { font-size:12.5px }
+  .example-row { padding:10px;gap:9px }
+  .examples-list { padding:7px }
+}
+@media (max-width:579px) {
+  #example-dialog { width:calc(100% - 16px);--inset:15px;--round:16px }
+  #example-dialog form { max-height:calc(100dvh - 16px) }
+  #example-dialog h2 { font-size:18px }
+  #example-dialog header { padding-block:7px;padding-right:8px }
+  #example-dialog footer { padding-block:12px }
+  #example-dialog footer .main-action { padding-inline:10px }
+  #example-dialog footer>div { gap:8px }
+  .example-body { padding-block:14px;gap:12px }
+  .example-field textarea,.example-field input,.example-body textarea[name=snippet] { font-size:16px }
+  .team-tabs .switch-key { font-size:13px }
+  .recognition .soft-action { min-height:44px }
+}
