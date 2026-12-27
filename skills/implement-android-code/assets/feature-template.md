@@ -1,59 +1,59 @@
-# [Название фичи]
+# [Feature name]
 
-[Какую задачу решает участник. Дай ссылку на соответствующие критерии ТЗ и BDD. Используй относительные ссылки на существующие разделы проекта.]
+[Identify the person or system using the feature and the task they need to complete. Use relative links to the relevant acceptance criteria and BDD scenarios in the project documentation.]
 
-## Как воспользоваться
+## How to use the feature
 
-[Укажи условия запуска и проведи читателя от конкретного входа через действие или вызов до фактического результата. Объясни, что остаётся при отказе и как продолжить.]
+[List the prerequisites. Start with a specific input, show the user action or API call, and describe the result you observed. If the operation is rejected, explain which data remains unchanged and how to proceed.]
 
-[Вставь рядом с шагами реальные скриншоты из репозитория через Markdown с относительным путём, информативным alt-текстом и подписью. Для библиотеки покажи выполненный пример или его страницу в Dokka. До реализации не выдумывай кадры. Перед сдачей удали подсказки шаблона.]
+[Place screenshots of the working feature next to the steps they illustrate. Embed the files from the repository with relative Markdown paths, descriptive alt text, and captions. For a library, show the output of a sample you ran or its page in the generated Dokka reference. Use screenshots only from a working implementation. Remove the template instructions before handoff.]
 
-## Справочник API
+## API reference
 
-[Сгруппируй по задачам ссылки на изменённые операции и типы с KDoc. Дай короткий пример вызова с результатом. Укажи команду сборки HTML-архива Dokka, имя ZIP, путь от index.html до символа и ссылку на доступный артефакт, если она постоянная.]
+[Group links to the KDoc for changed operations and types by task. Include a short example call and its result. Give the command to build and package the Dokka HTML reference, the ZIP filename, and the path from `index.html` to the documented symbol. Link to the archive if it has a stable URL.]
 
-## Правило
+## Rule
 
-- **Вход.** [Событие, инициатор и существенное состояние до действия.]
-- **Результат.** [Что наблюдает участник и что получает следующий вызов.]
-- **Инвариант.** [Что должно оставаться верным при разных исходах.]
+- **Input.** [The triggering event, who initiated it, and the relevant state before the operation.]
+- **Result.** [What the user observes, what the caller receives, and what the next call can read.]
+- **Invariant.** [A condition that must hold for every outcome.]
 
-## Псевдокод бизнес-слоя
+## Business layer pseudocode
 
-[Владелец решения и ссылка на контракт. Отдели правило от вызовов интерфейса, сети и хранилища. Оставь только ветки, существующие в этой операции.]
+[Name the component that owns the decision and link to its contract. Isolate the business rule from UI updates, network calls, and storage. Include only the branches that the operation can take.]
 
 ```text
 FUNCTION operation(event, state)
-    // [Почему эта проверка идёт первой. Критерий и BDD]
-    IF [точное условие на event и state] THEN
-        RETURN (state, [причина отказа])
+    // [Explain why this check runs first. Give the criterion and BDD scenario IDs.]
+    IF [precise condition on event and state] THEN
+        RETURN (state, [reason for rejection])
     END IF
-    // [Почему соседний случай имеет другой исход. Критерий и BDD]
-    next ← [вычисление нового состояния из state и event]
-    RETURN (next, [исход])
+    // [Explain why the related case has a different outcome. Give the criterion and BDD scenario IDs.]
+    next ← [compute the new state from state and event]
+    RETURN (next, [outcome])
 END FUNCTION
 ```
 
-[Замени все заготовки алгоритмом. Опиши обход, границы и побочные эффекты там, где они есть. Для следующего самостоятельного правила добавь отдельную функцию.]
+[Replace the placeholders with the actual algorithm. Specify how to iterate over the input, which bounds apply, and what side effects occur, if any. Define each independent rule in its own function.]
 
-## Зависимости операций
+## Operation dependencies
 
-| Шаг и операция | Владелец и контракт | Требуемая гарантия | Где используется и как проверить |
+| Step and operation | Owner and contract | Required guarantee | Consumer and verification |
 |---|---|---|---|
-| [Шаг] | [Относительная ссылка на раздел README или компонент] | [Какие данные или поведение нужны] | [Потребитель и различимый пример] |
+| [Step and operation] | [Relative link to the relevant README section or component] | [Data or behavior the caller relies on] | [Caller and a case that distinguishes the possible outcomes] |
 
-## Сверка
+## Checking the results
 
-[Для пересекающихся правил включи совместный вход и соседний случай. Покажи промежуточные значения, ранний возврат, изменение состояния и видимую причину. Укажи пример, который выявит ошибочный приоритет.]
+[For interacting rules, trace one input that triggers both rules and another that differs by a single condition. Show the intermediate values, any early return, the resulting state, and the reason the user sees. Identify a scenario that would fail if the checks ran in the wrong order.]
 
-| Критерий и BDD | Вход, выбранная ветка и вычисленный результат | Сравнение с «Тогда» |
+| Criterion and BDD scenario | Input, branch taken, and computed result | Comparison with the `Then` step |
 |---|---|---|
-| [Ссылка на пример] | [Какая проверка сработала, что вернулось и что изменилось] | [Что совпало или требует решения] |
+| [Link to the scenario] | [Condition that matched, return value, and state change] | [What matched the expected result and what still needs a decision] |
 
-## Как проверить поведение
+## How to verify behavior
 
-[Укажи условия, действие и ожидаемый результат для основного и граничного случаев. Дай команду или шаги для повторения проверки. Если есть автотест, укажи, какой риск он покрывает. Отчёт о текущем прогоне и выводы ревью передай в чате или описании PR.]
+[Specify the initial state, action, and expected outcome for the main flow and its boundary cases. Give the command or steps to reproduce the check. If an automated test exists, identify the risk it covers. Report the results of this run and the review findings in chat or in the PR description.]
 
-## Статус
+## Status
 
-[Какое решение действует и на каком основании. Что доступно пользователю, какие ограничения остаются. Ссылки на открытые вопросы в ТЗ.]
+[Record the current decision and its basis. State what users can do and which limitations remain. Link to any open questions in the requirements.]
