@@ -1,18 +1,18 @@
-# Template Method — Шаблонный метод
+# Template Method
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Общий метод фиксирует последовательность алгоритма и вызывает настраиваемые шаги. Подкласс переопределяет шаг или, при использовании композиции, предоставляет его реализацию.
+A template method fixes the order of an algorithm’s steps and delegates selected steps to a subclass. A composition-based variant accepts an implementation of the variable step as a dependency.
 
-**Участники.** Импортёр подготавливает исходную строку, конкретный декодер определяет формат результата.
+**Participants.** `Importer` prepares the input string. `TaggedImporter` implements `decode` to format the result. In Go, `runImport` accepts a `Decoder` and delegates that step to `TaggedDecoder`.
 
-Импорт заметки всегда очищает лишние пробелы по краям, затем декодирует значение. Подтип задаёт только шаг декодирования.
+The note importer always trims leading and trailing whitespace before decoding the input. The subclass supplies only the decoding step. For `" A "`, the decoder receives `"A"` and prefixes it with `"note/"`.
 
-**Выигрыш.** Шаги с общими гарантиями и их порядок проверяются в одном месте.
+**Benefit.** You can verify the guarantees of the shared steps and their execution order in one place.
 
-**Цена.** Подкласс зависит от порядка вызовов. В языках с композицией тот же алгоритм удобно оформить как функцию с переданным шагом.
+**Cost.** Subclasses depend on the order in which the template method calls their overrides. In languages that favor composition, a function can accept the variable step as an argument and preserve the same execution order.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Importer.run(raw):
@@ -22,7 +22,7 @@ TaggedImporter.decode(clean) = "note/" + clean
 print TaggedImporter.run(" A ")
 ```
 
-Ожидаемый вывод примеров — `note/A`.
+Each example prints `note/A`.
 
 ## Java
 

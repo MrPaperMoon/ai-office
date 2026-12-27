@@ -1,26 +1,26 @@
-# Iterator — Итератор
+# Iterator
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Курсор хранит позицию обхода и выдаёт следующий элемент через единый протокол. Коллекция управляет способом создания независимых курсоров.
+An iterator maintains a traversal position and exposes a protocol for retrieving the next element. The collection determines how to create independent iterators over its contents.
 
-**Участники.** Архив содержит записи. Каждый вызов операции обхода создаёт курсор со своей позицией.
+**Participants.** `Archive` stores the entries. Each request for an iterator creates a cursor with its own traversal position.
 
-Архив содержит несколько записей. Каждому читателю нужен свой курсор, чтобы продолжить просмотр с текущей позиции независимо от соседнего читателя.
+Two readers traverse the same archive independently. Once reader `a` advances past `A`, its next entry is `B`. Reader `b` still starts at `A`.
 
-**Выигрыш.** Клиенты обходят коллекцию через протокол итерации. Два обхода не делят изменяемый индекс.
+**Benefit.** Both readers follow the same iteration protocol without sharing a mutable index.
 
-**Цена.** Нужно определить конец обхода и поведение при изменении исходной коллекции. В примере данные постоянны во время обхода.
+**Cost.** Specify how the iterator signals the end of the collection and what happens if the collection changes during traversal. In these examples, the entries remain fixed.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 a = archive.iterator(); b = archive.iterator()
-a.next() получает A
+a.next() returns A
 print a.next(), b.next()
 ```
 
-Ожидаемый вывод примеров — `B A`.
+Each example prints `B A`.
 
 ## Java
 

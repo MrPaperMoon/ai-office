@@ -1,13 +1,13 @@
-# Порождающие паттерны
+# Creational patterns
 
-[Все группы](catalog.md)
+[All categories](catalog.md)
 
-Сначала определи, какая часть создания объекта меняется. Фабричный метод подменяет один шаг создания, абстрактная фабрика связывает совместимые продукты, строитель собирает результат по шагам, а прототип копирует готовую конфигурацию. Одиночка определяет точку доступа и число экземпляров.
+Identify which part of object creation varies. Factory Method delegates the choice of a product implementation to an overridable creation step. Abstract Factory creates a family of compatible products. Builder constructs a product in stages. Prototype copies a configured instance. Singleton restricts the number of instances to one within a scope and defines how clients access it.
 
-| Паттерн | Сценарий |
+| Pattern | Scenario |
 |---|---|
-| [Factory Method — Фабричный метод](factory-method.md) | При экспорте отчёта нужен заголовок в формате выбранного документа. |
-| [Abstract Factory — Абстрактная фабрика](abstract-factory.md) | Оформление подписи и разделитель отчёта должны принадлежать одной теме. |
-| [Builder — Строитель](builder.md) | Пользователь собирает запрос отчёта по шагам и передаёт готовое значение исполнителю. |
-| [Prototype — Прототип](prototype.md) | Копирование шаблона даёт черновик со своим набором меток. |
-| [Singleton — Одиночка](singleton.md) | Внутри одного процесса код обращается к одному реестру меток. |
+| [Factory Method](factory-method.md) | The export workflow needs a heading formatter for the selected document format. |
+| [Abstract Factory](abstract-factory.md) | The report renderer needs a label and a separator from the same theme. |
+| [Builder](builder.md) | The user configures a report request in stages and passes the completed request to the report runner. |
+| [Prototype](prototype.md) | A draft copied from a template must have its own mutable collection of tags. |
+| [Singleton](singleton.md) | Callers in a single process must share one instance of the tag registry. |

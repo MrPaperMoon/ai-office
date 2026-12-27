@@ -1,27 +1,27 @@
-# Proxy — Заместитель
+# Proxy
 
-[К группе «Структурные»](structural.md)
+[Back to structural patterns](structural.md)
 
-Заместитель принимает вызов через контракт исходного объекта и управляет доступом к нему. Здесь контроль состоит в отложенном создании.
+A proxy accepts calls through the same contract as the underlying object and controls access to it. A virtual proxy defers construction of the underlying object until a client requests it.
 
-**Участники.** Клиент использует Covers. LazyCovers хранит реальный каталог после первого запроса.
+**Participants.** The client depends on the `Covers` contract. `LazyCovers` is the proxy. It retains a reference to the real catalog after the first request.
 
-Каталог обложек дорог в создании. Виртуальный заместитель принимает запрос через тот же контракт и создаёт реальный каталог при первом чтении.
+The cover catalog is expensive to construct. On the first call to `title()`, `LazyCovers` creates the catalog and delegates the read. Subsequent calls reuse the same catalog.
 
-**Выигрыш.** Подключение в DI дёшево для потребителей, которым обложка может не понадобиться.
+**Benefit.** Injecting the proxy is inexpensive. Clients that never request a cover incur no catalog initialization cost.
 
-**Цена.** Задержка и ошибка создания проявляются при первом чтении. При конкурентном доступе нужна согласованная инициализация. Пример однопоточный.
+**Cost.** The first read incurs the initialization delay and can fail if construction fails. Concurrent callers require coordinated initialization. The example assumes single-threaded access.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 LazyCovers.title():
-    если real отсутствует: real = factory()
+    if real is absent: real = factory()
     return real.title()
 print lazy.title()
 ```
 
-Ожидаемый вывод примеров — `cover`.
+Each example prints `cover`.
 
 ## Java
 

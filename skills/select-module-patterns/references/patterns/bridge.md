@@ -1,27 +1,27 @@
-# Bridge — Мост
+# Bridge
 
-[К группе «Структурные»](structural.md)
+[Back to structural patterns](structural.md)
 
-Абстракция хранит реализацию за контрактом. Расширения поведения абстракции и конкретные реализации могут развиваться по отдельности.
+An abstraction holds a reference to an implementation through a contract. Extensions to the abstraction and new implementations can evolve independently.
 
-**Участники.** Обычное и срочное уведомления управляют содержанием сообщения. Канал определяет способ доставки.
+**Participants.** `Notice` defines how to send a message. `Urgent` extends it by prefixing the text with `"urgent "`. The channel determines how to deliver the formatted message.
 
-У уведомления меняются независимо формат (обычный или срочный) и канал доставки (экран или журнал). Уведомление получает канал через контракт.
+The notice format (regular or urgent) varies independently of the delivery channel (screen or log). Each notice receives a channel through a common contract. In the example, the log channel receives `"urgent disk"`.
 
-**Выигрыш.** Добавление нового канала не требует нового подкласса для каждого формата.
+**Benefit.** You can introduce a new channel without adding a subclass for every notice format.
 
-**Цена.** Нужны стабильные примитивы на стороне реализации. Если есть только одна ось изменений, разделение усложняет вызов.
+**Cost.** The implementation side needs a stable set of operations, such as `write` in the pseudocode. If only one side varies, the extra level of indirection complicates the call.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Notice(channel).send(text) → channel.write(text)
-UrgentNotice добавляет префикс перед отправкой
-LogChannel и ScreenChannel реализуют write
+UrgentNotice adds a prefix before sending
+LogChannel and ScreenChannel implement write
 print UrgentNotice(LogChannel).send("disk")
 ```
 
-Ожидаемый вывод примеров — `log: urgent disk`.
+Each example prints `log: urgent disk`.
 
 ## Java
 

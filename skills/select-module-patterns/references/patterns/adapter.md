@@ -1,27 +1,27 @@
-# Adapter — Адаптер
+# Adapter
 
-[К группе «Структурные»](structural.md)
+[Back to structural patterns](structural.md)
 
-Объект реализует контракт потребителя и переводит его вызовы и данные в формат существующего исполнителя.
+An adapter implements the contract the caller expects. It translates calls and data between that contract and an existing component’s interface.
 
-**Участники.** Планировщик использует порт задержки в миллисекундах. Адаптер читает драйвер секунд и приводит единицы.
+**Participants.** The scheduler depends on the `Delay` port. `DelayAdapter` (`MillisecondsAdapter` in the pseudocode) implements that port, delegates to `SecondsDriver`, and converts the driver’s result to milliseconds.
 
-Порт планировщика ожидает задержку в миллисекундах, а драйвер выдаёт целые секунды. Адаптер реализует порт, переводит единицы и обращается к драйверу.
+The scheduler expects a delay in milliseconds. `SecondsDriver` reports whole seconds. The adapter multiplies the driver’s return value of `3` by `1000` before returning the delay to the scheduler.
 
-**Выигрыш.** Код планировщика сохраняет свой контракт при замене драйвера.
+**Benefit.** You can replace the driver without changing the scheduler or the `Delay` contract.
 
-**Цена.** Преобразование может терять точность. Формат ошибок и единицы измерения нужно проверить на границе.
+**Cost.** Conversions can lose precision. Check the units and error representations on both sides of the adapter boundary.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 SecondsDriver.delay() = 3
 MillisecondsAdapter.delayMs() = driver.delay() × 1000
-scheduler получает адаптер через порт Delay
+scheduler receives the adapter through the Delay port
 print scheduler.delayMs()
 ```
 
-Ожидаемый вывод примеров — `3000`.
+Each example prints `3000`.
 
 ## Java
 

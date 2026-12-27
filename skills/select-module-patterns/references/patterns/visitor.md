@@ -1,28 +1,28 @@
-# Visitor — Посетитель
+# Visitor
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Каждый тип элемента передаёт себя подходящему методу посетителя. Так выбор операции учитывает и конкретный элемент, и подключённого посетителя.
+Each element passes itself to the visitor method for its concrete type. This double dispatch selects an operation based on both the concrete element and the visitor.
 
-**Участники.** Текстовая и числовая ячейки реализуют accept. Посетитель Preview форматирует обе разновидности.
+**Participants.** The text and numeric cells implement `accept`. `Preview` is the concrete visitor that formats both kinds of cells for display.
 
-Редактор документа содержит текстовые и числовые ячейки. Каждая ячейка принимает посетителя и вызывает его операцию для своего конкретного типа.
+The document editor contains text and numeric cells. In the pseudocode, `Text("A")` delegates to `Preview.text`, which returns the text unchanged. `Number(2)` delegates to `Preview.number`, which converts the value to a string.
 
-**Выигрыш.** Новую операцию над известными типами можно добавить отдельным посетителем. Код форматирования собран по назначению.
+**Benefit.** A new visitor can add an operation over the existing cell types. All the formatting rules for a particular purpose, such as a preview, stay together.
 
-**Цена.** Добавление нового типа ячейки меняет контракт посетителя и все реализации. Нужен доступ к данным элементов.
+**Cost.** Adding a cell type requires extending the visitor contract and updating every implementation. Visitors also need access to the cell data their operations use.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Text.accept(visitor) = visitor.text(this)
 Number.accept(visitor) = visitor.number(this)
 Preview.text(cell) = cell.value
-Preview.number(cell) = строка(cell.value)
+Preview.number(cell) = string(cell.value)
 print Text("A").accept(Preview), Number(2).accept(Preview)
 ```
 
-Ожидаемый вывод примеров — `A 2`.
+Each example prints `A 2`.
 
 ## Java
 

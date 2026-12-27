@@ -1,18 +1,18 @@
-# Decorator — Декоратор
+# Decorator
 
-[К группе «Структурные»](structural.md)
+[Back to structural patterns](structural.md)
 
-Объект реализует тот же контракт, что и вложенный компонент, и расширяет поведение его операции до или после вызова.
+A decorator implements the same contract as the component it wraps. It extends an operation by performing additional work before or after delegating the call.
 
-**Участники.** Считающий читатель оборачивает базовый источник и регистрирует каждое обращение к read.
+**Participants.** `CountingReader` wraps a document reader. For each read, the decorator increments `calls` before delegating to the wrapped reader.
 
-Чтение документа получает дополнительное поведение — подсчёт обращений. Обёртка и исходный клиент поддерживают один контракт чтения.
+The wrapper and the original reader expose the same read contract. A call such as `read("A")` records one access and returns the wrapped reader’s result. In Python, `__call__` implements the same operation.
 
-**Выигрыш.** Поведение можно добавить в точке композиции и сочетать с другими обёртками.
+**Benefit.** You can add `CountingReader` at the composition root and combine it with other decorators.
 
-**Цена.** Порядок вложения влияет на результат. Счётчик снаружи кэша учитывает попадания, а внутри — только промахи.
+**Cost.** The order of the wrappers determines what the counter measures. If `CountingReader` wraps a cache, it counts both hits and misses. If the cache wraps `CountingReader`, only misses reach the counter.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 CountingReader.read(key):
@@ -23,7 +23,7 @@ r.read("A")
 print r.calls
 ```
 
-Ожидаемый вывод примеров — `1`.
+Each example prints `1`.
 
 ## Java
 

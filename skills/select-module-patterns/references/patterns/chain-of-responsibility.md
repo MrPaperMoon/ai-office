@@ -1,27 +1,27 @@
-# Chain of Responsibility — Цепочка обязанностей
+# Chain of Responsibility
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Запрос проходит через настраиваемую последовательность обработчиков. Каждый участник определяет, продолжать ли обработку, и может завершить её своим результатом.
+A request passes through a configurable chain of handlers. Each handler decides whether to forward the request to its successor or terminate processing with its own result.
 
-**Участники.** Проверки длины и пустой строки вызывают следующий обработчик только при успехе. Конечный обработчик принимает запрос.
+**Participants.** In the pseudocode, `lengthCheck` enforces the length limit and `blankCheck` rejects the empty string. Each forwards the text only if its check passes. The terminal handler, `accept`, returns `ok`.
 
-Перед отправкой заметки несколько правил по очереди проверяют текст. Каждый обработчик может отклонить запрос или передать его дальше.
+A note must pass the checks in order before the editor can send it. The input `""` passes the length check because its length is within the limit of `10`. The next handler returns `empty`, so the request never reaches `accept`.
 
-**Выигрыш.** Правила и их порядок можно задать при сборке, а причину первого отказа проверить отдельно.
+**Benefit.** You can select and order the checks when assembling the chain, then verify the reason for the first rejection independently.
 
-**Цена.** Результат зависит от порядка. Следует определить, что происходит, когда запрос дошёл до конца цепочки.
+**Cost.** Handler order can affect the result. The contract must also define the outcome for a request that reaches the end of the chain.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-lengthCheck пропускает строки длиной до 10 дальше
-blankCheck отклоняет пустую строку, иначе передаёт дальше
-конечный обработчик возвращает ok
+lengthCheck passes strings of length 10 or less to the next handler
+blankCheck rejects an empty string and passes all other strings on
+the final handler returns ok
 print lengthCheck(blankCheck(accept))("")
 ```
 
-Ожидаемый вывод примеров — `empty`.
+Each example prints `empty`.
 
 ## Java
 

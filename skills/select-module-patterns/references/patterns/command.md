@@ -1,27 +1,27 @@
-# Command — Команда
+# Command
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Запрос представлен самостоятельным объектом или вызываемым значением, которое содержит всё необходимое для конкретного действия.
+A command encapsulates a request as a standalone object or callable. It captures the information needed to execute a specific action.
 
-**Участники.** AddTrack хранит получателя и название трека. Исполнитель запускает сохранённую команду позже.
+**Participants.** `AddTrack` stores the receiver (the playback queue) and the argument (the track title). The invoker retains the command and executes it later.
 
-Редактор очереди воспроизведения откладывает добавление трека. Объект команды связывает получателя и параметры, а планировщик выбирает момент исполнения.
+The playback queue editor defers adding the track `"demo"`. Creating `pending` binds the queue and title to the command. The scheduler chooses when to invoke it, and only then does `AddTrack` append the title to the queue.
 
-**Выигрыш.** Команду можно поставить в очередь, передать другому исполнителю и проверить независимо от кнопки.
+**Benefit.** You can enqueue the command, pass it to another invoker, or verify its behavior independently of the button that triggered it.
 
-**Цена.** Для повтора, сохранения или отмены нужно явно определить идентификатор, сериализацию и обратную операцию.
+**Cost.** Supporting retries requires a command identifier. Persistence requires a serialization format. Undo requires an inverse operation.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 AddTrack(queue, title).execute(): queue.append(title)
 pending = AddTrack(playlist, "demo")
-исполнитель вызывает pending.execute()
+the invoker calls pending.execute()
 print playlist[0]
 ```
 
-Ожидаемый вывод примеров — `demo`.
+Each example prints `demo`.
 
 ## Java
 
