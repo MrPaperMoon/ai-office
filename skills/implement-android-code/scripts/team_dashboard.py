@@ -18,7 +18,7 @@ FILES = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "
          "/app.js": ("app.js", "text/javascript"), "/art.js": ("art.js", "text/javascript"),
          "/examples.js": ("examples.js", "text/javascript"),
          "/task-map.js": ("task-map.js", "text/javascript"),
-         "/views.js": ("views.js", "text/javascript"), "/demo.json": ("demo.json", "application/json")}
+         "/views.js": ("views.js", "text/javascript")}
 IO_ERRORS = (OSError, subprocess.TimeoutExpired, UnicodeError, RecursionError)
 
 
@@ -142,7 +142,6 @@ def main():
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="корень проекта")
     parser.add_argument("--port", type=int, default=0, help="порт на 127.0.0.1 (по умолчанию свободный)")
     parser.add_argument("--open", action="store_true", help="открыть страницу в браузере")
-    parser.add_argument("--demo", action="store_true", help="сразу показать учебный пример")
     parser.add_argument("--choose", action="store_true", help="выбрать папку проекта в диалоге")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="проверить снимок без запуска сервера")
@@ -189,7 +188,7 @@ def main():
             time.sleep(min(1, max(0, until - time.monotonic())))
     require(0 <= args.port <= 65535, "Порт должен быть от 0 до 65535.")
     with make_server(team, args.port) as server:
-        url = f"http://127.0.0.1:{server.server_port}/" + ("#demo" if args.demo else "")
+        url = f"http://127.0.0.1:{server.server_port}/"
         print(url, flush=True)
         if args.open:
             webbrowser.open(url)
