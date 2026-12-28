@@ -261,7 +261,11 @@ export class TaskMap {
     const pitch = clamp(22*this.scale,12,44);
     this.canvas.style.backgroundSize = `${pitch}px ${pitch}px`;
     this.canvas.style.backgroundPosition = `${this.x}px ${this.y}px`;
-    this.panel.querySelector("[data-map=actual]").textContent = Math.round(100*this.scale) + "%";
+    const reset = this.panel.querySelector("[data-map=actual]");
+    const percent = Math.round(100 * this.scale) + "%";
+    reset.textContent = percent;
+    reset.title = percent + " zoom. Reset to 100%";
+    reset.setAttribute("aria-label", reset.title);
     this.panel.querySelector("[data-map=minus]").disabled = this.scale <= .2;
     this.panel.querySelector("[data-map=plus]").disabled = this.scale >= 2.5;
     this.panel.querySelector("[data-map=expand]").setAttribute("aria-pressed", String(!!this.expanded));
