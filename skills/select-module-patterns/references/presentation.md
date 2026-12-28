@@ -7,6 +7,8 @@
 3. Compare the designs using a scenario from the requirements specification. If several designs meet the requirements but their benefits and costs point to different choices, choose the simpler one. Estimate how many state owners, contracts, transitions, and subscriptions the design must coordinate. If a simpler design violates a criterion, show the sequence of events that justifies the additional complexity.
 4. Identify your choice and its closest viable alternative. Explain the benefits and costs. Trace an event through the transition to the next UI state and describe a check with an observable outcome.
 
+<a name="знания-о-вариантах"></a>
+
 ## Overview of the options
 
 | Approach | Benefits | Costs and limitations | What it adds |

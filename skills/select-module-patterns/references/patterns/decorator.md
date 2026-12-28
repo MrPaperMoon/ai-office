@@ -6,7 +6,7 @@ A decorator implements the same contract as the component it wraps. It extends a
 
 **Participants.** A counting reader wraps the underlying source and records each call to `read`.
 
-Counting accesses extends the behavior of document reads. The wrapper and the original client implement the same read contract.
+The counting decorator and the reader it wraps share the same read contract. In Java, Go, and C++, both implement `Reader`. In Python, both are callables.
 
 **Benefit.** You can add this behavior at the composition root and combine it with other decorators.
 

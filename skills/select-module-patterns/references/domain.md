@@ -16,6 +16,8 @@
 
 In a UI module, this decision applies to the screen’s business operations. Use the [presentation layer guidelines](presentation.md) to choose the screen architecture and determine how to keep `ViewState` consistent. Preserve the module boundaries and the direction of imports in the module diagram.
 
+<a name="знания-о-вариантах"></a>
+
 ## Overview of the options
 
 The terms in this guide describe component roles. Check them against the contracts. For example, Android Developers uses `interactor` and `use case` as synonyms. Here, the distinction helps you choose the granularity of operations. [Android Developers guide to the domain layer](https://developer.android.com/topic/architecture/domain-layer)
@@ -35,6 +37,8 @@ To estimate allocations, identify which dependencies the application instantiate
 
 - **Controller.** Trace the commands or events the controller receives and the components it delegates to. `StatusBarController`, `NavigationBarController`, `MediaController`, and `NavController` illustrate this role at different API boundaries. At the screen level, an `Activity`, `Fragment`, or `UIViewController` can serve as the controller. [AOSP `NavigationBarController`](https://android.googlesource.com/platform/frameworks/base/+/38f8607d5a2aa53d4d4a83c3b81449ada5541b06/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarController.java) · [Android `NavController`](https://developer.android.com/reference/androidx/navigation/NavController) · [UIKit `UIViewController`](https://developer.apple.com/documentation/uikit/displaying-and-managing-views-with-a-view-controller)
 - **Manager.** Identify the subsystem the manager exposes and the boundary it hides from the caller. Android managers available through `Context.getSystemService` illustrate the API boundary between an app and a system service. Examples include `BluetoothManager`, `WifiManager`, `ConnectivityManager`, `AudioManager`, `WindowManager`, `InputMethodManager`, `ClipboardManager`, `AlarmManager`, and `DownloadManager`. For example, `WifiManager` connects an app call to the system Wi-Fi service through Binder. Identify the manager’s role from that call chain and check state ownership separately. [Android `getSystemService`](https://developer.android.com/reference/android/content/Context#getSystemService(java.lang.Class)) · [AOSP `WifiManager`](https://android.googlesource.com/platform/packages/modules/Wifi/+/refs/heads/android16-release/framework/java/android/net/wifi/WifiManager.java)
+
+<a name="синхронизация-асинхронных-операций"></a>
 
 ## Coordinating asynchronous operations
 

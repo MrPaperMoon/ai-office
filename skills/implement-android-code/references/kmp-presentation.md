@@ -13,6 +13,8 @@ Keep an existing shared state owner if it meets both platforms’ requirements. 
 - On Android, the ViewModel provides a `MutableStateFlow`, exposes it for reading through `StateFlow`, and supplies `viewModelScope`. In SwiftUI, a property on a native `@Observable` model can implement the same contract, with mutations isolated to the main actor. Verify synchronous reads, writes, and cancellation on the target platform. Do not promise a working Swift bridge based solely on a successful Kotlin build.
 - Move lifecycle and `SavedState` dependencies, native factories, and adapters with their consumers. Check the dependencies of the shared module after moving the last consumer. Do not introduce a shared ViewModel base class just to avoid repeating a few lines of setup.
 
+<a name="как-проходит-событие"></a>
+
 ## How an event flows through the system
 
 `View → ViewModel → Reducer → [Actor → Reducer] → ViewModel state → View`

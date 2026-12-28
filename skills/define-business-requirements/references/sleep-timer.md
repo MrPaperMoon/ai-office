@@ -1,6 +1,6 @@
 # Sleep timer for an audio player
 
-A listener starts a long recording and locks the screen. They want the audio to fade out as the sleep timer expires. If they are still awake, they want to extend the timer with a gesture. The next time they listen, they want to hear the part that was already playing at reduced volume again.
+A listener starts playing a long audio recording and locks the screen. They want the audio to fade out as the sleep timer expires. If they are still awake, they want to extend the timer with a gesture. The next time they listen, they want to hear the part that was already playing at reduced volume again.
 
 ## The listener’s journey
 

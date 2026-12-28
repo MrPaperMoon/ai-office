@@ -5,79 +5,78 @@
 ## What happens between the phones?
 
 ```mermaid
+---
+config:
+  sequence:
+    messageAlign: left
+---
 sequenceDiagram
-    participant C as External client
+    participant Client as External client
     participant A as A · gateway
     participant B as B · catalog
-    participant S as C · shelves
-    S->>B: Announce the internal shelf lookup
-    B->>A: Register the public book details route
-    C->>A: GET /books/B12
+    participant C as C · shelves
+    C->>B: Announce the internal<br/>shelf lookup
+    B->>A: Register the public<br/>book details route
+    Client->>A: GET /books/B12
     A->>B: Get details for B12
-    B->>B: Look up the title in the local catalog
-    B->>S: Find the shelf for B12
-    S->>S: Read the location from the local database
-    S-->>B: Shelf 3
+    B->>B: Look up the title<br/>in the local catalog
+    B->>C: Find the shelf for B12
+    C->>C: Read the location<br/>from the local database
+    C-->>B: Shelf 3
     B-->>A: Atlas, shelf 3
-    A-->>C: 200 OK, book details
+    A-->>Client: 200 OK, book details
 ```
 
 The HTTP request terminates at `A`. Node `B` receives the request for book details over Nearby and initiates a second operation on `C`. Node `B` correlates the result with the original request. This flow requires only the `A ↔ B` and `B ↔ C` links. Verifying that nodes can forward arbitrary packets across the mesh would require a separate transport scenario.
 
 ## How a single APK is built
 
-Each arrow points from the consuming module to the module that declares the imported type. The nested groups represent the rings of Clean Architecture. The graph shows one possible decomposition of the app into modules.
+Each arrow points from a consumer to the module that declares the type or function it imports. The numbers identify the rings of Clean Architecture in this example. The arrows from `:mesh:runtime` show the modules it wires together when it opens a session.
 
 ```mermaid
 flowchart TB
-  subgraph outer["4 · Platform and composition"]
-    app[":app · startup and navigation"]
-    session[":mesh:runtime · session composition"]
-    nearby[":transport:nearby · Nearby SDK"]
-    room[":data:room · SQLite and DAO"]
-    gateway[":gateway:rest · Ktor and REST controller"]
-    subgraph adapters["3 · Presentation and data"]
-      net[":feature:network · peers and roles"]
-      edit[":feature:service-editor · operation settings"]
-      data[":data:mesh · repositories and data source ports"]
-      subgraph application["2 · Application use cases and repository ports"]
-        network[":application:network"]
-        services[":application:services"]
-        subgraph entities["1 · Entities and invariants"]
-          model[":entity:mesh"]
-        end
-      end
-    end
-  end
+  app["4 · Startup<br/>:app"]
+  session["4 · Session<br/>:mesh:runtime"]
+  nearby["4 · Nearby SDK<br/>:transport:nearby"]
+  room["4 · Room<br/>:data:room"]
+  gateway["4 · REST controller<br/>:gateway:rest"]
+  net["3 · Peers and roles<br/>:feature:network"]
+  edit["3 · Service settings<br/>:feature:service-editor"]
+  data["3 · Repositories<br/>:data:mesh"]
+  network["2 · Network<br/>:application:network"]
+  services["2 · Services<br/>:application:services"]
+  model["1 · Entities<br/>:entity:mesh"]
   app -->|MeshRuntime.open| session
   app -->|networkDestination| net
   app -->|serviceEditorDestination| edit
-  session -->|NetworkEntry factory| net
-  session -->|EditorEntry factory| edit
-  session -->|RestGateway| gateway
-  session -->|NearbyLink| nearby
-  session -->|RoomMeshStore| room
-  session -->|MeshNetworkRepository, MeshServiceRepository, and MeshPeerCalls| data
-  session -->|ObserveNetwork and SelectGateway| network
-  session -->|ReadDefinition, PublishService, and PublicApi| services
-  net -->|ObserveNetwork and SelectGateway| network
-  edit -->|ReadDefinition and PublishService| services
+  session --> net
+  session --> edit
+  session --> gateway
+  session --> nearby
+  session --> room
+  session --> data
+  session --> network
+  session --> services
+  net -->|ObserveNetwork<br/>SelectGateway| network
+  edit -->|ReadDefinition<br/>PublishService| services
   gateway -->|PublicApi| services
   data -->|NetworkRepository| network
-  data -->|ServiceRepository and PeerCalls| services
+  data -->|ServiceRepository<br/>PeerCalls| services
   nearby -->|MeshLink| data
   room -->|MeshStore| data
-  network -->|NodeId and NodeRole| model
-  services -->|NodeId and ServiceDefinition| model
+  network -->|NodeId<br/>NodeRole| model
+  services -->|NodeId<br/>ServiceDefinition| model
 ```
 
-The entity module defines node identifiers, roles, and the service description. The next ring contains the application use cases and their input and output contracts. The network screen, service editor, and repositories depend on those contracts. Platform drivers integrate the app with Nearby, Room, and HTTP. The Ktor controller maps an HTTP request to a command for the `PublicApi` facade and maps the result to an HTTP response.
+Ring 1 defines node identifiers, roles, service definitions, and their invariants. Ring 2 contains the application use cases and their ports. The network screen, service editor, and repositories in ring 3 depend on those contracts. Ring 4 handles composition and integrates Nearby, Room, and HTTP. Room DAOs access the SQLite database. The Ktor controller maps an HTTP request to a command for the `PublicApi` facade and maps the result to an HTTP response.
 
 ## Composition and object lifetimes
 
 In `:app`, opening a session with `MeshRuntime.open` and connecting two routes is sufficient. The network screen receives `runtime.networkEntry`, and the service editor receives `runtime.editorEntry`. Each feature declares its own public entry point type. A change to the start destination affects `:app`. A change to an index on the peers table affects only `:data:room`.
 
-For the current device, the session owner in `:mesh:runtime` creates the store and the communication channel. It constructs the repositories and use cases and passes them to the `NetworkEntry` and `EditorEntry` factories. Each ViewModel lives until its screen closes. The session continues to receive events even when the form is closed. When the device becomes the gateway, the session owner starts `RestGateway` with an instance of `PublicApi`.
+On each device, `:mesh:runtime` creates a `RoomMeshStore` and a `NearbyLink` for the session. It uses them to construct `MeshNetworkRepository`, `MeshServiceRepository`, and `MeshPeerCalls`. The session owner passes `ObserveNetwork` and `SelectGateway` to the `NetworkEntry` factory and `ReadDefinition` and `PublishService` to the `EditorEntry` factory. When the device becomes the gateway, it starts `RestGateway` with an instance of `PublicApi`.
+
+Each `ViewModel` lives until its screen closes. The session continues to receive events even when the form is closed.
 
 | Consumer | Input and expected result |
 | --- | --- |
@@ -122,7 +121,7 @@ To verify C4, request the shelf number from outside the mesh. The gateway must r
 
 | Two dependency paths from a common module | Shared dependency | What to verify |
 | --- | --- | --- |
-| `:mesh:runtime → :feature:network` and `:mesh:runtime → :data:mesh` | `:application:network` | Both paths use the same `NetworkRepository` port and the same session-scoped store for peer status |
+| `:mesh:runtime → :feature:network` and `:mesh:runtime → :data:mesh` | `:application:network` | Verify that the screen reaches `NetworkRepository` through `ObserveNetwork` and that both paths share the same session-scoped store for peer status |
 | `:mesh:runtime → :gateway:rest` and `:mesh:runtime → :data:mesh` | `:application:services` | The `PublicApi` facade applies the same access rules as the service handlers |
 | `:mesh:runtime → :transport:nearby` and `:mesh:runtime → :data:room` | `:data:mesh` | Both drivers implement ports declared in this module. Writes and subscriptions for peer status use the same database |
 | `:data:mesh → :application:network` and `:data:mesh → :application:services` | `:entity:mesh` | Both paths use the same `NodeId` type |

@@ -6,11 +6,11 @@ The context receives an algorithm through a shared contract. At composition time
 
 **Participants.** `Repository` is the context. The `CacheFirst` and `Refresh` policies decide how to use the network and database clients supplied to the repository.
 
-The `Repository` constructor takes a network client, a local database client, and a cache policy. Callers use a single `read()` operation. This example uses one resource. The database row initially contains `"old"`, and the network client returns `"fresh"`.
+The `Repository` constructor takes a network client, a local database client, and a cache policy. Callers use a single `read()` operation. This example uses one resource. The database row initially contains `"old"`, and the network client returns `"fresh"`. This example treats any stored value as usable. It checks only whether the row exists.
 
 **Benefit.** `CacheFirst` returns the database value on a hit and populates the cache on a miss. `Refresh` always fetches from the network and replaces the local value. Dependency injection lets you switch policies and test both with the same clients.
 
-**Cost.** The policy contract must define how to handle cache misses, stale data, and errors. The example covers successful reads. In an application, include the resource key and implement the failure behavior specified in the requirements.
+**Cost.** The policy contract must define how to handle cache misses, stale data, and errors. The example covers successful reads. In an application, include the resource key and enforce the freshness and error-handling rules in the contract.
 
 ## Pseudocode
 
