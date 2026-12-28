@@ -65,6 +65,8 @@
       "name": "Nord",
       "role": "Android",
       "task": "NAV-8",
+      "state": "done",
+      "activity": "Submitted the code change for APK #184 and technical review.",
       "example": {
         "title": "Preserve the filter when returning to the list",
         "approach": "Keep the selected filter in the list state. When the user returns from the details screen, update only the list contents.",
@@ -187,9 +189,9 @@
     {
       "id": "NAV-8",
       "title": "Return to the filtered list",
-      "stage": "Bug fix",
-      "note": "Navigating back from a detail screen now keeps Favorites selected. CAT-12 covers reopening the app.",
-      "state": "done",
+      "stage": "Verification",
+      "note": "The code change is ready. The fix still needs verification on APK #184 and technical review.",
+      "state": "work",
       "history": [
         {
           "at": "2026-01-15T13:33:00Z",
@@ -198,7 +200,7 @@
         },
         {
           "at": "2026-01-15T14:16:00Z",
-          "state": "done",
+          "state": "work",
           "text": "Submitted the fix for build and code review."
         }
       ]
@@ -249,6 +251,12 @@
       "to": "NAV-7",
       "type": "blocks",
       "reason": "An independent technical review is required."
+    },
+    {
+      "from": "NAV-8",
+      "to": "NAV-7",
+      "type": "blocks",
+      "reason": "Hold handoff until the filter stays selected when returning on the fixed build."
     },
     {
       "from": "NAV-8",

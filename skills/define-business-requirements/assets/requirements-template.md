@@ -14,6 +14,8 @@
 
 [What needs to improve or be fixed? If several changes serve the same goal, state that goal and list each change separately.]
 
+<a name="критерии-приёмки"></a>
+
 ## Acceptance criteria
 
 [Would meeting all the criteria below be enough to consider the task complete?]
@@ -30,7 +32,7 @@
 
 ## Requirements review for completeness and consistency
 
-- **[Point at issue and related criterion or step].** [A concrete case and its possible outcomes.] [What cannot be accepted as a result.] [What decision does the user need to make?]
+- **[Point at issue and related criterion or step].** [A concrete case and its possible outcomes.] [Which part of the feature cannot be accepted until this is resolved?] [What decision does the user need to make?]
 
 [Check each participant’s questions against the acceptance criteria. For each question, state what remains open or link to the agreed rule, citing the user’s answer or explicit delegation as its basis. Distinguish the team’s recommendations from the agreed scope.]
 

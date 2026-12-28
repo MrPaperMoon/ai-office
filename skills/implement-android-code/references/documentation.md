@@ -13,6 +13,8 @@ Use the [MDN WebRTC API documentation](https://developer.mozilla.org/en-US/docs/
 - **API reference.** Group operations by purpose. For each operation, summarize its guarantees and link to the contract in KDoc. Explain how to obtain the archive, open `index.html`, and find the relevant module, package, and symbol.
 - **Related resources.** Link to examples, criteria, pseudocode, dependent operations, and platform constraints where they help the reader. Keep the history of the agents’ work out of the guide.
 
+<a name="скриншоты"></a>
+
 ## Screenshots
 
 Run the app on a device or emulator with demo data. Capture the action and its visible result. If readers need to see a rejection to understand how to recover, include a separate screenshot. For a library without a UI, capture the output of a sample you ran or the generated reference page that shows the call and its outcomes. Describe what each screenshot shows.
@@ -24,6 +26,8 @@ Save PNG or WebP files in the project’s documentation tree, for example in `do
 Write [KDoc](https://kotlinlang.org/docs/kotlin-doc.html) on each affected public operation, type, property, and result variant. Start with one sentence describing the effect a caller can observe. Document constraints, units, bounds, rule precedence, state changes, repeated calls, rejection cases, and resource ownership wherever they affect how the caller should use the API.
 
 Link to types with `[Type]`. Explain parameters with `@param` and properties with `@property`. Use `@return` for possible outcomes and `@throws` for exceptions the operation can throw. Do not repeat the signature or add tags without descriptions. Include a working call to the main operation and its result. To embed a sample with `@sample`, specify the sample function’s fully qualified name and register its source directory with `samples.from(...)` in the relevant Dokka source set. Build and run the sample. For a short call, a verified Kotlin snippet is sufficient.
+
+<a name="сборка-и-передача-dokka"></a>
 
 ## Building and delivering the Dokka reference
 
