@@ -23,7 +23,7 @@ LINKS = {"blocks", "fixes", "investigates", "relates to"}
 # Accept existing project snapshots and team logs without rewriting them.
 LEGACY_LINKS = {"блокирует": "blocks", "исправляет": "fixes",
                 "исследует": "investigates", "связана с": "relates to"}
-TASK_TYPES = {"Feature", "Research", "Bug fix", "Фича", "Исследование", "Багфикс"}
+TASK_TYPES = {"feature", "research", "bug fix", "bugfix", "фича", "исследование", "багфикс"}
 IDENTIFIER = re.compile(r"[\w.-]{1,80}")
 IMAGE = re.compile(r"[\w-][\w.-]{0,100}\.png", re.I)
 MAX_DOCUMENT = 2 * 1024 * 1024
@@ -49,7 +49,7 @@ def require(ok, message):
 def fields(row, required, optional=""):
     require(isinstance(row, dict), "Expected a JSON object.")
     for key in required.split():
-        require(isinstance(row.get(key), str) and row[key].strip(), f"Fill in the '{key}' field.")
+        require(isinstance(row.get(key), str) and row[key].strip(), f"Field '{key}' must be a nonempty string.")
     for key in optional.split():
         if key in row:
             require(isinstance(row[key], str), f"'{key}' must contain text.")
@@ -70,7 +70,10 @@ def unique_id(row, ids):
 
 def validate(snapshot):
     """Check links, history and question identity before offering an actionable choice."""
-    fields(snapshot, "project")
+    fields(snapshot, "project", "lang")
+    if "lang" in snapshot:
+        require(re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*", snapshot["lang"]),
+                "Use a language tag such as 'en', 'ru' or 'en-GB' for the team log.")
     tasks, questions, waiting = set(), set(), set()
     for task in records(snapshot, "tasks"):
         fields(task, "id title state", "note stage next")
@@ -109,7 +112,7 @@ def validate(snapshot):
         fields(link, "from to type reason")
         a, b, kind = link["from"], link["to"], link_type(link["type"])
         require(a in tasks and b in tasks and a != b and kind in LINKS,
-                f"Check the link {a} → {b}.")
+                f"Invalid link {a} → {b}. Check the link type and use two distinct, existing task IDs.")
         pair = tuple(sorted((a, b))) if kind == "relates to" else (a, b)
         require((pair, kind) not in seen, f"Duplicate link {a} → {b}.")
         seen.add((pair, kind))
@@ -151,7 +154,7 @@ def legacy(text, project):
             current = None
         if line.startswith("|"):
             cells = [x.strip() for x in line.strip("|").split("|")]
-            if cells and cells[0] in {"Path and ID", "Путь и ID"}:
+            if cells and cells[0].casefold() in {"path and id", "путь и id"}:
                 table = True
             elif table and len(cells) >= 4 and "/root" in cells[0]:
                 path = cells[0].split(" · ")[-1]
@@ -167,14 +170,14 @@ def legacy(text, project):
             links.append({"from": rel[0], "type": link_type(rel[1]), "to": rel[2], "reason": " · ".join(parts[1:])})
             continue
         key = parts[0].lstrip("# ")
-        if re.fullmatch(r"[A-ZА-Я][\w-]*-\d+\w*", key):
+        if re.fullmatch(r"[A-ZА-ЯЁ][\w-]*-\d+\w*", key):
             current = key
             if len(parts) >= 3 and "/" in parts[1] and " " not in parts[1]:
                 path = parts[1]
                 agents[path] = {"name": path.split("/")[-1], "role": parts[2], "path": path,
                                 "task": key, "activity": " · ".join(parts[3:])}
             else:
-                typed = len(parts) >= 3 and parts[1] in TASK_TYPES
+                typed = len(parts) >= 3 and parts[1].casefold() in TASK_TYPES
                 title = parts[2] if typed else parts[1]
                 entry = tasks.setdefault(key, {"id": key, "state": "unknown", "title": title})
                 if typed or line.startswith("#"):
@@ -217,13 +220,13 @@ def parse(text, project):
     for link in snapshot.get("links", []):
         link["type"] = link_type(link["type"])
     return {**{k: snapshot.get(k, []) for k in ("tasks", "agents", "links", "questions")},
-            "project": snapshot["project"], "mode": "project"}
+            "project": snapshot["project"], "lang": snapshot.get("lang"), "mode": "project"}
 
 
 def local_path(parent, name):
     path = parent / name
     require(not path.is_symlink() and not getattr(path, "is_junction", lambda: False)()
-            and path.resolve() == path, f"Invalid link to {name}.")
+            and path.resolve() == path, f"Invalid path for {name}. Use a direct path without symbolic links or junctions.")
     return path
 
 
@@ -282,7 +285,7 @@ class Team:
     def database(self):
         path = local_path(self.directory, DB)
         if path.exists():
-            require(path.is_file() and path.stat().st_nlink == 1, "Check the replies database file.")
+            require(path.is_file() and path.stat().st_nlink == 1, "The replies database must be a regular file with no additional hard links.")
         return path
 
     def revision(self):
@@ -303,7 +306,7 @@ class Team:
             return {"mode": "empty", "project": self.root.name, "tasks": [], "agents": [],
                     "links": [], "questions": [], "updated": None}
         require(path.is_file() and path.stat().st_size <= MAX_DOCUMENT,
-                "Check team.md. The maximum file size is 2 MB.")
+                "team.md must be a regular file no larger than 2 MB.")
         data = parse(path.read_text(encoding="utf-8-sig"), self.root.name)
         data["updated"] = int(path.stat().st_mtime * 1000)
         for q in data["questions"]:

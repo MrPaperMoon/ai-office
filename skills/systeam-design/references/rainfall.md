@@ -17,6 +17,8 @@ The station publishes the readings. On the device, the screen observes only the 
 
 When the user changes the plot or date, `RainViewModel` switches its subscription to the new key. Each UI state snapshot contains the key, the reading for that key, and its refresh status. When the previous request completes, it does not clear the progress indicator for the new request. A failed refresh preserves the stored row. If the query returns no row, there is no reading. A row containing `0` represents a valid measurement.
 
+<a name="граф-сборки-приложения"></a>
+
 ## Application build graph
 
 ```text

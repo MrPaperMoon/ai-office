@@ -28,7 +28,7 @@ FUNCTION operation(event, state)
     IF [precise condition on event and state] THEN
         RETURN (state, [reason for rejection])
     END IF
-    // [Explain why the neighboring case has a different outcome. Identify the criterion and BDD scenario.]
+    // [Explain why changing just one condition changes the outcome. Identify the criterion and BDD scenario.]
     next ← [compute the new state from state and event]
     RETURN (next, [outcome])
 END FUNCTION
@@ -44,7 +44,7 @@ END FUNCTION
 
 ## Checking the results
 
-[For overlapping rules, include an input to which the rules apply together and a neighboring case. Show intermediate values, any early return, the state change, and the visible reason for the outcome. Identify an example that would reveal an error in rule precedence.]
+[For overlapping rules, include an input to which all the rules apply and a comparison case that differs in just one condition. Show intermediate values, any early return, the state change, and the visible reason for the outcome. Identify an example that would reveal an error in rule precedence.]
 
 | Criterion and BDD scenario | Input, branch taken, and computed result | Comparison with the `Then` step |
 |---|---|---|

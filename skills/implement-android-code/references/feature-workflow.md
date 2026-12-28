@@ -29,6 +29,8 @@ Choose one acceptance criterion, a specific initial state, and one action. Speci
 
 If there is no agreed rule and the choice affects the outcome for the user, describe both outcomes for the same input and [identify who decides](agent-team.md#decision-boundaries). Keep the confirmed part of the scenario and state what depends on the answer. An existing test or a convenient implementation alone cannot validate a product hypothesis.
 
+<a name="ddd-опиши-решение-бизнес-слоя"></a>
+
 ## DDD — describe how the business layer makes the decision
 
 Before implementing a change to a business rule, describe the operation in the feature document. Separate the business operation from screen navigation, network calls, and persistence. Identify the decision owner, input, state, invariant, and possible outcomes. Specify the order of the checks, boundary conditions, state transitions, and reason for each return. Comment each branch to explain why it differs from the others and cite the relevant criterion and example. A reader must be able to compute the outcome without consulting the Kotlin implementation or the expected result in the BDD scenario.
@@ -42,6 +44,8 @@ Link operations to specific contract sections in the step descriptions or in a t
 Follow each link. Identify the provider, the required guarantee, and how it is used. Compare the data the consumer receives for different outcomes. If the consumer cannot distinguish the inputs, identify the missing information and the owner who can provide it. Distinguish between calling an operation, owning its contract, and importing a type. A reverse link in the documentation does not by itself create a build dependency.
 
 Trace `Given` and `When` through the branches and compare the computed result with the recorded `Then` step. When rules interact, the [PM reviews the combined case with the PO](agent-team.md#when-to-check-in). Before coding, include a short, commented excerpt of the pseudocode, the input, and the result of the comparison in the message to the user. Link to the full document. Report the manual walkthrough separately from any code you ran. If the agreed rule is unambiguous, proceed without waiting for approval.
+
+<a name="как-выбрать-следующий-шаг"></a>
 
 ## How to choose the next step
 
@@ -63,6 +67,8 @@ If the chosen approach violates a confirmed constraint, record why you rejected 
 
 Implement the agreed rule in Kotlin. Connect the required data and presentation components, then verify the result through its normal entry point. For parts that are still changing, build the project, run relevant existing checks, try the scenario manually, and give a demo. Distinguish results observed with test doubles from those reproduced with the real implementation. Preserve the project’s existing checks. Do not remove or disable them to comply with a new policy.
 
+<a name="когда-нужен-автотест"></a>
+
 ### When is an automated test needed?
 
 After implementation, add a test only when all three conditions hold.
@@ -73,11 +79,15 @@ After implementation, add a test only when all three conditions hold.
 
 Choose the smallest example that distinguishes the outcomes. Do not write a test for every branch, class, line of a BDD scenario, or change. If any condition is missing, add no tests. The absence of a new test is not a defect in itself. Do not write automated tests, including screenshot and one-off tests, for experimental rules, code due for a rewrite, Compose, `ViewModel` classes, screen reducers, navigation, DI, DTOs, DAOs, SDKs, network adapters, or temporary stubs.
 
+<a name="документация-бизнес-слоя"></a>
+
 ## Business layer documentation
 
 For the same input, compare the pseudocode, the actual call, and the description in the generated HTML. If readers cannot predict the result from the documentation, clarify the contract. If the behavior violates the acceptance criterion, fix the cause and repeat the check. Follow the [documentation guide](documentation.md) to build and deliver the reference.
 
 For a library without a UI, show a usage example in the generated API reference.
+
+<a name="демо"></a>
 
 ## Demo
 
@@ -86,6 +96,8 @@ As soon as the first agreed end-to-end scenario works, give the user access to t
 The PM runs the [Funnel usability check](agent-team.md#funnel) during an interactive demo. Keep the participant’s unaided feedback separate from the user’s response.
 
 Continue independent checks while the user looks at the demo. The demo itself requires no pause or approval. An open product choice blocks only the work that depends on it. Respect explicit user preferences for feedback.
+
+<a name="артефакты-работы"></a>
 
 ## Deliverables
 
@@ -111,6 +123,8 @@ Link directly to each file you prepared and identify what to check in it. For wo
 Record current decisions, product limitations, and open questions in the feature document. For a local change, check the affected material. Before handing over a feature, confirm that the deliverables match the verified version. Open the README with its screenshots and the operation’s API page in the extracted Dokka archive.
 
 The Team Lead and PM give the same version and source materials to two different agents for [independent technical and product reviews](agent-team.md#independent-review) before handoff. The PO reports both conclusions, the limits of verification, and the next steps in chat or in the PR description. Check that someone can resume work from the README without the chat history.
+
+<a name="итоговая-презентация"></a>
 
 ## Final presentation
 
