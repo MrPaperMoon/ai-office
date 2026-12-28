@@ -21,6 +21,8 @@ Give clear feedback for every action. Display independent parts of the screen as
 
 In a review, pinpoint where users lose time, lose data, or get stuck. Suggest a change and explain how to test it. If the user asked only for an assessment, leave the code unchanged. When implementing a change, follow the requirements and the project’s established interaction patterns. Apply the examples below to the specific flow you are changing.
 
+<a name="что-можно-показать-сразу"></a>
+
 ## What can the UI show immediately?
 
 Identify the first action that moves the user toward their goal and the minimum data it requires. If a name and phone number are enough to identify a contact, enable search and selection while photos load. Match each incoming photo to its contact ID so sorting the list cannot update the wrong row. If users choose fabrics by SKU, show the catalog as soon as the names and SKUs arrive. Let users search and select a fabric while the swatches load.
