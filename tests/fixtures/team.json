@@ -7,7 +7,7 @@
       "task": "CAT-12",
       "example": {
         "title": "Distinguish returning to a screen from relaunching the app",
-        "approach": "Describe the two scenarios separately. Returning lets the user pick up where they left off. For a fresh launch, ask which state the app should show initially.",
+        "approach": "Describe the two scenarios separately. Returning lets the user pick up where they left off. The user needs to decide what the initial state should be for a fresh launch.",
         "check": "Specify the user action and the expected filter for each scenario."
       }
     },
@@ -16,7 +16,7 @@
       "role": "UX",
       "task": "SLP-4",
       "example": {
-        "title": "Compare two ways to stop playback",
+        "title": "Compare two timer options",
         "approach": "Start both examples at the same playback position. Vary only what happens when the timer expires.",
         "check": "Ask the user to predict where playback will stop in each case."
       }
@@ -43,7 +43,7 @@
     },
     {
       "name": "Reef",
-      "role": "Code review",
+      "role": "Technical review",
       "task": "REV-8",
       "example": {
         "title": "Review the scope of a fix",
@@ -65,10 +65,12 @@
       "name": "Nord",
       "role": "Android",
       "task": "NAV-8",
+      "state": "done",
+      "activity": "Submitted the code change for APK #184 and technical review.",
       "example": {
         "title": "Preserve the filter when returning to the list",
         "approach": "Keep the selected filter in the list state. When the user returns from the details screen, update only the list contents.",
-        "check": "Select Favorites, open an episode, and go back. Only favorites should appear.",
+        "check": "Select Favorites, open an episode’s details screen, and go back. Only favorites should appear.",
         "snippet": "fun ListState.onItemsLoaded(items: List<Item>) =\n    copy(items = items.filter(filter::matches))"
       }
     }
@@ -78,7 +80,7 @@
       "id": "CAT-12",
       "title": "Filter on app launch",
       "stage": "Analysis",
-      "note": "Which filter should appear when the app reopens? NAV-7 covers navigating back from a detail screen.",
+      "note": "Waiting for the rule for a fresh launch. NAV-7 already covers returning from a detail screen.",
       "next": "Lyra will update the acceptance criterion for app launch and add an example to the specification.",
       "state": "ask",
       "history": [
@@ -90,7 +92,7 @@
         {
           "at": "2026-01-15T14:12:00Z",
           "state": "ask",
-          "text": "Asked which filter to show when the app reopens."
+          "text": "Raised the question of what to show on relaunch."
         }
       ]
     },
@@ -99,18 +101,18 @@
       "title": "Sleep timer",
       "stage": "UX",
       "note": "The sleep timer expires with 7 minutes left in the episode.",
-      "next": "Orion will show how the player looks when the timer expires and share the mockup with the analyst.",
+      "next": "Orion will show the player state and share the mockup with the analyst.",
       "state": "ask",
       "history": [
         {
           "at": "2026-01-15T13:57:00Z",
           "state": "work",
-          "text": "Prepared mockups of both player states."
+          "text": "Prepared two player states."
         },
         {
           "at": "2026-01-15T14:23:00Z",
           "state": "ask",
-          "text": "Asked when playback should stop."
+          "text": "Clarifying when playback should stop."
         }
       ]
     },
@@ -158,7 +160,7 @@
       "id": "REV-8",
       "title": "Review the fix",
       "stage": "Technical review",
-      "note": "Reef can review the back navigation fix against the acceptance criterion while the APK builds.",
+      "note": "Reef is checking the fix against the acceptance criterion for returning to the list. This work can continue while the app builds.",
       "next": "Reef will also check what happens when the listener switches sections.",
       "state": "work",
       "history": [
@@ -186,10 +188,10 @@
     },
     {
       "id": "NAV-8",
-      "title": "Preserve the list filter",
-      "stage": "Bug fix",
-      "note": "Navigating back from a detail screen now keeps Favorites selected. CAT-12 covers reopening the app.",
-      "state": "done",
+      "title": "Return to the filtered list",
+      "stage": "Verification",
+      "note": "The code change is ready. The fix still needs verification on APK #184 and technical review.",
+      "state": "work",
       "history": [
         {
           "at": "2026-01-15T13:33:00Z",
@@ -198,7 +200,7 @@
         },
         {
           "at": "2026-01-15T14:16:00Z",
-          "state": "done",
+          "state": "work",
           "text": "Submitted the fix for build and code review."
         }
       ]
@@ -208,7 +210,7 @@
       "title": "Feature acceptance",
       "stage": "Acceptance",
       "note": "To accept the feature, we need both the device test result and the code review findings.",
-      "next": "The PO will check both results against C2. Favorites must still be selected on return.",
+      "next": "After both checks, the PO will verify the return to Favorites against criterion C2.",
       "state": "block",
       "history": [
         {
@@ -242,13 +244,19 @@
       "from": "QA-21",
       "to": "NAV-7",
       "type": "blocks",
-      "reason": "QA must verify on a device that Favorites stays selected on return."
+      "reason": "Verify on a device that Favorites stays selected on return."
     },
     {
       "from": "REV-8",
       "to": "NAV-7",
       "type": "blocks",
       "reason": "An independent technical review is required."
+    },
+    {
+      "from": "NAV-8",
+      "to": "NAV-7",
+      "type": "blocks",
+      "reason": "Hold handoff until the filter stays selected when returning on the fixed build."
     },
     {
       "from": "NAV-8",

@@ -34,7 +34,7 @@ async function fetchLocal(url, options = {}) {
     headers: { ...apiHeaders, ...options.headers } });
   if (res.ok || res.status === 304) return res;
   const body = await res.json().catch(() => ({}));
-  const error = new Error(body.error || "Couldn’t load the project data. Check the project folder.");
+  const error = new Error(body.error || "Couldn’t load the project data. Check the project folder and .codex-agents/team.md.");
   error.status = res.status;
   throw error;
 }
@@ -145,7 +145,7 @@ async function refresh(force = false) {
     if (id !== requestId) return;
     root.dataset.stale = "true";
     const reason = error.status ? error.message : "Can’t connect to the local dashboard.";
-    message(reason + (ui ? " Showing the last known task status." : " Reconnecting…"), true);
+    message(reason + (ui ? " Showing the last successfully loaded data. It may be out of date." : " Reconnecting…"), true);
     if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Checking the project</h2>
       <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="retry">Try again</button></div></section>`;
   }
@@ -174,8 +174,8 @@ async function submit() {
 
 async function copyPrompt() {
   const prompt = "Use $implement-android-code. Update AI Office with the current agent assignments for this project. " +
-    "Preserve existing entries in team.md. Include assignees, workflow stages, reasons for waiting, known timestamps, and each open question with its options. " +
-    "Check for replies with --answers. Do not start any new agents.";
+    "Preserve existing entries in team.md. Use a single team-dashboard block with distinct agent paths for assignments. Include assignees, workflow stages, reasons for waiting, known timestamps, and each open question with its options. " +
+    "Read the current replies with --answers. Do not launch agents assigned to project tasks.";
   try {
     await navigator.clipboard.writeText(prompt);
     message("Prompt copied. Paste it into the project chat.");
@@ -248,7 +248,7 @@ root.addEventListener("click", event => {
     case "back": view.detail = false; break;
     case "pick":
       view.choice = Number(id);
-      announce.textContent = ui.question.options[view.choice].effect;
+      announce.innerHTML = ui.logText(ui.question.options[view.choice].effect);
       break;
     case "edit":
       view.editing = true;
@@ -265,7 +265,7 @@ root.addEventListener("click", event => {
   if (["agent","task","related"].includes(action)) {
     const detail = main.querySelector(".detail-pane");
     if (detail) detail.scrollTop = 0;
-    announce.textContent = ui.selected.title;
+    announce.innerHTML = ui.logText(ui.selected.title);
   }
   if (action === "related" || action === "back") {
     const selected = main.querySelector('.list-pane [aria-pressed="true"]:not(.switch-key)');
