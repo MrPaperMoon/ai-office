@@ -1,6 +1,28 @@
-# Modern Android Patterns
+# AI Office
 
-Modern Android Patterns helps you turn an idea into a working feature for Android or Kotlin Multiplatform. Describe what you want to achieve. Use concrete examples to clarify how the feature should behave, try the first demo, and check whether it solves your problem. You can also start with a single question, a bug fix, or a review of an existing project.
+**A senior developer’s playbook for vibe coding.** Describe an idea in plain language. Seven skills guide your coding agent through product decisions, design, implementation and review. You decide what to build and can follow progress in chat or on the [local dashboard](#local-dashboard).
+
+[Get the skills on Agensi](https://www.agensi.io/skills/ai-office) · [Download the plugin](https://github.com/MrPaperMoon/ai-office/releases/latest) · [Explore all seven skills](#team-roles)
+
+![The AI Office team turns a request for a party game into Invisible Ink. A pencil moves across a blank page. At zero, a hand-drawn cat appears.](docs/ai-office.png)
+
+## Try Invisible Ink
+
+Give your coding agent this prompt.
+
+> Make a party game for my friends. We have one phone, ten seconds per turn and absolutely no drawing skills. Give me a twist that will make us laugh. Walk me through one round before writing code.
+
+One possible answer is **Invisible Ink**. Draw a cat in ten seconds. You can see the tip of the pencil, but the page stays blank until every line appears at once.
+
+When should the clock start? If it starts as soon as the last player finishes, passing the phone across the table costs the next player half a turn. **Start on the first stroke.** Pass the phone around for five seconds and check that the next player still gets all ten.
+
+## Start with your own idea
+
+Ask `$define-business-requirements` to clarify one decision at a time, `$creative-design` to explore a concept, or `$design-product-ux` to review an existing screen. You can try these steps in chat without writing code.
+
+For a working Android or Kotlin Multiplatform demo, give `$implement-android-code` access to your project and build tools. One agent can work through the roles in sequence. Independent reviews need a host that supports multiple agents.
+
+The Agensi download includes the seven skills, guides and templates. The GitHub plugin release also includes the local dashboard. Existing installations and archive names use the identifier `modern-android-patterns`.
 
 ## What the reader gets
 
@@ -16,7 +38,7 @@ The [team structure](skills/implement-android-code/references/agent-team.md#who-
 
 Only the PO updates the shared team chart in `.codex-agents/team.md`, using reports from the team’s managers. The chart, assignments, and [review materials](skills/implement-android-code/references/agent-team.md#review-materials) stay on your machine. The team reports the review order and verification results in chat or in the pull request description.
 
-## AI Office
+## Local dashboard
 
 AI Office uses English for controls and dates. Existing project logs, replies, and personal examples keep their original language.
 
