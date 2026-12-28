@@ -26,9 +26,11 @@ To help agents reuse a solution, open the agent’s card and click **Praise**. R
 
 To [propose an example for the shared catalog](skills/implement-android-code/references/team-dashboard.md#how-to-praise-an-agent), click **Prepare for PR**. Review the separate copy, which omits the agent’s name and your private note. Translate that copy into English if needed, then download the patch. AI Office does not publish anything.
 
-> Use $implement-android-code. Open AI Office for this project. Show me who is waiting for my decision and who can keep working.
+> Use $implement-android-code. Show me who is waiting for my decision and who can keep working.
 
-In Codex, AI Office opens in the right pane of the current chat. To start it manually, extract the entire plugin archive. It includes Python, SQLite, and Peewee. On Windows, run [team-dashboard.cmd](skills/implement-android-code/scripts/team-dashboard.cmd) and choose your project folder, or run the following command from the root of the extracted plugin.
+When you start or resume a project task with the plugin in Codex, the PO opens AI Office automatically in the current chat’s right pane. This also works for a single agent and a new project. You can ask the PO to skip the dashboard.
+
+To start it manually, extract the entire plugin archive. It includes Python, SQLite, and Peewee. On Windows, run [team-dashboard.cmd](skills/implement-android-code/scripts/team-dashboard.cmd) and choose your project folder, or run the following command from the root of the extracted plugin.
 
 ```powershell
 ./skills/implement-android-code/scripts/ai-office.exe --project "path to project" --open

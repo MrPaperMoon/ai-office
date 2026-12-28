@@ -2,7 +2,7 @@
 
 ## How to open the dashboard
 
-Identify the project root from the current context. Follow the [rules for storing the team chart locally](agent-team.md#save-the-team-chart-in-the-working-project). AI Office can display entries it recognizes in a legacy log without modifying the file. Confirm assignments with the relevant managers before marking them as active.
+When starting or resuming project work in Codex, the PO opens AI Office automatically unless the user opts out. Identify the project root from the current context. An existing `team-dashboard` block is optional. Follow the [rules for storing the team chart locally](agent-team.md#save-the-team-chart-in-the-working-project). AI Office can display entries it recognizes in a legacy log without modifying the file. Confirm assignments with the relevant managers before marking them as active.
 
 In a legacy log, use `Feature`, `Bug fix`, or `Research` as the task type and `Path and ID` as the first column heading for assignments. The parser also recognizes `Bugfix`, `Фича`, `Багфикс`, `Исследование`, and `Путь и ID`. Capitalization does not matter. Put each [task link](jira-flow.md#task-links) on its own line.
 
@@ -13,13 +13,15 @@ python -B scripts/team_dashboard.py --project "PROJECT" --check
 python -B scripts/team_dashboard.py --project "PROJECT"
 ```
 
-The first command validates the snapshot and any attached PNG previews and prints the mode and record counts. If an AI Office server is already running for this project root, reuse its URL. Otherwise, run the second command in the background and use the URL and port it prints. Verify that the dashboard responds on `127.0.0.1`.
+1. Run the first command to validate the snapshot and any attached PNG previews. Continue if the mode is `empty`, which is normal for a new project. If validation fails, report the error and preserve the existing log.
+2. Reuse a responding AI Office server for this exact project root. Otherwise, run the second command in the background without `--open`. Use the URL it prints and verify that the dashboard responds on `127.0.0.1`.
+3. Check the pane separately, even when reusing a server. If this project’s dashboard is already open in the current chat, keep its tab and selected view.
 
-- By default, open AI Office in the right pane of the current chat. Call `open_in_codex` with `placement: "right"` and `target: {type: "browser", url: address}`. A `queued` response means the pane will open when the user returns to the chat.
-- If the user asks only for a link or the built-in pane is unavailable, share the verified URL in chat.
-- Open an external browser only if the user explicitly requests it. For a running server, open its URL. For a new server, you can add `--open`. On Windows, `team-dashboard.cmd` also opens an external browser.
+   - If the tab is missing, call `open_in_codex` with `placement: "right"` and `target: {type: "browser", url: address}`. A `queued` response means the pane will open when the user returns to the chat.
+   - If the user asks only for a link or the built-in pane is unavailable, share the verified URL in chat instead.
+   - Open an external browser only if the user explicitly requests it. For a running server, open its URL. For a new server, you can add `--open`. On Windows, `team-dashboard.cmd` also opens an external browser.
 
-Once the user confirms a choice, [read the reply](#how-to-process-a-reply) from the same project. If the dashboard is empty, populate `team.md` with the team’s actual assignments.
+Once the user confirms a choice, [read the reply](#how-to-process-a-reply) from the same project. For a new chart, add one `team-dashboard` block with the actual assignments when project writes are allowed. For discussion or read-only work, keep the chart in chat.
 
 ## What to update in team.md
 

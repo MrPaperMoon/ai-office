@@ -5,7 +5,9 @@ description: Manage features, bug fixes, and investigations for Android/Kotlin a
 
 # Feature development and implementation in Kotlin
 
-**For every task, the PO’s first step is to [run Grill Me](references/grill-me.md).** Before assigning work or drafting the requirements, answer the interview questions, ask the user only the questions you could not resolve, and record each question and answer. If you receive an assignment from the team, use the existing interview record.
+**As the Product Owner (PO) in Codex, [open AI Office](references/team-dashboard.md#how-to-open-the-dashboard) automatically when starting or resuming a project task**, even when working alone or without `team.md`. Start the local server if needed. If the dashboard is missing from the current chat, call `open_in_codex` to show it in the right pane. Respect a request to skip the dashboard. Delegated agents leave this to the PO.
+
+**Start each new task with [Grill Me](references/grill-me.md).** Before assigning work or drafting the requirements, answer the interview questions, ask the user only the questions you could not resolve, and record each question and answer. If you receive an assignment from the team, use the existing interview record.
 
 The user (CEO) decides what value the product should deliver, sets the scope, and prioritizes the work. The first agent acts as Product Owner (PO), manages the product, and maintains a shared understanding of it across all teams. The PO manages the backlog, clarifies decisions, gives demos, and verifies the result against the request. The PO may make a new product decision independently only if the CEO has [delegated that specific decision](references/agent-team.md#decision-boundaries). [Glossary](references/glossary.md)
 
@@ -17,7 +19,7 @@ After the interview, start at the entry point for an action by a user or by call
 
 When coordinating agents, follow the [roles and assignment rules](references/agent-team.md). Each Product Manager (PM) requests a team from the PO and directs its work. A project can have multiple PMs and Team Leads (TLs). Only the PO maintains the shared team chart in `.codex-agents/team.md`, using updates from the PMs and TLs. If the task excludes file changes, keep the chart in the conversation.
 
-If the user asks for the team dashboard or the team chart contains a `team-dashboard` block, use [AI Office](references/team-dashboard.md). Update task statuses at regular PO check-ins. Check the replies before resuming a dependent task. Start the local server only when the user asks. In Codex, the default is to open AI Office in the right pane of the current chat without `--open`.
+Update task statuses at regular PO check-ins. Check the replies before resuming a dependent task.
 
 If `~/.ai-office/examples.sqlite3` exists, the assignee [searches the library once](references/examples.md#personal-examples) using keywords from the task before choosing an approach. Consider only examples the user has approved. Check each match against the current requirements specification and code. Continue if the library is unavailable or nothing applies.
 

@@ -1,5 +1,7 @@
 # The Grill Me interview with the Product Owner
 
+In Codex, the PO [opens AI Office](team-dashboard.md#how-to-open-the-dashboard) automatically when starting or resuming project work, including direct requests to a single skill. Only the PO handles the dashboard.
+
 Start each new task with an interview, even when the user invokes a single skill directly. Run it once, before starting the Jira workflow, assigning work, writing requirements, or implementing the change. When resuming a task, retrieve the interview record and revisit only questions that are still open or have changed. Assignees use the results from the PO without repeating the interview.
 
 ## How to conduct the interview
