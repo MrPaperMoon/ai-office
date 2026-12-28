@@ -2,6 +2,8 @@
 
 The TypeScript example shows how to identify the architecture from the code. For an implementation with native ViewModels in Kotlin Multiplatform, use the [Kotlin example](kmp-presentation.md), which moves operation dispatch and result handling out of the ViewModel.
 
+<a name="где-меняется-состояние"></a>
+
 ## Where does state change?
 
 **Where does an operation’s result go, and who decides how it changes state?** Trace one user action through the request, the response, and the next UI update. Look for three distinct properties of the implementation.
@@ -107,6 +109,8 @@ button.onclick = () => void vm.submit();
 
 One entry point can route events to independent handlers, and several methods can feed a single event loop. To identify the architecture behind `vm.submit()`, follow the call to the response handler. Limit your conclusion to the transitions you actually traced.
 
+<a name="границы-состояния-и-подписок"></a>
+
 ## State and subscription boundaries
 
 In a document editor, typing should leave the zoom level unchanged, and zooming should preserve the text. The toolbar and preview can both read the title from the document. If each keeps its own editable copy, trace which title actually gets saved.
@@ -118,6 +122,8 @@ Consider ownership, consistency, and observation separately.
 - **Which values does each component read?** The toolbar needs the title. The preview needs the document and the zoom level. Read each value where it is used. If a component only needs a derived value, check how often that value changes relative to its inputs.
 
 One event loop can dispatch events to several reducers. To identify MVI, trace where the transition rules run and how results reenter the loop. To verify that a value has a single source of truth, look for competing writes to that value.
+
+<a name="независимые-подписки-в-compose"></a>
 
 ## Independent subscriptions in Compose
 

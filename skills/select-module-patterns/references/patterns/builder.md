@@ -4,7 +4,7 @@
 
 A builder accumulates configuration values or parts of a product across a series of calls. Clients can combine the construction steps in different ways before requesting the finished product.
 
-**Participants.** The builder collects the team and limit parameters. After `build()`, the report runner receives a snapshot of the report.
+**Participants.** The builder collects the team and limit parameters. The `build()` method returns a `Report` containing a snapshot of those parameters.
 
 The user builds a report request step by step and passes the completed request to the report runner. The builder owns the intermediate parameters.
 

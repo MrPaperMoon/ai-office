@@ -42,7 +42,9 @@ class DocumentRepository(
 
 ## How to verify behavior after a partial failure
 
-In a debug build, open a draft as its author. Interrupt the submission after the key is saved locally and before the service records the publication. Note the key, reopen the document, restore the connection, and retry publication. Use the saved record and the service response to verify that the same key was used and only one publication exists. A new repository instance rules out any dependency on a field of the previous instance.
+In a debug build, use a test publisher that records each `put` call and stores publications by key. Open a draft as its author. Interrupt the first attempt after `store.save` succeeds but before the publisher stores the publication. Note the saved `publicationId`. Reopen the document with a new repository instance, restore the connection, and retry. Check that the retry uses the saved key and that the publisher stores exactly one publication.
+
+Repeat with a new draft and [drop the response after the service commits the write](score-retry.md#simulating-a-lost-response). Retry with a new repository instance. Inspect the publisher’s call log and stored records. Both calls must use the same `publicationId`, and there must be exactly one publication for that draft.
 
 Try to publish a document written by another user. Expect a rejection and no new publication. A demo with two users is enough for this check.
 

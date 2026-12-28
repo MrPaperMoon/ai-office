@@ -1,6 +1,6 @@
 # A RecyclerView row delegate
 
-To insert a static divider between two rows without adding a special case to the shared adapter, let each `RowDelegate` specify its layout and binding logic. The adapter selects the delegate by position, creates a `ViewHolder` for the view type, and notifies the delegate when the binding ends.
+To insert a static divider between two rows without adding a special case to the shared adapter, let each `RowDelegate` specify its layout and binding logic. The adapter selects the delegate by position and creates a `ViewHolder` for the view type. It calls `unbind` on the previous delegate when a different delegate takes over or the holder is recycled.
 
 ## From position to layout
 

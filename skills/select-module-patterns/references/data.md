@@ -20,6 +20,6 @@ Show the direction of calls in the diagram. The domain interactor calls the repo
 
 ## How to verify the solution
 
-- **Cache policy.** If the cache policy varies independently of the repository, inject it as a Strategy alongside the network and database clients. Start with a stale entry for one key. Verify that `CacheFirst` returns the stored value and that `Refresh` fetches the latest value from the network and updates the database entry for the same key. [Strategy examples](patterns/strategy.md)
+- **Cache policy.** If the cache policy varies independently of the repository, inject it as a Strategy alongside the network and database clients. Start with an older cached value that is still fresh under the policy for that key. Verify that `CacheFirst` returns the stored value and that `Refresh` fetches the latest value from the network and updates the database entry for the same key. [Strategy examples](patterns/strategy.md)
 - **Internal operation.** Commit the first two pages, then interrupt the write for page three. Retry the sync and verify that it starts at page three and preserves the first two pages without duplicating any entries. In this scenario, `EpisodeSync` can commit the page data and cursor in a single transaction.
 - **Facade.** Complete a download with a checksum mismatch. Check the result returned by `MediaDownloadFacade` and verify that the repository still prevents offline playback of the episode. [Facade examples](patterns/facade.md)

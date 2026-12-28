@@ -46,11 +46,12 @@ class ExampleTests(unittest.TestCase):
     def agents(self):
         return contributions(self.team, self.team.read())["agents"]
 
-    def find(self, keywords):
+    def find(self, keywords, home=None):
+        home = home or self.home
         result = subprocess.run(
             [sys.executable, "-B", str(SKILL / "scripts" / "team_dashboard.py"), "--examples", keywords],
-            env=dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home)), check=True,
-            cwd=self.home, encoding="utf-8", capture_output=True)
+            env=dict(os.environ, HOME=str(home), USERPROFILE=str(home)), check=True,
+            cwd=home, encoding="utf-8", capture_output=True)
         return json.loads(result.stdout)
 
     def test_only_explicit_praise_writes_and_never_touches_po_files(self):
@@ -67,6 +68,19 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual([], self.find("Beta Private Android me"))
         self.assertEqual(before, self.file.read_bytes())
         self.assertFalse(self.team.database.exists())
+
+    def test_search_uses_inflected_terms_in_both_languages(self):
+        russian = {"title": "Сохранить фильтр при возврате", "approach": "Обновить только данные.",
+                   "check": "Вернуться к списку. Выбор сохраняется.", "snippet": self.example["snippet"]}
+        for profile, entry, keyword in (
+            ("My profile #1", self.example, "FILTERS"),
+            ("Мой профиль #1", russian, "ФИЛЬТРА"),
+        ):
+            with self.subTest(profile=profile):
+                home = self.root / profile
+                home.mkdir()
+                Library(home).praise(self.team, dict(self.request, **entry))
+                self.assertEqual([entry], self.find(keyword, home))
 
     def test_same_task_in_another_project_can_reuse_example_without_inheriting_medal(self):
         row = self.library.praise(self.team, self.request)

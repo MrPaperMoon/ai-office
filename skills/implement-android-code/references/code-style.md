@@ -29,6 +29,8 @@ private val _query = MutableStateFlow("")
 val query = _query.asStateFlow()
 ```
 
+<a name="когда-использовать-region"></a>
+
 ## When to use a folding region
 
 You can group related declarations in a collapsible `//region Name` … `//endregion` block even when their visibility differs. Name the region after the task the declarations perform together. Put functions called from outside the class first, followed by their helpers. For a pair of related properties, simply declare them next to each other.
