@@ -4,6 +4,8 @@
 
 Identify the project root from the current context. Follow the [rules for storing the team chart locally](agent-team.md#save-the-team-chart-in-the-working-project). AI Office can display entries it recognizes in a legacy log without modifying the file. Confirm assignments with the relevant managers before marking them as active.
 
+In a legacy log, use `Feature`, `Bug fix`, or `Research` as the task type and `Path and ID` as the first column heading for assignments. The parser also recognizes `Bugfix`, `Фича`, `Багфикс`, `Исследование`, and `Путь и ID`. Capitalization does not matter. Put each [task link](jira-flow.md#task-links) on its own line.
+
 For the standalone build, run `./scripts/ai-office.exe` on Windows or `./scripts/ai-office` on macOS and Linux. In the examples below, replace `python -B scripts/team_dashboard.py` with that path. To run from source, use Python 3.10 or later with the `sqlite3` module. Replace `PROJECT` with the project path. Outside the skill directory, use the absolute path to the executable or script.
 
 ```sh
@@ -11,7 +13,7 @@ python -B scripts/team_dashboard.py --project "PROJECT" --check
 python -B scripts/team_dashboard.py --project "PROJECT"
 ```
 
-The first command validates the data and prints the mode and record counts. If an AI Office server is already running for this project root, reuse its URL. Otherwise, run the second command in the background and use the URL and port it prints. Verify that the dashboard responds on `127.0.0.1`.
+The first command validates the snapshot and any attached PNG previews and prints the mode and record counts. If an AI Office server is already running for this project root, reuse its URL. Otherwise, run the second command in the background and use the URL and port it prints. Verify that the dashboard responds on `127.0.0.1`.
 
 - By default, open AI Office in the right pane of the current chat. Call `open_in_codex` with `placement: "right"` and `target: {type: "browser", url: address}`. A `queued` response means the pane will open when the user returns to the chat.
 - If the user asks only for a link or the built-in pane is unavailable, share the verified URL in chat.
@@ -22,6 +24,10 @@ Once the user confirms a choice, [read the reply](#how-to-process-a-reply) from 
 ## What to update in team.md
 
 Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the existing history and verification results. Update the block when you assign work, a task changes status, a question arises, or a dependency changes. Use the team’s regular status updates. You don’t need a separate agent to monitor progress.
+
+When switching to the English dashboard, leave the existing log in its original language. Keep `project` and the entire object for each open question unchanged so saved replies still match. If the question itself changes, ask for a new answer. To preserve medals, keep the same project folder and the original assignment fields (`task`, `id`, `path`, `name`, and `role`).
+
+To specify the language of the log for screen readers, set `"lang": "ru"` alongside `project` for Russian, or use the appropriate language tag for your project. This setting leaves the English controls, reply history, and medals unchanged. Without it, AI Office treats text containing Russian letters as Russian and otherwise uses the page language.
 
 ```team-dashboard
 {
@@ -42,14 +48,7 @@ Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the exi
   ],
   "agents": [
     {"name": "Analyst", "role": "Requirements", "path": "/root/analyst", "task": "CAT-12"},
-    {
-      "name": "Tester", "role": "QA", "path": "/root/qa", "task": "QA-12",
-      "example": {
-        "title": "Detect unintended changes in list order",
-        "approach": "Choose two items with the same timestamp and different IDs. Compare their order before and after a refresh.",
-        "check": "Reload the same data in reverse order. A deterministic sort should preserve the order on screen."
-      }
-    }
+    {"name": "Tester", "role": "QA", "path": "/root/qa", "task": "QA-12"}
   ],
   "links": [
     {"from": "CAT-12", "to": "QA-12", "type": "blocks", "reason": "Verification requires an acceptance criterion for app launch."}
@@ -72,7 +71,10 @@ Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the exi
 - Give each task a unique `id`, a `title`, and a `state`. Valid states are `queue`, `work`, `ask`, `block`, and `done`. For `block`, explain the reason in `note`. For `ask`, include a question that references the task. Record the Jira workflow stage in `stage`. Append only known transitions to `history`, in chronological order. Include a time zone in each timestamp. The last entry must match the current task state.
 - Set `name`, `role`, and `task` for each agent. Several agents can work on one task. Describe each assignment in `activity` and set `path` to the agent’s actual path in the team hierarchy. Agents inherit the task state by default. If an agent continues working independently, set that agent’s `state` explicitly.
 - Record each [task link](jira-flow.md#task-links) once and specify its `reason`. For `blocks`, state what must happen to unblock the work. A link can block just one transition. Set the task’s overall state separately.
+  AI Office builds from [`bec29d9`](https://github.com/MrPaperMoon/modern-android-patterns/commit/bec29d90b34a8b9ccab66680bfdfe38150a43359) onward accept both English and Russian link types. If an older dashboard also reads the log, keep the original Russian values (`блокирует`, `исправляет`, `исследует`, `связана с`). Older builds reject a snapshot containing English link types.
 - Give each new question a unique `id`. Provide at least two options and show their consequences using the same example. If a screenshot is available, save it as a PNG file of up to 5 MB in `.codex-agents/previews/` and add `"image": "first.png"` to the option. Use a new filename whenever you replace an image.
+
+<a name="как-похвалить-агента"></a>
 
 ## How to praise an agent
 
@@ -80,7 +82,9 @@ When an agent shares a verified approach, record it at the next check-in. Set `a
 
 1. In “Team”, the user selects an agent and clicks “Praise”. If there is no draft, the user can fill in the fields or copy a prompt into the project chat. When you receive this prompt, verify the agent’s contribution and update that agent’s entry.
 2. “Praise and save” adds the example to the user’s personal library at `~/.ai-office/examples.sqlite3`. All of the user’s projects on this computer share that library. [Searching before a similar task](examples.md#личные-примеры) retrieves approved examples without retraining the model. The user can remove an example under “Team → My examples”.
-3. “Prepare for PR” opens a separate copy. The user reviews it, downloads a `.patch` file, and attaches it to the copied prompt in the Modern Android Patterns repository chat. The patch adds an example file and a row to `references/examples.md`. The author’s name and private note stay in the library. Opening a PR is a separate action.
+3. “Prepare for PR” opens a separate copy. Translate that copy into English for the shared catalog and remove private project details. The original, the agent’s name, and your private note stay in the local library. Download the `.patch` file and attach it to the copied prompt in the Modern Android Patterns repository chat. Before applying it, review the new example and the row it adds to `references/examples.md`. Run `git apply --check example.patch` on the target branch using the downloaded filename. If the table has changed, export the example again from a build that matches the target revision. Opening a PR is a separate action.
+
+<a name="как-принять-ответ"></a>
 
 ## How to process a reply
 
@@ -90,7 +94,7 @@ Before resuming a task with an open question, read the current replies from that
 python -B scripts/team_dashboard.py --project "PROJECT" --answers
 ```
 
-Continue any independent work. If you need to wait for a decision in the current session, `--wait 60 --after 3` waits up to one minute for a reply with a revision number greater than 3. Substitute the last revision number you processed, or omit `--after` on the first read. The commands return JSON. An empty list means the decision is still pending.
+Continue any independent work. To wait for a new reply in this session, replace `--answers` with `--wait 60 --after 3`. This waits up to one minute for a revision greater than 3. Use the last revision you processed, or omit `--after` on the first read. Both commands return a JSON array with the latest matching reply to each current question. An empty array means no reply met the filter. Check the open questions against `--answers` without `--after` before waiting again. Keep a question open if you still need an answer.
 
 AI Office stores only the reply history and the corresponding questions in `.codex-agents/team-answers.sqlite3`. Continue to maintain tasks, assignees, and links in `team.md`.
 

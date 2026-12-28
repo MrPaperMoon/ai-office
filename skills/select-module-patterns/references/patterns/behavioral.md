@@ -14,5 +14,5 @@ Trace a command, event, or state change from its source to its recipient. For ex
 | [Observer](observer.md) | A player notifies subscribers when an episode title changes. |
 | [State](state.md) | The same button starts or pauses playback depending on the player’s current mode. |
 | [Strategy](strategy.md) | A repository receives a network client, a local database client, and a cache policy through its constructor. |
-| [Template Method](template-method.md) | A note importer always trims leading and trailing whitespace and then decodes the value. |
+| [Template Method](template-method.md) | A note importer trims the spaces around the sample input before decoding it. |
 | [Visitor](visitor.md) | A document editor contains text and numeric cells. |

@@ -2,7 +2,9 @@
 
 The PO maintains the product backlog and [team chart](agent-team.md#save-the-team-chart-in-the-working-project). The PM responsible for each task tracks its status and dependencies. For each transition, the PM reports the task ID, previous status, action, rationale, new status, and task owner to the PO. Keep the task ID when reassigning work or sending it back for revision.
 
-In the diagrams, rectangles represent workflow stages, diamonds separate or combine checks, and arrow labels name the transitions. Choose the workflow for a [bug fix](#bug-fix-workflow), [research task](#research-workflow), or [feature](#main-feature-workflow). For a localized change, follow only the stages it affects. For analysis or discussion, a diagram in chat is sufficient. [Glossary](glossary.md#working-on-a-task)
+In the diagrams, rectangles represent workflow stages, diamonds separate or combine checks, and arrow labels name the transitions. Choose the workflow for a [bug fix](#bug-fix-workflow), [research task](#research-workflow), or [feature](#main-feature-workflow). For a small, isolated change, follow only the stages it affects. For analysis or discussion, a diagram in chat is sufficient. [Glossary](glossary.md#working-on-a-task)
+
+<a name="типы-задач"></a>
 
 ## Task types
 
@@ -15,6 +17,8 @@ Select one type based on the expected outcome. To complete each task, provide [i
 | Research | A decision requires a verifiable answer to a question | Record the question, method, observations, conclusion, and limitations. Distinguish the recommendation from the decision actually made. |
 
 **Every bug fix needs a direct `fixes` link to the affected feature.** This includes defects found during demos and reviews. [If the feature has no ticket](#registering-a-bug-fix), identify the scenario that failed and the source of the expected behavior.
+
+<a name="связи-задач"></a>
 
 ## Task links
 
@@ -38,19 +42,26 @@ flowchart LR
 
 `NAV-8` blocks handoff of `NAV-7` until the check for returning to the list passes. The `fixes` link remains after the block is lifted. Research on `NAV-9` can proceed in parallel.
 
+<a name="регистрация-багфикса"></a>
+
 ## Registering a bug fix
 
 **Link a bug fix to a feature as soon as you register it.** If the feature has a ticket, use its ID. Otherwise, assign the feature a local ID and record the action, the agreed expectation, and its source in the same entry. Do not reconstruct the requirements history or wait for a ticket to be created in an external system.
 
 > A user reports that the app resets the selected filter when they return to the list. The filter should remain selected.
 >
-> `NAV-7 · Feature · Return to the list · preserve the selected filter · source — user message`
->
-> `NAV-8 · Bug fix · fixes → NAV-7 · Android · selected “Favorites”, opened a detail screen, returned to the list, and saw “All”`
+> ```text
+> NAV-7 · Feature · Return to the list · preserve the selected filter · source — user message · Verification and documentation
+> NAV-8 · Bug fix · Filter resets on Android · Defect analysis
+> NAV-8 → fixes → NAV-7 · Selected “Favorites”, opened a detail screen, returned to the list, and saw “All”
+> NAV-8 → blocks → NAV-7 · Hold handoff until the filter check passes on the fixed build
+> ```
 
 - **If the outcome is in dispute**, reproduce the issue and continue any investigation that can proceed independently. Seek clarification through the PO only for the rule that is unknown. Track the work as research while it is unclear whether the behavior is a defect. Do not invent a feature or an expected outcome.
 - **If the defect is already known**, update the open bug fix or [reopen the existing one](#after-task-completion) with the same ID. Create a separate bug fix for an independent cause. If you later find the original feature ticket, point the existing link to it in place of the local entry.
 - **If the defect violates an acceptance criterion for the current delivery**, add a `blocks` link for that handoff. If the feature has already been handed off, leave its status unchanged. Track the fix through its own workflow.
+
+<a name="процесс-багфикса"></a>
 
 ## Bug fix workflow
 
@@ -77,30 +88,36 @@ flowchart TD
 
 Verify the feature link, affected version, reproduction steps, expected behavior, and actual behavior. Repeat those steps and check all affected scenarios on the fixed build. For an intermittent failure, describe the conditions under which you retried and what remains unverified. If you find a discrepancy, return the same bug fix to defect analysis. Once the fix is verified, remove only the `blocks` link for this defect, keep the `fixes` link, and check for other blockers. Repeat any affected reviews before handing over a feature that is still open.
 
+<a name="таблица-возвратов"></a>
+
 ### Rework transitions by cause
 
 Use the same table when [sending a feature back](#sending-tasks-back-for-rework). Only the selected task changes status. Linked tasks stay in their current states.
 
 | Cause | Transition → stage | Who fixes what |
 |---|---|---|
-| A condition is missing from the requirements or a BDD example is missing | Clarify rule → Requirements analysis | The analyst clarifies the criterion and example. The PM checks related cases. |
+| A condition is missing from the requirements or a BDD example is missing | Clarify rule → Requirements analysis | The analyst clarifies the criterion and example. The PM checks comparison cases that differ in just one condition. |
 | The rule is correct, but the action or feedback makes the scenario hard to complete | Change interaction → UX | The designer changes the action or feedback and checks the user journey against the BDD examples. |
 | A contract omits information a consumer needs | Fix contract → Architecture | When a module boundary changes, the architect clarifies responsibilities. When only the contract changes, the developer independently updates it and all consumers, and the TL checks the result. |
 | The contract is sufficient, but the algorithm is wrong | Revise algorithm → Technical design | The TL and developer trace the pseudocode again by hand. |
 | The algorithm is correct but the app behaves differently | Fix implementation → Development | The developer fixes the code and repeats the original case. |
 | A check cannot be reproduced, a screenshot is outdated, or KDoc is incomplete | Extend verification → Verification and documentation | The assignee updates the materials and identifies the verified version. |
 
+<a name="процесс-исследования"></a>
+
 ## Research workflow
 
 ```mermaid
 flowchart TD
     R["Research in backlog"] -->|Pose question| H["Hypothesis testing"]
-    H -->|Present observations| C["Review findings"]
+    H -->|Present observations| C["Evaluate the conclusion"]
     C -.->|Refine hypothesis| H
     C -->|Record conclusion| D["Research complete"]
 ```
 
 Research ends with a conclusion, which may disprove the hypothesis. Record any resulting behavior change or fix as a separate linked task. Before implementation, identify the original assignment or [approved decision](agent-team.md#decision-boundaries) that authorizes the work.
+
+<a name="основной-процесс-фичи"></a>
 
 ## Main feature workflow
 
@@ -124,17 +141,19 @@ flowchart TD
 
 | Workflow stage | Who hands off the work and under what conditions |
 |---|---|
-| Task selection | The PO sets out the value, scope, and priority based on the CEO’s decisions. The PM identifies contributors and links related tasks. |
+| Backlog | The PO sets out the value, scope, and priority based on the CEO’s decisions. The PM identifies contributors and links related tasks. |
 | Requirements analysis | The PM gives the analyst the [Grill Me questions and answers](grill-me.md). The analyst links decisions to acceptance criteria and BDD scenarios and records open questions. The PM checks how the conditions interact. Changes to the interaction require UX design. If behavior stays the same, the “Keep existing UX” transition takes the task directly to the architect. |
-| UX design | The designer describes the action, feedback, what happens while the user waits, and how the user can recover. If a new rule is needed, the designer sends the task back to requirements analysis. |
-| System design | The architect maps each acceptance criterion to an operation, its owner, its contract, and its consumers. |
+| UX | The designer describes the action, feedback, what happens while the user waits, and how the user can recover. If a new rule is needed, the designer sends the task back to requirements analysis. |
+| Architecture | The architect maps each acceptance criterion to an operation, its owner, its contract, and its consumers. |
 | Technical design | The TL identifies the operations and dependencies. The developer writes [pseudocode](feature-workflow.md#ddd--describe-how-the-business-layer-makes-the-decision) for new or changed business rules. The PM checks how the rules interact. Before implementation, show a manual walkthrough of the BDD scenarios to the user through the PO. For unchanged rules, verify the existing contract. |
 | Development | The assignee connects the required layers and reproduces the result through the normal entry point. |
 | Verification and documentation | The team verifies the scenario, checks for regressions, and checks the affected materials. It verifies the deliverables and the screenshots in the project README. Before independent review, the Team Lead [personally checks the solution](agent-team.md#how-the-team-lead-checks-a-solution) and sends it back for revision if needed. The PM records which version both independent reviewers will check. |
-| Independent review | [The TL and the PM responsible for the task](agent-team.md#independent-review) each start one independent review agent on their own team. The PM verifies that both reviews cover the same version and that no blockers remain for handoff. |
-| Product handoff | The PO checks the result against the goal, shows how to reproduce the scenario, and shares both reviewers’ findings and any limitations. If a discrepancy is found, the PM sends the task back to the stage that can address the cause. |
+| Technical review and product review | [The TL and the PM responsible for the task](agent-team.md#independent-review) each start one independent review agent on their own team. The PM verifies that both reviews cover the same version and that no blockers remain for handoff. |
+| Ready for handoff | The PO checks the result against the goal, shows how to reproduce the scenario, and shares both reviewers’ findings and any limitations. If a discrepancy is found, the PM sends the task back to the stage that can address the cause. |
 
 **Demo feedback.** As soon as the first scenario works, [show it to the CEO](feature-workflow.md#demo) and run the [Funnel usability check](agent-team.md#funnel). Feedback alone leaves the task’s status unchanged. For a confirmed defect, the PM [registers a bug fix](#registering-a-bug-fix). Use “Revise after demo” while the feature is in development and “Fix implementation” once it reaches verification. If the product rule changes, [relay the decision](agent-team.md#how-to-share-a-decision) and return the feature to requirements analysis.
+
+<a name="возвраты"></a>
 
 ## Sending tasks back for rework
 
@@ -173,6 +192,8 @@ flowchart TD
 
 - **Request a decision.** Move a task to “Awaiting CEO decision” only if [checking the proposal against the requirements](agent-team.md#how-to-escalate-an-open-product-question) shows that a new product choice is needed and the CEO has not delegated that specific question to the PO. Record the original stage and the question. The PO shows the CEO two outcomes for the same example and makes a recommendation. Only dependent work waits. “Continue” leaves the decision pending.
 - **Receive an answer.** The PO records the decision. All affected PMs relay it to agents with related tasks and check which results are outdated. If the expected outcome stays the same, resume the interrupted stage. If it changes, choose a transition by task type. After clarifying the same scenario, you can [assign the revision to the previous contributor](agent-team.md#revisions-and-new-assignments).
+
+<a name="после-завершения-задачи"></a>
 
 ### After task completion
 

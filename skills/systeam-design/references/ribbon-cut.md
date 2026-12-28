@@ -1,6 +1,8 @@
 # Entry point for a local calculation
 
-In this example, a workshop employee enters the length of a ribbon roll and the desired length of each piece in whole centimeters. For two positive lengths, the calculator must return the number of complete pieces and the length of the remainder. The calculation assumes that cutting consumes no ribbon. Warehouse selection and pricing are outside its scope.
+In this example, a workshop employee enters the length of a ribbon roll and the desired length of each piece in whole centimeters. For two positive lengths, the calculator must return the number of complete pieces and the length of the remainder. The calculation assumes that cutting consumes no ribbon. Roll selection, offcut tracking, and pricing are outside the scope of this calculation.
+
+<a name="одна-фича-и-два-пакета"></a>
 
 ## One feature and two packages
 

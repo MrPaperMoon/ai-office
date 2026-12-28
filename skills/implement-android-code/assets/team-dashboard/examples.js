@@ -1,9 +1,9 @@
 import { avatar, ico } from "./art.js";
-import { text } from "./views.js";
+import { langAttr, text, textLanguage } from "./views.js";
 
 function controls(entry, personal) {
   const field = (name, label, rows, limit, required = true, placeholder = "") => {
-    const attrs = `name="${name}" maxlength="${limit}" ${required ? "required" : ""} placeholder="${placeholder}"`;
+    const attrs = `name="${name}"${langAttr(entry[name])} maxlength="${limit}" ${required ? "required" : ""} placeholder="${placeholder}"`;
     const value = text(entry[name]);
     const input = name === "note" ? `<input ${attrs} value="${value}">` :
       `<textarea ${attrs} rows="${rows}">${value}</textarea>`;
@@ -57,6 +57,9 @@ export class Examples {
     this.dialog.addEventListener("click", e => {
       if (e.target.closest("[data-dismiss]") && !this.busy) this.dialog.close();
     });
+    this.dialog.addEventListener("input", ({target}) => {
+      target.lang = textLanguage(target.value) || document.documentElement.lang;
+    });
     this.dialog.addEventListener("submit", e => {
       e.preventDefault();
       if (!this.busy) this.submit(e.target);
@@ -105,16 +108,16 @@ export class Examples {
     const hint = personal ?
       "Agents can reuse this example across all your projects on this computer. Remove names, links, and private code." :
       remove ? "This example will disappear from your library and from agent search results. Your project will stay unchanged." :
-      "Remove project names, personal information, and private code. You can apply the .patch file after review to add the example to the shared catalog. Nothing is sent to GitHub.";
+      "Use English for the shared catalog. Translate only this copy. Remove project names, personal information, and private code. Downloading the patch does not publish it.";
     const owner = personal ? `<div class="agent-info">${avatar(target.index)}
-      <div class="owner-meta"><b>${text(target.name)}</b><span class="caption">${text(target.role)} · ${text(target.task)}</span></div></div>` : "";
+      <div class="owner-meta"><b${langAttr(target.name)}>${text(target.name)}</b><span class="caption"${langAttr(target.role)}>${text(target.role)} · ${text(target.task)}</span></div></div>` : "";
     const missing = personal && !target.example ?
       `<p class="draft-help">No draft yet. Describe the agent’s contribution or ask the agent to prepare an example.
         <button type="button" class="prompt-example">Copy prompt</button></p>` : "";
     this.dialog.innerHTML = `<form autocomplete="off">
       <header><h2 id="example-heading">${title}</h2>
         <button type="button" data-dismiss aria-label="Close">${ico("close")}</button></header>
-      <div class="example-body">${owner}${remove ? `<b>${text(entry.title)}</b>` : ""}
+      <div class="example-body">${owner}${remove ? `<b${langAttr(entry.title)}>${text(entry.title)}</b>` : ""}
         <p class="example-hint">${hint}</p>${missing}${remove ? "" : controls(entry, personal)}</div>
       <footer><p role="alert" hidden></p><div>
         <button type="button" class="soft-action" data-dismiss>Cancel</button>
@@ -129,11 +132,11 @@ export class Examples {
     this.dialog.innerHTML = `<div class="example-body">
       <h2 id="example-heading">Patch ready</h2>
       <p class="example-hint">Copy the prompt and send it with <b>${text(file.name)}</b> in the Modern Android Patterns repository chat.</p>
-      <p class="example-hint">No pull request has been opened. Your saved example is unchanged.</p>
+      <p class="example-hint">Check the patch against the target branch. If the catalog has changed, export a fresh copy from the matching build. Your saved example is unchanged.</p>
       <button type="button" class="soft-action prompt-example">Copy prompt</button>
       <button type="button" class="main-action" data-dismiss>Done</button></div>`;
     const copy = this.dialog.querySelector(".prompt-example");
-    copyRequest(copy, `Review the attached patch ${file.name} for Modern Android Patterns. Check that it contains only an anonymized example and a link in references/examples.md. Make sure it includes no private code or project data. Verify that the example applies and is correct. If everything checks out, apply it on a separate branch off main and open a PR.`);
+    copyRequest(copy, `Review the attached patch ${file.name} for Modern Android Patterns. Check that it contains only an anonymized example and a link in references/examples.md. Make sure it includes no private code or project data. Verify the example and its English wording. On a separate branch from the latest main, run git apply --check on the patch. If the context differs, request a fresh export from a matching build. If all checks pass, apply the patch and open a PR.`);
     copy.focus();
   }
 

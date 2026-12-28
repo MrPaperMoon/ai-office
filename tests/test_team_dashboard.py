@@ -104,6 +104,11 @@ class DashboardTests(unittest.TestCase):
         self.assertGreater(revised[0]["revision"], 1)
         self.team.decide(self.selection(choice=0))
         self.assertEqual(revised, list(replies(self.team.read())))
+        self.data["lang"] = "ru"
+        self.publish()
+        updated = self.team.read()
+        self.assertEqual("ru", updated["lang"])
+        self.assertEqual(revised, list(replies(updated)))
 
     def test_outdated_choice_cannot_decide_a_reworded_question(self):
         self.publish()
@@ -222,6 +227,17 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual([], self.team.read()["agents"])
         self.assertFalse(self.team.database.exists())
 
+    def test_log_preserves_cyrillic_ids_and_task_type_variants(self):
+        for kind in ("Bug fix", "Bug Fix", "Bugfix", "bug fix", "Багфикс"):
+            with self.subTest(kind=kind):
+                data = parse(f"""ЁЖ-1 · {kind} · Filter · Verification
+ЖЁ-2 · Feature · Catalog · Development
+ЁЖ-1 → fixes → ЖЁ-2 · Restore selection""", "Catalog")
+                self.assertEqual(["ЁЖ-1", "ЖЁ-2"], [t["id"] for t in data["tasks"]])
+                self.assertEqual("Filter", data["tasks"][0]["title"])
+                self.assertEqual("Verification", data["tasks"][0]["stage"])
+                self.assertEqual("ЁЖ-1", data["links"][0]["from"])
+
     def test_legacy_task_links_and_agent_tables_are_read_only(self):
         data = parse("""NAV-7 · Фича · возврат в список · Проверка
 NAV-8 · Багфикс · фильтр · Разработка
@@ -265,7 +281,7 @@ NAV-8 · po/lead/android · Android · app/ · Restore the filter
         self.publish()
         original = self.path.read_bytes()
         links = self.team.read()["links"]
-        self.assertEqual(["relates to", "relates to", "blocks", "blocks", "blocks", "fixes", "investigates"],
+        self.assertEqual(["relates to", "relates to", "blocks", "blocks", "blocks", "blocks", "fixes", "investigates"],
                          [link["type"] for link in links])
         self.assertEqual(original, self.path.read_bytes())
         for extra in (
@@ -291,7 +307,8 @@ NAV-8 · po/lead/android · Android · app/ · Restore the filter
                 validate(data)
 
     def test_completed_task_can_clear_next_step_but_blocker_still_requires_a_reason(self):
-        complete = next(task for task in self.data["tasks"] if task["state"] == "done")
+        complete = {"id": "T-1", "title": "Checked task", "state": "done"}
+        self.data["tasks"].append(complete)
         complete["next"] = ""
         self.publish()
         self.assertEqual(len(self.data["tasks"]), len(self.team.read()["tasks"]))

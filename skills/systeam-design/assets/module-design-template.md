@@ -18,6 +18,8 @@
 |---|---|---|---|
 | [Component] | [Trigger] | [Rule] | [State change or command] |
 
+<a name="модули-и-контракты"></a>
+
 ## Modules and contracts
 
 | Module or package and status | Layers and responsibilities | Public types | Consumers | Rationale for the boundary |

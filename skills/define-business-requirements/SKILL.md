@@ -13,11 +13,11 @@ Before drafting the requirements, review every question and answer in the PO’s
 
 When using the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). If you are working alone, ask the user directly. On a team, immediately route questions to the PO through your direct manager. Once you have an answer, update the affected criteria and examples. Tell the PM which scenarios are affected so they can [notify every agent working on a related task](../implement-android-code/references/agent-team.md#how-to-share-a-decision). Report the status of each question to your manager and link to the relevant sections.
 
-When several rules apply to the same action, write one BDD scenario in which they all apply and another that differs by a single condition. Explain which rule takes precedence and why. On a team, send both scenarios through your manager to the [Product Manager](../implement-android-code/references/agent-team.md#how-the-product-manager-coordinates-with-the-po) for review. If there is no basis for choosing an outcome, leave the disputed outcome as an open question for the user.
+When several rules apply to the same action, write one BDD scenario in which they all apply and another that differs by a single condition. Explain which rule takes precedence and why. On a team, send both scenarios to the [Product Manager](../implement-android-code/references/agent-team.md#how-the-product-manager-coordinates-with-the-po) for review, via your direct manager if needed. If there is no basis for choosing an outcome, leave the disputed outcome as an open question for the user.
 
 Base the specification on the request, the examples provided, and prior decisions. Keep the author’s terminology. When the user provides a clarification, update the affected acceptance criteria, steps in the user journey, and BDD scenarios. Select only the sections of the [requirements template](assets/requirements-template.md) that the requester and the assignee need to agree on the behavior and verify it during acceptance. Omit the discussion history and implementation plan.
 
-When a request describes both a product idea and a request for a first version, see the [ribbon calculator example](references/ribbon-cut.md). It distinguishes an assumption about the material from a proposal for the scope of the MVP.
+If the user outlines a product idea and asks for a first version, see the [ribbon calculator example](references/ribbon-cut.md). It distinguishes an assumption about the material from a proposal for the scope of the MVP.
 
 The [rainfall example](references/rainfall.md) shows how to distinguish missing data, a reading of zero, and a response for a different plot within a single refresh flow.
 
@@ -39,7 +39,7 @@ If the user can complete the main flow, record any open question about a seconda
 ## Identify the three parts of the request
 
 1. **Goal or idea.** Identify the problem the task addresses and state the desired change as the goal. If the request has several related goals, summarize them in one overarching goal and list the specific improvements below it. If the specification proposes only a solution such as “add a button” and the problem is unclear from context, ask in the requirements review, “What problem should this change solve?”
-2. **Acceptance criteria.** Answer the question “Would meeting every criterion be enough to consider the task complete?” Define the smallest set of verifiable outcomes that together cover the requested scope. Label them C1, C2, and so on. Specify the conditions and expected behavior for each criterion.
+2. **Acceptance criteria.** Answer the question “Would meeting every criterion be enough to consider the task complete?” Define the smallest set of verifiable outcomes that together cover the requested scope. Keep existing criterion and scenario IDs. For new specifications, use C1, C2, … for criteria and E1, E2, … for scenarios unless the project already uses a different convention. Specify the conditions and expected behavior for each criterion.
 3. **User journey.** Trace one complete path from the initial state to the result the user needs. For each significant step, describe what the user or client does and the result they can observe. For a software client, specify the request and the observable response. Include branches that change the outcome. If the interaction design is still open, describe the task in domain terms.
 
 ## Review the requirements for completeness and consistency
@@ -54,7 +54,7 @@ If the user insists on keeping the disputed topic in scope, explain which interp
 
 ## Write BDD examples before implementation
 
-Write the `Then` step from the agreed acceptance criterion before drafting the pseudocode. Give each example a stable ID such as E1. Identify the rule and its acceptance criterion, then describe the scenario using **Given / When / Then**. You can use a table to compare variations of the same action. Keep the IDs of unchanged examples when revising the specification.
+Write the `Then` step from the agreed acceptance criterion before drafting the pseudocode. Give each new example a stable ID using the project’s convention. Identify the rule and its acceptance criterion, then describe the scenario using **Given / When / Then**. You can use a table to compare variations of the same action. Keep existing IDs when revising the specification.
 
 - In `Given`, describe the initial state in domain terms. For a threshold, give a specific number. For an access check, name the role.
 - In `When`, describe one action by a participant or one business event.
