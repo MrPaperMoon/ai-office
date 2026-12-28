@@ -8,7 +8,7 @@ Use this reference locally. Choose a category based on the problem, open the pat
 | [Structural](structural.md) | Connect a client to an implementation through a port, or compose a subsystem from several components | 7 |
 | [Behavioral](behavioral.md) | Assign operations to objects, coordinate their interactions, or switch algorithms | 10 |
 
-The selection and grouping of patterns follow the `Refactoring.Guru` catalog. The descriptions, pseudocode, and implementations were written for Modern Android Patterns. Each entry presents one scenario in pseudocode and four programming languages. The [Strategy example](strategy.md) examines a repository with a network client, a database client, and a cache policy.
+The selection and grouping of patterns follow the `Refactoring.Guru` catalog. The descriptions, pseudocode, and implementations were written for AI Office. Each entry presents one scenario in pseudocode and four programming languages. The [Strategy example](strategy.md) examines a repository with a network client, a database client, and a cache policy.
 
 ## How to run an example
 

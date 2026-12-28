@@ -138,7 +138,7 @@ def replies(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AI Office · Local team dashboard for Modern Android Patterns")
+    parser = argparse.ArgumentParser(description="AI Office · Local team dashboard")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="project root directory")
     parser.add_argument("--port", type=int, default=0, help="listen on this port at 127.0.0.1 (default: choose an available port)")
     parser.add_argument("--open", action="store_true", help="open the dashboard in your browser")

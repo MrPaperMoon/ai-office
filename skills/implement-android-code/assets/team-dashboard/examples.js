@@ -131,12 +131,12 @@ export class Examples {
   ready(file) {
     this.dialog.innerHTML = `<div class="example-body">
       <h2 id="example-heading">Patch ready</h2>
-      <p class="example-hint">Copy the prompt and send it with <b>${text(file.name)}</b> in the Modern Android Patterns repository chat.</p>
+      <p class="example-hint">Copy the prompt and send it with <b>${text(file.name)}</b> in the AI Office repository chat.</p>
       <p class="example-hint">Check the patch against the target branch. If the catalog has changed, export a fresh copy from the matching build. Your saved example is unchanged.</p>
       <button type="button" class="soft-action prompt-example">Copy prompt</button>
       <button type="button" class="main-action" data-dismiss>Done</button></div>`;
     const copy = this.dialog.querySelector(".prompt-example");
-    copyRequest(copy, `Review the attached patch ${file.name} for Modern Android Patterns. Check that it contains only an anonymized example and a link in references/examples.md. Make sure it includes no private code or project data. Verify the example and its English wording. On a separate branch from the latest main, run git apply --check on the patch. If the context differs, request a fresh export from a matching build. If all checks pass, apply the patch and open a PR.`);
+    copyRequest(copy, `Review the attached patch ${file.name} for AI Office. Check that it contains only an anonymized example and a link in references/examples.md. Make sure it includes no private code or project data. Verify the example and its English wording. On a separate branch from the latest main, run git apply --check on the patch. If the context differs, request a fresh export from a matching build. If all checks pass, apply the patch and open a PR.`);
     copy.focus();
   }
 
