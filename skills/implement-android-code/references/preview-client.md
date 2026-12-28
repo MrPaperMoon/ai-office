@@ -14,7 +14,7 @@ suspend fun PreviewClient.render(sketch: Int): Reply =
     }
 ```
 
-This example uses `kotlin.coroutines.resume`. The SDK contract guarantees that the callback runs exactly once. If the SDK also reports progress, use an API that can deliver multiple events.
+This example uses `kotlin.coroutines.resume`. The SDK invokes the callback once on completion and at most once overall. If cancellation takes effect before the SDK delivers a result, the callback may never run. If the SDK also reports progress, use an API that can deliver multiple events.
 
 ## Who handles retries?
 

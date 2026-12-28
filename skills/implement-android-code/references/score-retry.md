@@ -30,6 +30,8 @@ class ScoreRepository(private val scores: Scores, private val board: Board) {
 
 If `scores.read` fails, the repository never calls `board.put`. If the response is lost or `scores.markSent` fails after the scoreboard accepts the score, the next call uses the original attempt number. The app’s business logic determines how many points the user earns. `ScoreRepository` coordinates the local store and the remote scoreboard.
 
+<a name="проверка-потери-ответа"></a>
+
 ## Simulating a lost response
 
 In a demo session, submit eight points for attempt 17. Let the scoreboard commit the write, then drop the response. Disconnecting before the write would leave the lost acknowledgment case untested.
