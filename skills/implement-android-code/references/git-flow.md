@@ -45,9 +45,13 @@ Projects use either `master` or `main` as the release branch. Never merge a feat
 
 ### Publishing and synchronizing
 
-1. Verify the proposed merge result. Merge the release PR with a regular merge commit to preserve history. Confirm that the build on the release branch matches the verified scope.
+1. For a full release from `develop`, prefer a fast-forward if the release branch tip is an ancestor of the verified RC and repository rules allow it. On the up-to-date release branch, run `git merge --ff-only <rc-tag>` and verify that the branch points to the exact RC commit. If a fast-forward is unavailable or you are releasing a single feature, verify the combined result before using a regular merge commit. Confirm that the build on the release branch matches the verified scope.
 2. When the build is ready for publication, tag its commit on `master` or `main` with the release version. For the changelog, find the previous release tag for this product, skipping RC tags. Compare `git diff <previous-tag> <new-tag>` with the included PRs. A cherry-pick can make an already released feature appear again in the history. Include only changes since the previous delivery. For the first release, describe the initial contents.
-3. After confirming successful publication, merge the release branch back into `develop` with a regular merge commit. Run `git merge-base --is-ancestor <release-tag> develop` to confirm that the release commit is in the history. Check that the other features remain intact. No further cherry-pick is needed.
+3. **Attach the verified build artifacts to the release for that tag.** Include a separate file for each supported distribution format and platform in this release. Name each file so users can identify the product, version and target. After publishing, download each asset and compare its SHA-256 checksum with the verified build.
+4. After confirming publication, fetch the latest refs and run `git merge-base --is-ancestor <release-tag> origin/develop` (replace `origin` with the project’s remote).
+   - **Exit 0.** Skip the merge back into `develop`. It already contains the release commit. After a fast-forward from `develop`, both branches point to the same commit until one advances.
+   - **Exit 1.** The release commit is missing from `develop`. Merge the tagged commit back into `develop` with a regular merge commit. Fetch again after the merge lands, repeat the check and verify that the other features remain intact. No further cherry-pick is needed.
+   - **Any other result.** Resolve the Git error and rerun the check before deciding whether to merge.
 
 ## Rollback
 
