@@ -6,7 +6,7 @@ A template method defines the order of the algorithm’s steps and calls the cus
 
 **Participants.** The importer prepares the input string. The concrete decoder determines the format of the result.
 
-The note importer always trims leading and trailing whitespace before decoding the input. The subclass supplies only the decoding step.
+The note importer trims the spaces around the sample input before decoding it. The subclass supplies only the decoding step.
 
 **Benefit.** You can verify the guarantees of the shared steps and their execution order in one place.
 

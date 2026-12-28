@@ -21,7 +21,7 @@ the final handler returns ok
 print lengthCheck(blankCheck(accept))("")
 ```
 
-The expected output for each example is `empty`.
+The expected output for each example is `empty`. Use ASCII input to compare the 10-character limit across these implementations. For other input, agree on a unit of length first. Go and C++ count bytes in a UTF-8 string, Java counts UTF-16 code units, and Python counts Unicode code points.
 
 ## Java
 
