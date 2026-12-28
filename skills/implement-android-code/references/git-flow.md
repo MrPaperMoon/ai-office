@@ -1,56 +1,56 @@
 # GitFlow
 
-## Статус продукта
+## Product status
 
-Установи, была ли поставка пользователям. Сверь ответ пользователя, сведения о публикации в магазине или канале поставки и историю релизов именно этого продукта. Номер версии, внутренний RC и даже релизный тег сами по себе не подтверждают поставку. Отсутствие тегов не доказывает, что релизов не было.
+Find out whether users have received the product. Check the user’s account of past releases, the store or distribution channel, and the release history for this specific product. A version number, an internal RC, or a release tag alone cannot confirm delivery. A product can also ship without Git tags.
 
-| Что известно | Как действовать |
+| Evidence | How to proceed |
 |---|---|
-| Продукт ещё в разработке, поставок не было | Меняй формат и всех текущих потребителей вместе. Пропусти миграции, адаптеры и проверки, нужные исключительно для поддержки прошлых черновых сборок. |
-| Пользователи уже получили продукт | При изменении формата данных проверь обновление с поддерживаемых версий без потери данных. При изменении API проверь, что уже выпущенные клиенты продолжают работать. |
-| Свидетельств недостаточно или они расходятся | В команде спроси [через PO](agent-team.md#как-передать-открытый-продуктовый-вопрос), при самостоятельной работе задай вопрос напрямую. «Пользователи уже получали этот продукт или он пока только в разработке?» До ответа не выбирай стратегию совместимости. |
+| The product is still in development and has never shipped | Change the format and all current consumers together. Skip migrations, adapters, and checks needed only to support earlier development builds. |
+| Users have received the product | When changing a data format, verify that users can upgrade from supported versions without losing data. When changing an API, check that released clients still work. |
+| Evidence is missing or contradictory | In a team, [ask through the PO](agent-team.md#how-to-escalate-an-open-product-question). When working alone, ask the user directly. “Have users already received this product, or is it still in development?” Defer the compatibility decision until you have an answer. |
 
-## Работа в ветке
+## Working on a branch
 
-Определи релизную ветку проекта (`master` или `main`). Для каждой фичи или багфикса создай отдельную ветку от актуальной `develop` или продолжи существующую ветку этой задачи. Если `develop` отсутствует или назначение веток неоднозначно, уточни схему у пользователя. Не подставляй ветку по умолчанию в качестве цели PR.
+Identify the project’s release branch (`master` or `main`). For each feature or bug fix, create a separate branch from the latest `develop` or continue on the existing branch for that task. If `develop` is missing or the role of a branch is unclear, ask the user how the project uses branches. Always choose the PR target explicitly.
 
-Дели работу на коммиты по смыслу. Каждый коммит должен давать отдельный проверяемый результат. В первой строке сообщения вырази идею изменения, после пустой строки опиши технически, что поменялось.
+Group changes into commits that each deliver one verifiable result. Summarize the intent on the first line. Leave a blank line and describe the technical changes.
 
 ```text
-Сохранять выбранный фильтр при возврате в список
+Keep the selected filter when returning to the list
 
-Перенёс выбранный фильтр в SavedStateHandle модели списка.
-При возврате восстанавливаю его до первого запроса данных.
+Store the selected filter in the list ViewModel’s SavedStateHandle.
+Restore it before the first data request when the user returns.
 ```
 
-## Слияние в develop
+## Merging into develop
 
-1. Направляй PR фичи или багфикса только в `develop`. **Squash выполняй только по запросу пользователя влить эту ветку в `develop`.** Готовность фичи, одобрение PR и просьба подготовить релиз сами по себе не разрешают слияние.
-2. Перед слиянием [сверь весь diff](agent-team.md#материалы-ревью) и проверь результат объединения с актуальной `develop`. Собери проект, запусти применимые проверки, пройди изменённый и соседние сценарии. Сверь [результаты ревью](jira-flow.md#основной-процесс-фичи) с проверенной версией. Если ветки изменились, повтори затронутые проверки. При сбое или незавершённой проверке оставь PR открытым.
-3. Влей фичу одним squash-коммитом. В сообщении опиши всю фичу в том же формате и сохрани связь с задачей или PR. Проверь итоговый коммит в `develop` и сообщи его SHA, чтобы фичу можно было выпустить отдельно.
+1. Target only `develop` for a feature or bug fix PR. **Squash and merge only when the user explicitly asks to merge that branch into `develop`.** A completed feature, an approval, or a request to prepare a release does not authorize the merge.
+2. Before merging, [inspect the full diff](agent-team.md#review-materials) and verify the result of combining the branch with the latest `develop`. Build the project, run applicable checks, and try the changed and adjacent scenarios. Confirm that the [reviews](jira-flow.md#main-feature-workflow) cover the version you verified. Repeat affected checks if either branch changes. Leave the PR open if a check fails or remains incomplete.
+3. Squash the feature into one commit. Use the same message format to describe the entire feature and link it to the task or PR. Verify the resulting commit on `develop` and report its SHA so the feature can be released separately.
 
-## Релиз
+## Release
 
-`master` и `main` — альтернативные имена одной релизной ветки. Никогда не вливай в неё фича-ветку напрямую. Выбери состав по запросу пользователя и выполняй только запрошенные этапы. Если пользователь попросил только подготовить PR, остановись до слияния и публикации.
+Projects use either `master` or `main` as the release branch. Never merge a feature branch directly into it. Select the release contents and perform only the stages the user requested. If the user asked only for a PR, stop before merging or publishing.
 
-### Все изменения из develop
+### All changes from develop
 
-1. Проверь состав `develop` относительно релизной ветки, сборку и совместную работу вошедших фич. Поставь RC-тег на проверенный коммит `develop`. Открой PR из `develop` в релизную ветку и укажи в нём тег и состав выпуска.
-2. Перед слиянием убедись, что последний коммит PR совпадает с коммитом RC, и сверь состав с целевой веткой. Если в `develop` добавились изменения, не выпускай их под прежним RC. Согласуй изменившийся состав, проверь его и поставь новый RC-тег. Прежний тег не перемещай.
+1. Compare `develop` with the release branch. Build the project and check how the included features work together. Tag the verified commit on `develop` as a release candidate (RC). Open a PR from `develop` to the release branch and list the RC tag and release contents in the description.
+2. Before merging, confirm that the PR head matches the RC commit and check the diff against the target. If `develop` has changed, agree on the new scope with the user, verify it, and create a new RC tag. Never move an earlier tag or use it to release additional changes.
 
-### Одна фича
+### One feature
 
-1. По задаче или PR найди squash-коммит фичи в `develop`. Сверь изменения с запросом и проверь, что релизная ветка ещё не содержит эту фичу. Если нет однозначного коммита или нужны другие фичи, уточни состав у пользователя. Не добавляй зависимости в выпуск самостоятельно.
-2. Создай отдельную ветку от актуальной релизной ветки. Перенеси в неё только выбранный коммит через `git cherry-pick -x <SHA>`. Проверь весь diff относительно релизной ветки, сборку и сценарий без остальных фич из `develop`. Открой релизный PR из этой ветки.
+1. Use the task or PR to find the feature’s squash commit on `develop`. Compare its changes with the request and verify that the release branch does not already contain the feature. If the commit is ambiguous or other features are required, clarify the scope with the user. Include dependencies only with the user’s agreement.
+2. Create a separate branch from the latest release branch. Apply only the selected commit with `git cherry-pick -x <SHA>`. Inspect the full diff against the release branch, build the project, and verify the scenario without the other features from `develop`. Open the release PR from this branch.
 
-### Выпуск и синхронизация
+### Publishing and synchronizing
 
-1. Проверь результат слияния и влей релизный PR обычным merge с сохранением истории. Убедись, что сборка в релизной ветке соответствует проверенному составу.
-2. Когда сборка готова к публикации, поставь релизный тег на её коммит в `master` или `main`. Для changelog найди предыдущий релизный тег этого продукта, пропуская RC. Сверь `git diff <прошлый-тег> <новый-тег>` с вошедшими PR. После cherry-pick история может повторно показать уже выпущенную фичу. Включай только изменения относительно прошлой поставки. Для первого релиза опиши начальный состав.
-3. После подтверждённой успешной публикации влей релизную ветку обратно в `develop` обычным merge без squash. Проверь через `git merge-base --is-ancestor <релизный-тег> develop`, что коммит релиза вошёл в историю. Убедись, что остальные фичи сохранились. Повторный cherry-pick не нужен.
+1. Verify the proposed merge result. Merge the release PR with a regular merge commit to preserve history. Confirm that the build on the release branch matches the verified scope.
+2. When the build is ready for publication, tag its commit on `master` or `main` with the release version. For the changelog, find the previous release tag for this product, skipping RC tags. Compare `git diff <previous-tag> <new-tag>` with the included PRs. A cherry-pick can make an already released feature appear again in the history. Include only changes since the previous delivery. For the first release, describe the initial contents.
+3. After confirming successful publication, merge the release branch back into `develop` with a regular merge commit. Run `git merge-base --is-ancestor <release-tag> develop` to confirm that the release commit is in the history. Check that the other features remain intact. No further cherry-pick is needed.
 
-## Откат
+## Rollback
 
-По запросу на откат конкретного релиза сверь имя тега и его коммит с указанным выпуском. При расхождении уточни цель до удаления. Удали только этот релизный тег локально и в репозитории, куда он был отправлен. Проверь результат и сообщи, какой тег и с какого коммита снят.
+When the user asks to roll back a specific release, verify the tag name and commit against the requested version. Resolve any discrepancy with the user before deleting the tag. Delete only that release tag locally and from the remote where it was pushed. Verify the result and report the removed tag and its commit.
 
-Удаление тега сохраняет историю кода и уже доставленные сборки. Откат кода и действия с опубликованной сборкой согласуй отдельно. Просьба отменить правку в коде сама по себе не разрешает удалять тег. При проверке совместимости по-прежнему учитывай пользователей, получивших сборку.
+Deleting a tag leaves the code history and delivered builds intact. Agree separately on reverting code or changing a published build. A request to revert a code change alone does not authorize tag deletion. Continue to account for versions users have received when checking compatibility.

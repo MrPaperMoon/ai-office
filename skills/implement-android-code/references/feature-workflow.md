@@ -1,182 +1,142 @@
-# От продуктового решения к проверке
+# From product decision to verification
 
-Для выбора типа задачи, связей, ответственного и перехода используй [Jira-flow](jira-flow.md). Ниже описана работа внутри этапов. При подтверждённой ошибке сначала [свяжи багфикс с фичей](jira-flow.md#регистрация-багфикса). Если исследование выявило дефект, сохрани вывод исследования и передай его в связанный багфикс.
+Use the [Jira workflow](jira-flow.md) to select the task type, identify its owner and links, and choose the next transition. The sections below describe the work within each stage. For a confirmed defect, first [link the bug fix to the feature](jira-flow.md#registering-a-bug-fix). If a research task uncovers a defect, record the findings on that task and include them in the linked bug fix.
 
-При самостоятельной работе общайся с пользователем напрямую. В команде все указания «покажи пользователю» и «спроси CEO» выполняются через PO. Исполнитель сразу передаёт [вопрос с предложением и примером](agent-team.md#как-передать-открытый-продуктовый-вопрос) своему руководителю. Руководители сверяют предложение с требованиями и передают выше только открытые вопросы. Демо передают через руководителя к PO. PO фиксирует решение и его основание. PM [передаёт решение всем агентам со связанными задачами](agent-team.md#как-распространить-решение).
+When working independently, communicate directly with the user. On a team, route requests to “show the user” or “ask the CEO” through the Product Owner (PO). Send each [open question, recommendation, and example](agent-team.md#how-to-escalate-an-open-product-question) to your manager immediately. Managers check proposals against the requirements and escalate only unresolved questions. Route demos through the same chain to the PO. The PO records the decision and its rationale. The Product Manager (PM) [relays the decision to every agent working on a related task](agent-team.md#how-to-share-a-decision).
 
-## Восстанови контекст проекта
+## Restore project context
 
-Для новой фичи сначала зафиксируй цель, границы, критерии и BDD, затем подготовь README проекта и модулей. Для существующей работы следуй ссылкам из README к нужному участку. Если пользователь уточнил решение, сравни прежний и новый исход на одном входе. Обнови место, где хранится само решение, и найди его потребителей.
+For a new feature, record the goal, scope, acceptance criteria, and BDD scenarios before writing the project and module READMEs. For existing work, follow the README links to the relevant part of the project. When the user clarifies a decision, compare the old and new outcomes for the same input. Update the decision where it is recorded and identify its consumers.
 
-После перерыва по просьбе «продолжи» восстанови согласованную цель, последний проверенный результат, незавершённый шаг и вопросы без ответа. Сверь записи агентов с запросом пользователя. Возобнови ближайшую незавершённую часть в согласованных границах. Если остались только новые предложения команды, покажи их отдельно и заверши отчёт о сделанном. Не расширяй объём по собственной записи в плане.
+When the user asks you to “continue” after a break, recover the agreed goal, the last verified result, the unfinished step, and any open questions. Cross-check the agents’ notes against the user’s request. Resume at the first unfinished step within the agreed scope. If only new proposals from the team remain, report what you completed and list the proposals separately. An item in your own plan does not authorize a change in scope.
 
-Сохраняй принятую в проекте структуру. Если её пока нет, используй следующие пути.
+Preserve the project’s established structure. If none exists yet, use the following paths.
 
-| Документ | Что в нём искать и обновлять |
+| Document | What to look for and update |
 |---|---|
-| `README.md` | Назначение продукта, точки входа, встроенные скриншоты работающего результата, ссылки на ТЗ, фичи и модули. Покажи, где продолжить начатую работу. |
-| `docs/requirements.md` | Пользовательский путь, ограничения, принятые правила, открытые вопросы и BDD с устойчивыми обозначениями. |
-| `<модуль>/README.md` | Кто владеет данными и решениями, операции и гарантии, их потребители, ссылки на связанные компоненты. |
-| `docs/features/<фича>.md` | [Руководство по фиче](../assets/feature-template.md) со скриншотами, входом в справочник API, псевдокодом, зависимостями, сверкой и статусом. |
+| `README.md` | Product purpose, entry points, embedded screenshots of the working result, and links to the requirements, features, and modules. Show where to resume work. |
+| `docs/requirements.md` | User journey, constraints, agreed rules, open questions, and BDD examples with stable identifiers. |
+| `<module>/README.md` | Owners of data and decisions, operations and their guarantees, consumers, and links to related components. |
+| `docs/features/<feature>.md` | [Feature guide](../assets/feature-template.md) with screenshots, an entry point to the API reference, pseudocode, dependencies, a comparison of the results, and the current status. |
 
-Храни каждый факт у его владельца. В других местах используй относительную ссылку на нужный раздел. У предложенной операции отметь, что её предстоит реализовать. При возобновлении проверь, действуют ли ещё контракты и к какой версии поведения относилась последняя проверка.
+Document each fact where its owner maintains it. Link to that section from other documents using relative paths. Mark proposed operations as pending implementation. When resuming work, check that the contracts still apply and identify the version of the behavior that was last verified.
 
-PO восстанавливает общий контекст и [схему команды](agent-team.md#сохрани-схему-в-рабочем-проекте). Каждый PM сверяет этапы своих задач и связанные решения. В документах проекта оставь решения, способ воспроизведения и ожидаемый результат. Храни назначения, состояние запусков и [материалы ревью](agent-team.md#материалы-ревью) локально. Убедись, что читатель сможет повторить проверку из чистой копии репозитория.
+The PO restores the shared product context and [team chart](agent-team.md#save-the-team-chart-in-the-working-project). Each PM checks the status of their tasks against the decisions that affect them. Record the decisions, reproduction steps, and expected results in the project documentation. Keep assignments, agent run status, and [review materials](agent-team.md#review-materials) local. Make sure readers can repeat the check from a clean checkout.
 
-## Сначала зафиксируй ожидание
+## Define the expected behavior first
 
-Возьми критерий, конкретное начальное состояние и одно действие. Укажи видимый результат и существенное состояние после операции. Проверь границы и пересечение условий. На каком входе два правдоподобных решения дадут разные ответы? Какая часть «Тогда» их различит?
+Choose one acceptance criterion, a specific initial state, and one action. Specify what the user should see and which state matters after the operation. Check boundaries and combinations of conditions. Which input would make two plausible solutions produce different results? Which part of the `Then` step would distinguish them?
 
-Если согласованного правила нет и выбор меняет результат для человека, опиши оба исхода на одном входе и [определи, кто решает](agent-team.md#границы-решений). Сохрани подтверждённую часть сценария и укажи, что зависит от ответа. Существующий тест или удобная реализация сами по себе не подтверждают продуктовую гипотезу.
+If there is no agreed rule and the choice affects the outcome for the user, describe both outcomes for the same input and [identify who decides](agent-team.md#decision-boundaries). Keep the confirmed part of the scenario and state what depends on the answer. An existing test or a convenient implementation alone cannot validate a product hypothesis.
 
-## DDD. Опиши решение бизнес-слоя
+<a name="ddd-опиши-решение-бизнес-слоя"></a>
 
-До реализации изменяемого правила опиши в документе фичи бизнес-операцию отдельно от последовательности экранов, сетевых вызовов и хранения. Назови владельца решения, вход, состояние, инвариант и возможные исходы. Покажи порядок проверок, значимые границы, изменение состояния и причину каждого возврата. В комментариях к веткам объясни, почему они различаются, укажи критерий и пример. По этому тексту другой человек должен суметь вычислить исход без Kotlin и готового ответа из BDD.
+## DDD — describe how the business layer makes the decision
 
-Запиши каждую операцию отдельным блоком `FUNCTION имя(входы) ... END FUNCTION`. Для вычислений используй присваивание `←`, для выбора `IF ... THEN ... ELSE ... END IF`, для обхода коллекции при необходимости `FOR EACH ... DO ... END FOR`. Дай точное условие выхода и `RETURN` для каждого исхода. Определи значения до первого чтения. Укажи, что меняется на месте, а что копируется. Если вспомогательная операция принимает бизнес-решение, раскрой её алгоритм или сошлись на уже описанный контракт.
+Before implementing a change to a business rule, describe the operation in the feature document. Separate the business operation from screen navigation, network calls, and persistence. Identify the decision owner, input, state, invariant, and possible outcomes. Specify the order of the checks, boundary conditions, state transitions, and reason for each return. Comment each branch to explain why it differs from the others and cite the relevant criterion and example. A reader must be able to compute the outcome without consulting the Kotlin implementation or the expected result in the BDD scenario.
 
-Описание пути пользователя, список вызовов и фразы вроде «проверить ограничения» оставляют решение читателю. Проверь, что на конкретном входе можно вручную вычислить каждое условие и результат. В комментарии объясни основание и последствия порядка действий.
+Write each operation in its own `FUNCTION name(inputs) ... END FUNCTION` block. Use `←` for assignment, `IF ... THEN ... ELSE ... END IF` for branching, and `FOR EACH ... DO ... END FOR` when you need to iterate over a collection. Specify the exact exit condition and a `RETURN` for each outcome. Define every value before its first use. Identify the data you modify in place and the data you copy. If a helper makes a business decision, describe its algorithm or link to its existing contract.
 
-Свяжи операции с конкретными разделами контрактов прямо в описании шагов или в таблице. Если эксперимент выявил новое ограничение, влияющее на результат, вернись к критерию, примеру и псевдокоду до внедрения этого ограничения. При разборе уже написанного кода честно обозначь восстановленное описание.
+A user journey, a call sequence, or a step such as “check constraints” leaves the decision to the reader. Verify that a reader can evaluate every condition and compute the result by hand for a concrete input. Explain in a comment why the actions take place in that order and what the consequences are.
 
-Открой каждую ссылку. Назови поставщика, необходимую гарантию и способ её использования. Для разных результатов сравни данные, которые получает потребитель. Если входы для него неразличимы, найди потерянный факт и владельца, который может его передать. Различай вызов операции, владение контрактом и импорт типа. Обратная ссылка в документации сама по себе не создаёт зависимость сборки.
+Link operations to specific contract sections in the step descriptions or in a table. If an experiment reveals a new constraint that affects the result, revisit the criterion, example, and pseudocode before introducing it. When analyzing existing code, clearly label any description reconstructed from the implementation.
 
-Проиграй «Дано / Когда» по веткам и сравни вычисленный результат с зафиксированным «Тогда». Для взаимодействующих правил [PM сверяет совместный случай с PO](agent-team.md#когда-сверяться). До реализации покажи пользователю в самом сообщении короткий фрагмент псевдокода с комментарием, вход и вывод сверки. Добавь ссылку на полный документ. Отмечай ручную сверку отдельно от запуска кода. Для однозначного согласованного правила продолжай без ожидания одобрения.
+Follow each link. Identify the provider, the required guarantee, and how it is used. Compare the data the consumer receives for different outcomes. If the consumer cannot distinguish the inputs, identify the missing information and the owner who can provide it. Distinguish between calling an operation, owning its contract, and importing a type. A reverse link in the documentation does not by itself create a build dependency.
 
-### Зеркальный мазок
+Trace `Given` and `When` through the branches and compare the computed result with the recorded `Then` step. When rules interact, the [PM reviews the combined case with the PO](agent-team.md#when-to-check-in). Before coding, include a short, commented excerpt of the pseudocode, the input, and the result of the comparison in the message to the user. Link to the full document. Report the manual walkthrough separately from any code you ran. If the agreed rule is unambiguous, proceed without waiting for approval.
 
-Учебный пример. В редакторе мозаики пять клеток с номерами от 1 до 5. Операция `paint` модуля `:paint:rules` определяет, можно ли окрасить клетку и её отражение. Экран получает результат целиком.
+<a name="как-выбрать-следующий-шаг"></a>
 
-```text
-FUNCTION paint(strip, position, color)
-    // Множество учитывает середину один раз. К2 · П2
-    targets ← {position, 6 − position}
-    // Защита любой цели отменяет весь мазок до первой записи. К3 · П3, П4
-    FOR EACH i IN targets DO
-        IF strip[i].protected THEN
-            RETURN Blocked
-        END IF
-    END FOR
+## How to choose the next step
 
-    // Число целей и число изменений могут различаться. К1 · П1
-    result ← DEEP_COPY(strip)
-    changed ← ∅
-    FOR EACH i IN targets DO
-        IF strip[i].color ≠ color THEN
-            result[i].color ← color
-            changed ← changed ∪ {i}
-        END IF
-    END FOR
-    RETURN Applied(result, targets, changed)
-END FUNCTION
-```
+After each change, compare the expected and observed results. Trace the discrepancy to the nearest decision that conflicts with its underlying rule or evidence. If several causes are plausible, choose a check that distinguishes them.
 
-Ручная сверка на белой полосе при выборе другого цвета. В П1 касание 2 меняет только 2 и 4. В П2 свободная середина даёт одну цель и одно изменение. В П3 при касании 2 защищена клетка 4. Возвращается `Blocked`, все пять клеток остаются белыми, на экране причина и ноль изменений. Проверка только клетки 4 пропустила бы ошибочную окраску клетки 2.
-
-В П4 действуют К2 и К3 одновременно. При `position = 3` получаем `targets = {3}`, затем `strip[3].protected = true`. Возвращается `Blocked` до копирования. Полоса осталась белой, на экране ноль изменений и причина отказа. Это совпадает с П4. При раннем возврате успеха для середины этот пример провалился бы.
-
-Если смысл счётчика не определён, задай вопрос тому, кто принимает решение. «Клетка 2 уже нужного цвета, а 4 ещё белая. После касания 2 обе клетки нужного цвета. Что покажем в счётчике — две цели или одно изменение?» До ответа проверь оба множества. Отложи только выбор отображаемого значения для этого случая.
-
-## Как выбрать следующий шаг
-
-После каждого изменения сравни ожидание с наблюдением. Определи ближайшее решение, которое расходится со своим основанием. Если правдоподобны несколько причин, выбери проверку, которая их различает.
-
-| Наблюдение | Локальное действие |
+| Observation | Targeted action |
 |---|---|
-| Ожидаемый исход не определён или два правила противоречат друг другу | Передай вопрос [по правилам принятия решений](agent-team.md#границы-решений). После ответа обнови критерий и зависящие от него примеры. |
-| Правило ясно, пример его исказил или пропустил комбинацию | Уточни BDD. Сверь связанные ветки и проверки. |
-| Пример однозначен, псевдокод дал другой результат | Исправь конкретное решение в DDD. Повтори этот пример и соседние ветки. |
-| Компонент не гарантирует нужное поведение | Проверь способ использования и контракт с владельцем. Найди потребителей по ссылкам и коду. |
-| Тест и пример задают разные ожидания | Сверь данные, действие и утверждения теста с BDD. |
-| Тест воспроизводит согласованный пример, результат неверен | Локализуй ошибку в бизнес-коде, данных, представлении или их соединении. |
-| Повтор той же правки ничего не объяснил | Пересмотри гипотезу, запроси недостающий факт или поставь другой эксперимент. |
+| The expected outcome is undefined or two rules conflict | Route the question according to the [decision rules](agent-team.md#decision-boundaries). Once you have an answer, update the criterion and the examples that depend on it. |
+| The rule is clear, but an example misstates it or misses a combination of conditions | Correct the BDD scenario. Check the related code paths and verification steps. |
+| The BDD scenario is unambiguous, but the pseudocode produces a different result | Correct the decision in the pseudocode. Trace the same example and the adjacent branches again. |
+| A component does not guarantee the required behavior | Review how the component is used and check the contract with its owner. Follow the links and search the code to find its consumers. |
+| The test and example express different expectations | Compare the test data, action, and assertions with the BDD example. |
+| The test reproduces the agreed example, but the result is wrong | Isolate the fault in the business logic, data layer, presentation layer, or integration between layers. |
+| Repeating the same change yielded no new evidence | Revisit the hypothesis, request the missing information, or run a different experiment. |
 
-Если выбранный подход нарушает подтверждённое ограничение, сохрани причину отказа. Попробуй другую реализацию той же операции и сравни её с исходным примером. Расширяй пересмотр до соседних компонентов, когда меняются их гарантии.
+If the chosen approach violates a confirmed constraint, record why you rejected it. Try a different implementation of the same operation and check it against the original example. Extend the review to neighboring components when their guarantees change.
 
-## Реализация и проверка
+## Implementation and verification
 
-Перенеси согласованное правило в Kotlin. Подключи необходимые реализации data и presentation. Проверь результат через обычную точку входа. Для меняющихся частей используй сборку, подходящие существующие проверки, ручной прогон и демо. Укажи, что наблюдалось с подменами и что удалось воспроизвести на реальной реализации. Сохраняй действующие проверки проекта. Не удаляй и не отключай их ради новой политики.
+Implement the agreed rule in Kotlin. Connect the required data and presentation components, then verify the result through its normal entry point. For parts that are still changing, build the project, run relevant existing checks, try the scenario manually, and give a demo. Distinguish results observed with test doubles from those reproduced with the real implementation. Preserve the project’s existing checks. Do not remove or disable them to comply with a new policy.
 
-### Когда нужен автотест
+<a name="когда-нужен-автотест"></a>
 
-После реализации добавляй тест только при одновременном выполнении трёх условий.
+### When is an automated test needed?
 
-1. Правило бизнес-ядра согласовано. Его вход и наблюдаемый исход достаточно стабильны, чтобы проверка сохранила смысл после ближайших изменений. Замена UI, хранилища или транспорта оставит его в силе. Само расположение в `domain` или `shared` ничего не гарантирует.
-2. Есть конкретный риск существенной ошибки, например двойное списание, неверный расчёт или приоритет запрета. Ожидание можно проверить через контракт ядра без фиксации внутренних вызовов.
-3. Существующие проверки этот риск упускают. Сначала посмотри, достаточно ли уточнить имеющийся пример в тесте.
+After implementation, add a test only when all three conditions hold.
 
-Выбери минимальный различающий пример. Не создавай тест на каждую ветку, класс, BDD-строку или правку. Если хотя бы одно условие не выполнено, не добавляй тестов. Отсутствие нового теста само по себе не является дефектом. Для экспериментальных правил, кода под скорую переделку, Compose, ViewModel, редьюсеров экрана, навигации, DI, DTO, DAO, SDK, сетевых адаптеров и временных заглушек не пиши автотесты, в том числе скриншотные и одноразовые.
+1. The core business rule has been agreed on. Its inputs and observable outcomes are stable enough for the test to remain meaningful through the next changes, even if the UI, storage, or transport is replaced. A file’s location in `domain` or `shared` alone does not establish that the rule is stable.
+2. A specific, consequential failure is possible, such as charging twice, making an incorrect calculation, or giving a prohibition the wrong priority. You can verify the expected behavior through the contract of the business core without making assertions about internal calls.
+3. Existing checks miss this risk. First see whether you can cover it by refining a case in an existing test.
 
-В [мозаике](#зеркальный-мазок) риск частичного мазка при защите отражения проверяется одним вызовом `paint` по П3. Достаточно проверить отказ и сохранность всей полосы, если это ещё не проверено. Вопрос о счётчике остаётся открытым. При переносе кнопки достаточно открыть экран, выполнить мазок и обновить скриншот.
+Choose the smallest example that distinguishes the outcomes. Do not write a test for every branch, class, line of a BDD scenario, or change. If any condition is missing, add no tests. The absence of a new test is not a defect in itself. Do not write automated tests, including screenshot and one-off tests, for experimental rules, code due for a rewrite, Compose, `ViewModel` classes, screen reducers, navigation, DI, DTOs, DAOs, SDKs, network adapters, or temporary stubs.
 
-## Документация бизнес-слоя
+<a name="документация-бизнес-слоя"></a>
 
-Сверь на одном входе псевдокод, реальный вызов и описание в собранном HTML. Если из документации нельзя предсказать результат, дополни контракт. Если результат расходится с критерием, исправь причину и повтори сверку. Для сборки и передачи используй [руководство по документации](documentation.md).
+## Business layer documentation
 
-Пример KDoc и сигнатуры [того же правила](#зеркальный-мазок). Все типы принадлежат модулю правил.
+For the same input, compare the pseudocode, the actual call, and the description in the generated HTML. If readers cannot predict the result from the documentation, clarify the contract. If the behavior violates the acceptance criterion, fix the cause and repeat the check. Follow the [documentation guide](documentation.md) to build and deliver the reference.
 
-```kotlin
-/**
- * Красит выбранную клетку и её отражение одним мазком.
- *
- * Середина попадает в цели один раз. Защита любой цели отменяет весь мазок.
- * При повторе тем же цветом на свободной паре [Applied.changed] пусто.
- *
- * @param strip исходная полоса. Её цвета сохраняются при любом исходе.
- * @param position номер клетки слева направо, от 1 до 5.
- * @param color цвет обеих целей.
- * @return [Applied] с новой полосой либо [Blocked] при защите хотя бы одной цели.
- * @throws IllegalArgumentException если [position] вне диапазона.
- */
-fun paint(strip: Strip, position: Int, color: Color): PaintResult
-```
+For a library without a UI, show a usage example in the generated API reference.
 
-В руководстве покажи вызов для позиции 2 и объясни, что произойдёт при защите 4. Приложи снимок результата, на котором видна вся полоса. Для библиотеки без экрана покажи пример в собранном справочнике.
+<a name="демо"></a>
 
-## Демо
+## Demo
 
-Как только первый согласованный сквозной сценарий заработал, покажи его пользователю до финальной упаковки. Передай доступное демо и покажи, как повторить пример. Назови вход, наблюдаемый результат и границы проверки. Спроси, подходит ли результат для реального сценария пользователя. Когда ответ меняет правило, покажи варианты на этом же примере. При существенном изменении результата покажи обновлённый пример.
+As soon as the first agreed end-to-end scenario works, give the user access to the demo and explain how to reproduce the result. Do this before final packaging. State the input, the outcome you observed, and the limits of the check. Ask whether the result meets the user’s needs in practice. If their feedback changes a rule, compare the alternatives using the same input. Show the updated example whenever the result changes materially.
 
-На интерактивном демо PM проводит [«Воронку»](agent-team.md#воронка). Отзыв участника без подсказок храни отдельно от ответа пользователя.
+The PM runs the [Funnel usability check](agent-team.md#funnel) during an interactive demo. Keep the participant’s unaided feedback separate from the user’s response.
 
-Пока пользователь смотрит демо, продолжай независимые проверки. Демо само по себе не требует остановки или одобрения. Незакрытый продуктовый выбор блокирует только зависящую от него часть. Учитывай явные пожелания пользователя к обратной связи.
+Continue independent checks while the user looks at the demo. The demo itself requires no pause or approval. An open product choice blocks only the work that depends on it. Respect explicit user preferences for feedback.
 
-## Артефакты работы
+<a name="артефакты-работы"></a>
 
-По каждой выполненной работе передай результат, который получатель может открыть, запустить или проверить. Выбирай артефакт по самой работе, в том числе для отдельного поручения, исследования или багфикса.
+## Deliverables
 
-| Выполненная работа | Что передать |
+For each completed task, deliver a result the recipient can open, run, or verify. Match the deliverable to the work, including individual assignments, research, and bug fixes.
+
+| Completed work | What to deliver |
 |---|---|
-| Анализ требований | ТЗ с критериями, примерами BDD и открытыми вопросами. |
-| Исследование | Вывод с наблюдениями, способом проверки и ограничениями. |
-| [Основа дизайна у PO](agent-team.md#как-передать-дизайн-от-po-к-pm) | Вайрфрейм на общей сетке и источник ДС. Заранее выбирать цвета не требуется. |
-| [Дизайнер у PM](agent-team.md#как-выбрать-дизайнера) | Макет экрана и его состояний, результат сверки с ДС и изменения общих компонентов, если они потребовались. |
-| [Проверка сценария автором макета](../../design-product-ux/SKILL.md) | Как человек проходит сценарий, где затрудняется и что видит в ответ на действие. При задержке и сбое покажи, что доступно и как продолжить. |
-| [Проверка бизнес-аналитика](../../define-business-requirements/SKILL.md#проверка-макета) | Вывод о реализуемости решения и соответствии ТЗ. Для расхождения укажи критерий и пример. |
-| [Продуктовое проектирование задачи](agent-team.md#продуктовое-проектирование-задачи) | PM фиксирует в задаче версию макета, результаты обеих проверок и основание совместного решения. При возврате указывает, что исправить и как проверить результат. |
-| Системное и техническое проектирование | Схему модулей и контрактов или описание операций с обоснованием решений. |
-| Разработка или исправление Android-приложения | APK с изменением, вариант сборки и короткий сценарий проверки. |
-| Разработка библиотеки | Сборку библиотеки в принятом в проекте формате и пример вызова. |
-| Продуктовая документация Kotlin-фичи | [Проверенный ZIP со справочником Dokka](documentation.md#сборка-и-передача-dokka) и ссылку на руководство. |
-| Ревью | Заключение и доказательства по критериям в чате или описании PR. [Служебные отчёты](agent-team.md#материалы-ревью) остаются локальными. |
+| Requirements analysis | A requirements specification with acceptance criteria, BDD scenarios, and open questions. |
+| Research | A conclusion with observations, the verification method, and limitations. |
+| [Design research for the PO](agent-team.md#design-handoff-from-po-to-pm) | Support the research conclusion with a wireframe on the shared grid and the selected design system source. The palette can come later. |
+| [Screen design for the PM](agent-team.md#choose-a-designer) | The screen mockup and its states, the result of checking it against the design system, and any changes to shared components. |
+| [Designer’s walkthrough](../../design-product-ux/SKILL.md) | How people complete the task, where they struggle, and what feedback they see. Show what they can do during a delay or after a failure and how they can continue. |
+| [Business analyst’s review](../../define-business-requirements/SKILL.md#review-a-mockup) | Whether the design is feasible and meets the requirements. Identify the criterion and example for any discrepancy. |
+| [Screen design and review](agent-team.md#screen-design-and-review) | The PM records the mockup version, both findings, and the rationale for the joint decision in the task. For revisions, specify what to fix and how to verify it. |
+| System and technical design | A diagram of modules and contracts or a description of the operations and the rationale for the design. |
+| Developing or fixing an Android app | The APK containing the change, its build variant, and a short set of steps to verify the behavior. |
+| Library development | A library build in the project’s usual format and an example call. |
+| Product documentation for a Kotlin feature | A [verified ZIP archive of the Dokka API reference](documentation.md#building-and-delivering-the-dokka-reference) and a link to the guide. |
+| Review | Findings and supporting evidence for each criterion, shared in chat or in the PR description. [Internal reports](agent-team.md#review-materials) stay local. |
 
-На каждый подготовленный файл дай прямую ссылку и укажи, что в нём проверить. При работе без правок результатом служит сам разбор или схема в чате. Если артефакт получить не удалось, укажи, чего не хватает, почему и что проверено. Не отмечай эту часть готовой.
+Link directly to each file you prepared and identify what to check in it. For work without edits, the analysis or diagram in chat is the result. If you could not produce a deliverable, state what is missing, why, and what you verified. Leave that part incomplete.
 
-**Отдельно проверь README проекта.** При сдаче реализованной фичи открой корневой README и убедись, что [реальные скриншоты](documentation.md#скриншоты) ключевых действий и результата видны прямо на странице. Одной ссылки на руководство недостаточно.
+**Check the project README separately.** Before handing over an implemented feature, open the root README and verify that it displays [screenshots of the working feature](documentation.md#screenshots) inline. The screenshots must show the key actions and their results. A link to the guide alone is insufficient.
 
-## Завершение
+## Completion
 
-В документе фичи сохрани действующие решения, ограничения продукта и открытые вопросы. Для локальной правки проверь затронутые материалы. Перед сдачей фичи сверь артефакты с проверенной версией. Открой README со скриншотами и страницу операции из распакованного архива Dokka.
+Record current decisions, product limitations, and open questions in the feature document. For a local change, check the affected material. Before handing over a feature, confirm that the deliverables match the verified version. Open the README with its screenshots and the operation’s API page in the extracted Dokka archive.
 
-Перед сдачей фичи Team Lead и PM передают одну версию и исходные материалы разным проверяющим для [независимого технического и продуктового ревью](agent-team.md#независимое-ревью). PO сообщает оба вывода, границы проверок и дальнейшие действия в чате или описании PR. Проверь, что продолжить работу можно с README без истории чата.
+The Team Lead and PM give the same version and source materials to two different agents for [independent technical and product reviews](agent-team.md#independent-review) before handoff. The PO reports both conclusions, the limits of verification, and the next steps in chat or in the PR description. Check that someone can resume work from the README without the chat history.
 
-## Итоговая презентация
+<a name="итоговая-презентация"></a>
 
-При сдаче работающего продукта PO показывает один законченный путь глазами пользователя. PM передаёт проверенный пример и ограничения, исполнители дают воспроизводимые материалы. Используй конкретные данные из текущей версии.
+## Final presentation
 
-1. Объясни цель, что открыть или установить и что понадобится для запуска.
-2. Пройди один пример от ввода до видимого результата. Покажи, что делает человек, что система делает автоматически, какие данные переходят между этапами и где найти результат.
-3. Укажи способ повторить пример и признак успеха. Приложи ссылки на [артефакты выполненных работ](#артефакты-работы) и README со скриншотами, назови команду повторной сборки. Если есть несколько режимов, объясни, когда и как перейти между ними.
-4. Покажи существенную границу, отказ и доступное восстановление. Отдели наблюдения от ожиданий и планов. Затем сообщи итоги приёмки.
+When handing over a working product, the PO shows one complete journey from the user’s perspective. The PM provides a verified example and its limitations. Contributors provide the materials needed to reproduce it. Use concrete data from the current version.
 
-По умолчанию используй Markdown. Для короткого примера достаточно ответа в чате. Для сложного пути оформи презентацию в руководстве `.md` с реальными скриншотами и дай прямую ссылку. Не дублируй готовое руководство. PowerPoint и другие слайды создавай только по явной просьбе пользователя. Проверь, сможет ли человек повторить путь без истории чата. Раннее демо с запросом обратной связи остаётся отдельным этапом.
+1. Explain the goal, what to open or install, and what is needed to run it.
+2. Walk through one example from input to visible result. Show what the person does, what the system does automatically, which data passes between stages, and where to find the result.
+3. Explain how to repeat the example and recognize success. Link to the [deliverables](#deliverables) and README with screenshots, and give the rebuild command. If there are multiple modes, explain when and how to switch between them.
+4. Show a meaningful edge case, what happens when the operation is rejected, and how the user can recover. Distinguish observed behavior from expectations and future plans. Then report the acceptance results.
+
+Use Markdown by default. A short walkthrough can go directly in chat. For a complex journey, present the walkthrough in a `.md` guide with real screenshots and link to it directly. Do not duplicate an existing guide. Prepare PowerPoint or other slides only on explicit request. Check that the reader can reproduce the example without the chat history. Keep the earlier demo and request for feedback separate from the final walkthrough.

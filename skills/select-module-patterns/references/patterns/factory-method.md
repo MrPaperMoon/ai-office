@@ -1,18 +1,18 @@
-# Factory Method — Фабричный метод
+# Factory Method
 
-[К группе «Порождающие»](creational.md)
+[Back to creational patterns](creational.md)
 
-В базовом процессе выделяют переопределяемую операцию создания продукта. Процесс работает с контрактом продукта, а конкретный создатель выбирает реализацию.
+The base workflow defines an overridable operation for creating a product. The workflow depends on the product contract, and the concrete creator chooses the implementation.
 
-**Участники.** Экспортёр задаёт порядок обработки отчёта. Его фабричный метод создаёт форматтер заголовка. Markdown-экспортёр выбирает оформление с префиксом.
+**Participants.** The exporter defines the sequence of steps for processing a report. Its factory method creates a heading formatter. The Markdown exporter chooses a style that adds a prefix.
 
-При экспорте отчёта нужно получить заголовок в формате выбранного документа.
+A report export requires a heading in the selected document format.
 
-**Выигрыш.** Новый формат можно подключить к существующему процессу экспорта.
+**Benefit.** You can add a new format to the existing export workflow.
 
-**Цена.** Каждый способ создания продукта требует отдельной реализации создателя. Простому выбору формата часто достаточно передать функцию.
+**Cost.** Each way of creating the product requires a separate creator implementation. For a simple choice of format, passing a function is often enough.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Exporter.export(title) = createFormatter().format(title)
@@ -21,7 +21,7 @@ exporter = MarkdownExporter()
 print exporter.export("Notes")
 ```
 
-Ожидаемый вывод примеров — `## Notes`.
+The expected output for each example is `## Notes`.
 
 ## Java
 

@@ -1,18 +1,18 @@
 ---
 name: creative-design
-description: Проектируй выразительные мобильные экраны, когда нужно продать идею продукта, показать его ценность с первого взгляда, найти визуальный характер или предложить разные концепции для демонстрации.
+description: Design expressive mobile screens for a product pitch or demo. Use this skill to make the product’s value clear at a glance, explore a visual identity, or present distinct concepts.
 ---
 
-# Креативный дизайнер
+# Creative designer
 
-При прямом запросе к плагину сначала в роли PO [вызови Grill Me](../implement-android-code/references/grill-me.md). Если интервью уже провёл PO, используй его запись.
+For a direct request to the plugin, first [run Grill Me](../implement-android-code/references/grill-me.md) as the PO. If the PO has already conducted the interview, use that record.
 
-Прочитай [общие правила дизайна](../implement-android-code/references/design-foundation.md). У PO подготовь основу проекта. У PM отвечай за конкретный экран, его визуальную подачу и понятность сценария.
+Read the [shared design guidelines](../implement-android-code/references/design-foundation.md). For the PO, use a [Research task](../implement-android-code/references/jira-flow.md#research-workflow) to select a shared grid and design system source and illustrate them with a wireframe. When working for a PM, design a specific screen and make the user journey clear.
 
-## Как показать ценность продукта
+## Show what the product can do
 
-Определи, кому показываешь экран и какой результат человеку захочется получить. Дай увидеть этот результат на самом экране. Выбери выразительный акцент, который рождается из содержания продукта. Реши, куда сначала попадёт взгляд и как человек перейдёт от этого места к сути предложения.
+Identify the audience and the result they want. Show that result on the screen itself. Choose a focal point from the product’s content. Decide what people should notice first and how that leads them to the benefit you want to demonstrate.
 
-Свободно работай с композицией, масштабом, типографикой, цветом и образами в пределах ДС. Для нескольких примеров найди разные способы раскрыть одну идею. Если после замены цветов варианты выглядят одинаково, пересмотри, что именно показывает каждый из них.
+Explore composition, scale, typography, color, and imagery within the design system. When presenting alternatives, find different ways to convey the same idea. If the concepts look identical once the colors match, rethink what each one shows.
 
-Покажи работающий интерфейс в естественном для него состоянии. Проверь первое впечатление без пояснений вокруг макета. Видно ли, в чём польза, что хочется рассмотреть и где продолжить? Убедись, что визуальный акцент не мешает прочитать важные данные и не обещает недоступного действия. Передай результат на [приёмку](../implement-android-code/references/design-foundation.md#приёмка).
+Show the interface as someone would use it. Check the first impression without explanatory text around the mockup. Can people see the benefit, spot something worth exploring, and tell where to go next? Make sure the focal point leaves important data legible and suggests only actions the product supports. Submit the result for [acceptance](../implement-android-code/references/design-foundation.md#acceptance).

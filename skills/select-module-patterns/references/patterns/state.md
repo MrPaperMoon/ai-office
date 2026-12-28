@@ -1,27 +1,27 @@
-# State — Состояние
+# State
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Контекст направляет событие текущему объекту состояния. Реакция зависит от этого состояния и может привести к переходу в другое.
+A context delegates an event to its current state object. The response depends on that state and may lead to a transition to another state.
 
-**Участники.** Плеер принимает нажатие. Paused и Playing выбирают новое состояние с учётом текущего режима.
+**Participants.** The player receives a button press. `Paused` and `Playing` select the next state based on the current mode.
 
-Одна кнопка плеера запускает запись или ставит её на паузу в зависимости от текущего состояния. Каждое состояние определяет реакцию на нажатие.
+The same player button starts or pauses playback depending on the current state. Each state defines how to respond to the button press.
 
-**Выигрыш.** Правила перехода сосредоточены у конкретного состояния. Переход легко проверить последовательностью событий.
+**Benefit.** Each concrete state encapsulates its own transition rules. A sequence of events makes the transition easy to verify.
 
-**Цена.** Число типов растёт с числом состояний. Для пары простых переходов достаточно перечисления и явной таблицы.
+**Cost.** The number of types grows with the number of states. For two simple transitions, an enum and an explicit transition table suffice.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Paused.press() → Playing
 Playing.press() → Paused
 Player.press(): state = state.press()
-нажать дважды из Paused и вывести имя состояния
+starting in Paused, press twice and print the state name
 ```
 
-Ожидаемый вывод примеров — `paused`.
+The expected output for each example is `paused`.
 
 ## Java
 

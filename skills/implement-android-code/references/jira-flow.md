@@ -1,218 +1,240 @@
-# Jira-flow задач
+# Jira workflows for project tasks
 
-PO ведёт продуктовый бэклог, [общую схему команды](agent-team.md#сохрани-схему-в-рабочем-проекте) и [задачу по основе дизайна](agent-team.md#как-передать-дизайн-от-po-к-pm). Состояние и зависимости остальных задач ведёт ответственный PM. При переходе он передаёт PO ID задачи, прежний этап, действие, основание, новый этап и ответственного. ID сохраняется при возврате и смене исполнителя.
+The PO maintains the product backlog, [team chart](agent-team.md#save-the-team-chart-in-the-working-project), and [shared design research](agent-team.md#design-handoff-from-po-to-pm). For all other tasks, the responsible PM tracks status and dependencies. For each transition, the PM reports the task ID, previous status, action, rationale, new status, and task owner to the PO. Keep the task ID when reassigning work or sending it back for revision.
 
-На схемах прямоугольники обозначают этапы, ромбы разделяют или объединяют проверки, стрелки подписаны именами переходов. Для основы дизайна используй [порядок передачи от PO к PM](agent-team.md#как-передать-дизайн-от-po-к-pm). Для остальных задач выбери [процесс багфикса](#процесс-багфикса), [исследования](#процесс-исследования) или [фичи](#основной-процесс-фичи). Для локальной правки пройди только затронутые этапы. Для анализа и обсуждения достаточно схемы в чате. [Глоссарий](glossary.md#работа-над-задачей)
+In the diagrams, rectangles represent workflow stages, diamonds separate or combine checks, and arrow labels name the transitions. Choose the workflow for a [bug fix](#bug-fix-workflow), [research task](#research-workflow), or [feature](#main-feature-workflow). For a small, isolated change, follow only the stages it affects. For analysis or discussion, a diagram in chat is sufficient. [Glossary](glossary.md#working-on-a-task)
 
-## Типы задач
+<a name="типы-задач"></a>
 
-Выбери один тип по ожидаемому результату. Для завершения каждой работы передай [её артефакт](feature-workflow.md#артефакты-работы). Укажи ID задачи в каждом [поручении](glossary.md#работа-над-задачей), включая работу на разных платформах и независимые проверки.
+## Task types
 
-| Тип | Когда выбрать | Что нужно для завершения |
+Select one type based on the expected outcome. To complete each task, provide [its deliverable](feature-workflow.md#deliverables). Include the task ID in every [assignment](glossary.md#working-on-a-task), including work on individual platforms and independent reviews.
+
+| Type | When to choose it | Completion criteria |
 |---|---|---|
-| Фича | Пользователь получает новое или изменённое поведение | Критерии и BDD подтверждены, оба заключения [ревью](agent-team.md#независимое-ревью) актуальны |
-| Багфикс | Наблюдаемый результат нарушает уже согласованное поведение фичи | Есть прямая связь с фичей, воспроизведение до исправления и проверка того же случая после исправления, включая затронутые сценарии |
-| Исследование | Для решения нужен проверяемый ответ на вопрос | Зафиксированы вопрос, способ проверки, наблюдения, вывод и его ограничения. Рекомендация отделена от принятого решения |
-| Основа дизайна | PO поручает подготовить или исправить общую основу проекта | PO принял вайрфрейм на сетке и источник ДС и передал их всем PM |
+| Feature | Introduce or change user-visible behavior | Verify the acceptance criteria and BDD scenarios. Both [reviews](agent-team.md#independent-review) must cover the current version. |
+| Bug fix | The observed outcome violates the feature’s agreed behavior | Link the fix directly to the feature. Reproduce the defect before the fix, then check the same case and any affected scenarios after the fix. |
+| Research | A decision requires a verifiable answer to a question | Record the question, method, observations, conclusion, and limitations. Distinguish the recommendation from the decision actually made. |
 
-**Каждый багфикс напрямую связан с соответствующей фичей через «исправляет».** Это касается и ошибок с демо и ревью. [Если карточки фичи нет](#регистрация-багфикса), достаточно назвать нарушенный сценарий и его источник.
+**Every bug fix needs a direct `fixes` link to the affected feature.** This includes defects found during demos and reviews. [If the feature has no ticket](#registering-a-bug-fix), identify the scenario that failed and the source of the expected behavior.
 
-## Связи задач
+<a name="связи-задач"></a>
 
-PM передаёт PO для записи оба ID, вид связи и основание. Направление читай слева направо. По каждой карточке должны находиться и входящие, и исходящие связи. Обратное представление той же связи не требует второй записи.
+## Task links
 
-| Связь | Откуда → куда | Правило |
+The PM sends both task IDs, the link type, and the rationale to the PO for recording. Read each link from left to right. You must be able to find both incoming and outgoing links from each ticket. The reverse view of the same link requires no second entry.
+
+| Link | From → to | Rule |
 |---|---|---|
-| Исправляет | Багфикс → Фича | Обязательна с момента регистрации бага. Назови нарушенный критерий или подтверждённый сценарий. У фичи может быть несколько багфиксов. |
-| Исследует | Исследование → Фича или Багфикс | Укажи вопрос, от которого зависит решение в каждой связанной задаче. Исследование может начаться самостоятельно. Если по его результату появляется задача, свяжи её с исследованием. |
-| Блокирует | Любой тип → любой тип | Укажи конкретный недоступный переход целевой задачи и условие разблокировки. Продолжай независимую работу. PM снимает блокировку после проверки условия. |
-| Связана с | Любые две задачи | Симметричная связь для общего контекста, например двух фич с общим состоянием. Сама по себе не меняет статус и не задаёт порядок. |
+| `fixes` | Bug fix → Feature | Required when registering the bug. Identify the violated criterion or confirmed scenario. A feature can have several bug fixes. |
+| `investigates` | Research → Feature or bug fix | Identify the question that affects the decision in each linked task. Research can start independently. Link any resulting task to the research. |
+| `blocks` | Any type → any type | Identify the specific transition blocked on the target task and what would unblock it. Continue independent work. The PM lifts the block after verifying that the condition has been met. |
+| `relates to` | Any two tasks | A symmetric link for shared context, such as two features that share state. This link leaves both statuses unchanged and imposes no order. |
 
-Связи можно сочетать. Проверяй существование обеих задач, типы и направление. Исключи ссылки на себя, повтор одной связи и циклы блокировок. При смене типа, переносе или объединении карточек сначала перенеси действующие связи. Багфикс нельзя оставлять без фичи даже после закрытия. При изменении решения [уведоми всех связанных исполнителей](agent-team.md#как-распространить-решение).
+Two tasks can have multiple link types. Verify that both tasks exist and that the link direction is valid for their types. Reject self-links, duplicates, and cycles of `blocks` links. Transfer active links before moving a ticket, merging tickets, or changing a ticket’s type. Keep the link to the feature after closing a bug fix. When a decision changes, [notify everyone working on a related task](agent-team.md#how-to-share-a-decision).
 
 ```mermaid
 flowchart LR
-    R["NAV-9 · Исследование причины сброса"] -->|исследует| B["NAV-8 · Багфикс сброса фильтра"]
-    B -->|исправляет К2| F["NAV-7 · Фича возврата в список"]
-    B -->|блокирует сдачу| F
+    R["NAV-9 · Research · Cause of the filter reset"] -->|investigates| B["NAV-8 · Bug fix · Filter reset"]
+    B -->|fixes C2| F["NAV-7 · Feature · Return to the list"]
+    B -->|blocks handoff| F
 ```
 
-NAV-8 блокирует сдачу NAV-7 до успешной проверки возврата. После снятия блокировки связь «исправляет» сохраняется. Исследование NAV-9 можно вести параллельно.
+`NAV-8` blocks handoff of `NAV-7` until the check for returning to the list passes. The `fixes` link remains after the block is lifted. Research on `NAV-9` can proceed in parallel.
 
-## Регистрация багфикса
+<a name="регистрация-багфикса"></a>
 
-**При регистрации сразу свяжи багфикс с фичей.** Если у фичи есть карточка, укажи её ID. Если карточки нет, присвой фиче локальный ID и в той же записи укажи действие, подтверждённое ожидание и его источник. Не восстанавливай историю требований и не жди создания карточки во внешней системе.
+## Registering a bug fix
 
-> Пользователь сообщил, что после возврата в список сбрасывается выбранный фильтр. Он должен сохраняться.
+**Link a bug fix to a feature as soon as you register it.** If the feature has a ticket, use its ID. Otherwise, assign the feature a local ID and record the action, the agreed expectation, and its source in the same entry. Do not reconstruct the requirements history or wait for a ticket to be created in an external system.
+
+> A user reports that the app resets the selected filter when they return to the list. The filter should remain selected.
 >
-> `NAV-7 · Фича · Возврат в список · сохранять фильтр · источник — сообщение пользователя`
->
-> `NAV-8 · Багфикс · исправляет → NAV-7 · Android · выбрал «Избранное», открыл карточку, вернулся и увидел «Все»`
+> ```text
+> NAV-7 · Feature · Return to the list · preserve the selected filter · source — user message · Verification and documentation
+> NAV-8 · Bug fix · Filter resets on Android · Defect analysis
+> NAV-8 → fixes → NAV-7 · Selected “Favorites”, opened a detail screen, returned to the list, and saw “All”
+> NAV-8 → blocks → NAV-7 · Hold handoff until the filter check passes on the fixed build
+> ```
 
-- **Если исход спорный**, воспроизведи сбой и продолжай независимую диагностику. Уточни через PO только неизвестное правило. Когда само нарушение ещё под вопросом, веди исследование. Не придумывай фичу или ожидаемое поведение.
-- **Если дефект уже известен**, дополни открытый багфикс или [переоткрой прежний](#после-завершения-задачи) с тем же ID. Для независимой причины нужен свой багфикс. Если позже найдётся существующая карточка фичи, замени локальную ссылку с сохранением связи.
-- **Если нарушен критерий текущей сдачи**, добавь «блокирует» для этой сдачи. У уже сданной фичи статус сохраняется. Багфикс проходит свой цикл.
+- **If the outcome is in dispute**, reproduce the issue and continue any investigation that can proceed independently. Seek clarification through the PO only for the rule that is unknown. Track the work as research while it is unclear whether the behavior is a defect. Do not invent a feature or an expected outcome.
+- **If the defect is already known**, update the open bug fix or [reopen the existing one](#after-task-completion) with the same ID. Create a separate bug fix for an independent cause. If you later find the original feature ticket, point the existing link to it in place of the local entry.
+- **If the defect violates an acceptance criterion for the current delivery**, add a `blocks` link for that handoff. If the feature has already been handed off, leave its status unchanged. Track the fix through its own workflow.
 
-## Процесс багфикса
+<a name="процесс-багфикса"></a>
 
-Воспроизведи сбой и выбери этап по [таблице возвратов](#таблица-возвратов). Если код расходится с верным алгоритмом, переходи сразу в разработку. Если ошибка возникла раньше, исправь её там и пройди только зависящие от неё этапы до повторной проверки. Для изменения взаимодействия или макета пройди [продуктовое проектирование задачи](agent-team.md#продуктовое-проектирование-задачи).
+## Bug fix workflow
+
+Reproduce the failure, then use the [rework table](#rework-transitions-by-cause) to choose the stage that addresses the cause. If the algorithm is correct and the code diverges from it, go directly to development. If the defect originated earlier, fix it at that stage and repeat only the affected downstream steps before verifying the fix. For interaction or mockup changes, follow [screen design and review](agent-team.md#screen-design-and-review).
 
 ```mermaid
 flowchart TD
-    B["Багфикс в бэклоге"] -->|Воспроизвести| A["Анализ дефекта"]
-    A -->|Уточнить<br/>правило| R["Анализ<br/>требований"]
-    A -->|Изменить взаимодействие<br/>или исправить макет| G{"Основа принята?"}
-    G -->|Нет| O["Основа дизайна · PO"]
-    O -->|PO передал основу| L
-    G -->|Да| L
-    A -->|Исправить<br/>контракт| S["Архитектура"]
-    A -->|Пересмотреть<br/>алгоритм| D["Проектирование"]
-    A -->|Исправить<br/>реализацию| I["Разработка"]
-    A -->|Дополнить<br/>проверку| M["Проверка и<br/>документация"]
-    R -->|Применить<br/>правило| V["Проверка исправления"]
-    subgraph PD["Продуктовое проектирование задачи"]
-        L["Дизайнер по цели задачи<br/>Макет и ДС"] -->|Пройти сценарий| U["Самопроверка дизайнера"]
-        L -->|Передать тот же макет| E["Бизнес-аналитик · реализуемость и ТЗ"]
-        U -->|Проверить путь пользователя| Q{"Обе проверки<br/>одной версии"}
-        E -->|Сверить решение с ТЗ| Q
-        Q -->|Обсудить результаты| H{"Приёмка · PM, дизайнер<br/>и бизнес-аналитик"}
+    B["Bug fix in backlog"] -->|Reproduce| A["Defect analysis"]
+    A -->|Clarify<br/>rule| R["Requirements<br/>analysis"]
+    A -->|Change interaction<br/>or fix mockup| G{"Foundation accepted?"}
+    G -->|No| O["Research · PO’s designer<br/>Grid and design system source"]
+    O -->|PO hands over foundation| L
+    G -->|Yes| L
+    A -->|Fix<br/>contract| S["Architecture"]
+    A -->|Revise<br/>algorithm| D["Technical design"]
+    A -->|Fix<br/>implementation| I["Development"]
+    A -->|Extend<br/>verification| M["Verification and<br/>documentation"]
+    R -->|Apply<br/>rule| V["Fix verification"]
+    subgraph PD["Screen design and review"]
+        L["Selected designer<br/>Mockup and design system"] -->|Walk through scenario| U["Designer’s self-review"]
+        L -->|Share same mockup| E["Business analyst<br/>Feasibility and requirements"]
+        U -->|Check user journey| Q{"Both checks cover<br/>the same version"}
+        E -->|Check against requirements| Q
+        Q -->|Discuss findings| H{"Acceptance by PM,<br/>designer, and analyst"}
     end
-    H -->|Принять макет и изменить приложение| I
-    H -->|Принять правку только макета| V
-    H -.->|Вернуть дизайнеру| L
-    S -->|Обновить<br/>потребителей| V
-    D -->|Реализовать<br/>алгоритм| V
-    I -->|Передать<br/>исправление| V
-    M -->|Подготовить<br/>пример| V
-    V -.->|Повторить<br/>анализ| A
-    V -->|Подтвердить<br/>сценарий| Z["Багфикс выполнен"]
+    H -->|Accept mockup and update app| I
+    H -->|Accept mockup-only fix| V
+    H -.->|Return to designer| L
+    S -->|Update<br/>consumers| V
+    D -->|Implement<br/>algorithm| V
+    I -->|Submit<br/>fix| V
+    M -->|Prepare<br/>example| V
+    V -.->|Repeat<br/>analysis| A
+    V -->|Confirm<br/>scenario| Z["Bug fix complete"]
 ```
 
-Сверь привязку к фиче, версию, шаги, ожидаемый и фактический исходы. Повтори исходный пример и затронутые сценарии на исправленной версии. При нестабильном сбое укажи условия повторов и предел проверки. При расхождении верни тот же багфикс в анализ дефекта. После подтверждения сними связанную с этим дефектом блокировку, сохрани «исправляет» и проверь оставшиеся блокировки. Перед сдачей открытой фичи повтори затронутые ревью.
+Verify the feature link, affected version, reproduction steps, expected behavior, and actual behavior. Repeat those steps and check all affected scenarios on the fixed build. For an intermittent failure, describe the conditions under which you retried and what remains unverified. If you find a discrepancy, return the same bug fix to defect analysis. Once the fix is verified, remove only the `blocks` link for this defect, keep the `fixes` link, and check for other blockers. Repeat any affected reviews before handing over a feature that is still open.
 
-### Таблица возвратов
+<a name="таблица-возвратов"></a>
 
-Таблица применима и к [возвратам фичи](#возвраты). Переход меняет этап только выбранной задачи. Связанные задачи сохраняют свои статусы.
+### Rework transitions by cause
 
-| Где причина | Переход → этап | Кто и что исправляет |
+Use the same table when [sending a feature back](#sending-tasks-back-for-rework). Only the selected task changes status. Linked tasks stay in their current states.
+
+| Cause | Transition → stage | Who fixes what |
 |---|---|---|
-| Не хватает условия в ТЗ или примера BDD | Уточнить правило → Анализ требований | Аналитик уточняет критерий и пример. PM сверяет соседние случаи. |
-| Правило верно, но действие или отклик мешает пройти сценарий | Изменить взаимодействие → Дизайн | Дизайнер показывает исправленный отклик на действующем или новом макете и проходит сценарий. Аналитик сверяет версию с ТЗ. Вместе с PM они решают, принять ли исправление. |
-| Макет расходится с ДС | Исправить макет → Дизайн | Дизайнер исправляет экран или компонент. Обновлённый макет проходит обе проверки и совместную приёмку. Если ошибка в основе проекта, PM возвращает её PO. |
-| Контракт теряет нужный потребителю факт | Исправить контракт → Архитектура | При изменении границы модуля архитектор уточняет ответственность. Если меняется только контракт, разработчик сам обновляет его и всех потребителей, TL проверяет результат. |
-| Контракт достаточен, ошибочен алгоритм | Пересмотреть алгоритм → Проектирование | TL и разработчик повторяют ручной прогон псевдокода. |
-| Алгоритм верен, результат в приложении расходится с ним | Исправить реализацию → Разработка | Разработчик исправляет код и повторяет исходный случай. |
-| Проверка не воспроизводится, устарел скриншот или неполон KDoc | Дополнить проверку → Проверка и документация | Исполнитель обновляет материалы и указывает проверенную версию. |
+| A condition is missing from the requirements or a BDD example is missing | Clarify rule → Requirements analysis | The analyst clarifies the criterion and example. The PM checks comparison cases that differ in just one condition. |
+| The rule is correct, but the action or feedback makes the scenario hard to complete | Change interaction → Design | The designer shows the corrected feedback on the current or a new mockup and tries the scenario. The analyst checks that version against requirements. Together with the PM, they decide whether to accept the change. |
+| The mockup conflicts with the design system | Fix mockup → Design | The designer corrects the screen or component. Repeat both checks and joint acceptance on the updated mockup. If the foundation is at fault, the PM returns it to the PO. |
+| A contract omits information a consumer needs | Fix contract → Architecture | When a module boundary changes, the architect clarifies responsibilities. When only the contract changes, the developer independently updates it and all consumers, and the TL checks the result. |
+| The contract is sufficient, but the algorithm is wrong | Revise algorithm → Technical design | The TL and developer trace the pseudocode again by hand. |
+| The algorithm is correct but the app behaves differently | Fix implementation → Development | The developer fixes the code and repeats the original case. |
+| A check cannot be reproduced, a screenshot is outdated, or KDoc is incomplete | Extend verification → Verification and documentation | The assignee updates the materials and identifies the verified version. |
 
-## Процесс исследования
+<a name="процесс-исследования"></a>
+
+## Research workflow
 
 ```mermaid
 flowchart TD
-    R["Исследование в бэклоге"] -->|Поставить вопрос| H["Проверка гипотезы"]
-    H -->|Предъявить наблюдения| C["Оценка вывода"]
-    C -.->|Уточнить гипотезу| H
-    C -->|Зафиксировать вывод| D["Исследование выполнено"]
+    R["Research in backlog"] -->|Pose question| H["Hypothesis testing"]
+    H -->|Present observations| C["Evaluate the conclusion"]
+    C -.->|Refine hypothesis| H
+    C -->|Record conclusion| D["Research complete"]
 ```
 
-Исследование завершается выводом, в том числе опровержением гипотезы. Новое поведение или исправление по итогам исследования оформляй отдельной связанной задачей. Для перехода к реализации укажи основание в исходном поручении или [принятом решении](agent-team.md#границы-решений).
+Use `Research` when the PO asks a designer to choose or revise the shared grid and design system source. Check the proposed layout against the project’s requirements. Record the findings and limitations, then [hand the wireframe and source to the PMs](agent-team.md#design-handoff-from-po-to-pm). Keep the same research ID for revisions.
 
-## Основной процесс фичи
+Research ends with a conclusion, which may disprove the hypothesis. Record any resulting behavior change or fix as a separate linked task. Before implementation, identify the original assignment or [approved decision](agent-team.md#decision-boundaries) that authorizes the work.
+
+<a name="основной-процесс-фичи"></a>
+
+## Main feature workflow
 
 ```mermaid
 flowchart TD
-    B["Бэклог · PO"] -->|Взять в работу| A["Анализ требований · аналитик"]
-    A -->|Без изменений интерфейса| S["Архитектура · архитектор"]
-    A -->|Нужна новая основа| O["Основа ДС и вайрфрейм · дизайнер PO"]
-    O -->|PO передал основу| L
-    A -->|Основа уже принята| L
-    subgraph PD["Продуктовое проектирование задачи"]
-        L["Дизайнер по цели задачи<br/>Макет и ДС"] -->|Пройти сценарий| U["Самопроверка дизайнера"]
-        L -->|Передать тот же макет| E["Бизнес-аналитик · реализуемость и ТЗ"]
-        U -->|Проверить путь пользователя| Q{"Обе проверки<br/>одной версии"}
-        E -->|Сверить решение с ТЗ| Q
-        Q -->|Обсудить результаты| H{"Приёмка · PM, дизайнер<br/>и бизнес-аналитик"}
+    B["Backlog · PO"] -->|Start work| A["Requirements analysis · analyst"]
+    A -->|No UI change| S["Architecture · architect"]
+    A -->|New foundation needed| O["Research · PO’s designer<br/>Grid and design system source"]
+    O -->|PO hands over foundation| L
+    A -->|Foundation already accepted| L
+    subgraph PD["Screen design and review"]
+        L["Selected designer<br/>Mockup and design system"] -->|Walk through scenario| U["Designer’s self-review"]
+        L -->|Share same mockup| E["Business analyst<br/>Feasibility and requirements"]
+        U -->|Check user journey| Q{"Both checks cover<br/>the same version"}
+        E -->|Check against requirements| Q
+        Q -->|Discuss findings| H{"Acceptance by PM,<br/>designer, and analyst"}
     end
-    H -->|Принять макет| S
-    S -->|Передать контракты| D["Проектирование · TL"]
-    D -->|Сверить алгоритм с BDD| I["Разработка · исполнитель"]
-    I -->|Передать сборку| V["Проверка и документация"]
-    V -->|Начать ревью| F{"Две проверки"}
-    F -->|Проверить реализацию| T["Техническое ревью · ветка TL"]
-    F -->|Проверить продукт| P["Продуктовое ревью · ветка PM"]
-    T -->|Подтвердить реализацию| J{"Оба заключения"}
-    P -->|Подтвердить сценарий| J
-    J -->|Сверить версию| R["Готово к сдаче · PO"]
-    R -->|Представить результат| Z["Выполнено"]
+    H -->|Accept mockup| S
+    S -->|Hand over contracts| D["Technical design · TL"]
+    D -->|Check algorithm against BDD| I["Development · assignee"]
+    I -->|Submit build| V["Verification and documentation"]
+    V -->|Start review| F{"Two reviews"}
+    F -->|Check implementation| T["Technical review · TL’s team"]
+    F -->|Check product| P["Product review · PM’s team"]
+    T -->|Confirm implementation| J{"Both assessments available"}
+    P -->|Confirm scenario| J
+    J -->|Check version| R["Ready for handoff · PO"]
+    R -->|Present result| Z["Done"]
 ```
 
-| Процесс | Кто и при каком условии передаёт результат дальше |
+| Workflow stage | Who hands off the work and under what conditions |
 |---|---|
-| Отбор задачи | PO указывает ценность, границы и приоритет по решениям CEO. PM определяет исполнителей и связи задач. |
-| Анализ требований | PM передаёт аналитику [вопросы и ответы Grill Me](grill-me.md). Аналитик связывает решения с критериями и BDD, отмечает открытые вопросы. PM проверяет совместные условия. Для работ без изменений интерфейса переходи к архитектору. |
-| Основа дизайна | PO передаёт готовую основу проекта или поручает своему дизайнеру [подготовить её](agent-team.md#как-передать-дизайн-от-po-к-pm). Открытая задача основы блокирует все остальные задачи дизайна, включая возвраты. |
-| [Продуктовое проектирование задачи](agent-team.md#продуктовое-проектирование-задачи) | PM [выбирает одного дизайнера](agent-team.md#как-выбрать-дизайнера). Автор рисует экран и проверяет путь пользователя, а бизнес-аналитик — реализуемость решения и соответствие ТЗ. Вместе с PM они принимают макет или возвращают на доработку. PM фиксирует [результат приёмки](feature-workflow.md#артефакты-работы). |
-| Системное проектирование | Архитектор связывает критерий с владельцем операции, контрактом и потребителями. |
-| Техническое проектирование | Team Lead определяет операции и зависимости. Разработчик описывает новые или изменённые бизнес-правила в [псевдокоде](feature-workflow.md#ddd-опиши-решение-бизнес-слоя). PM проверяет пересечения. Перед разработкой покажи ручной прогон по BDD через PO. Для неизменного правила сверь действующий контракт. |
-| Реализация | Исполнитель подключает нужные слои и воспроизводит результат через обычную точку входа. |
-| Проверка и документация | Команда проверяет сценарий, регрессии и затронутые материалы. Сверяет артефакты выполненных работ и скриншоты в README проекта. До независимого ревью Team Lead [лично проверяет решение](agent-team.md#как-team-lead-проверяет-решение) и при необходимости возвращает его на доработку. PM фиксирует версию для обеих независимых проверок. |
-| Независимое ревью | [TL и ответственный PM](agent-team.md#независимое-ревью) запускают по одному независимому проверяющему в своих ветках. PM сверяет оба заключения по одной версии и проверяет отсутствие блокировок сдачи. |
-| Сдача продукта | PO сверяет итог с целью и показывает воспроизводимый сценарий, оба вывода и ограничения. Если обнаружено расхождение, PM возвращает задачу по причине. |
+| Backlog | The PO sets out the value, scope, and priority based on the CEO’s decisions. The PM identifies contributors and links related tasks. |
+| Requirements analysis | The PM gives the analyst the [Grill Me questions and answers](grill-me.md). The analyst links decisions to acceptance criteria and BDD scenarios and records open questions. The PM checks how the conditions interact. If the UI is unchanged, go directly to the architect. |
+| [Research](#research-workflow) | The PO shares the existing wireframe and design system source or assigns a designer to research them. While open, this research blocks other design work, including revisions. |
+| [Screen design and review](agent-team.md#screen-design-and-review) | The PM [chooses one designer](agent-team.md#choose-a-designer). The designer creates the mockup and walks through the user journey. The business analyst checks feasibility and compliance with requirements. Together with the PM, they accept the mockup or request revisions. The PM records the [decision and supporting checks](feature-workflow.md#deliverables). |
+| Architecture | The architect maps each acceptance criterion to an operation, its owner, its contract, and its consumers. |
+| Technical design | The TL identifies the operations and dependencies. The developer writes [pseudocode](feature-workflow.md#ddd--describe-how-the-business-layer-makes-the-decision) for new or changed business rules. The PM checks how the rules interact. Before implementation, show a manual walkthrough of the BDD scenarios to the user through the PO. For unchanged rules, verify the existing contract. |
+| Development | The assignee connects the required layers and reproduces the result through the normal entry point. |
+| Verification and documentation | The team verifies the scenario, checks for regressions, and checks the affected materials. It verifies the deliverables and the screenshots in the project README. Before independent review, the Team Lead [personally checks the solution](agent-team.md#how-the-team-lead-checks-a-solution) and sends it back for revision if needed. The PM records which version both independent reviewers will check. |
+| Technical review and product review | [The TL and the PM responsible for the task](agent-team.md#independent-review) each start one independent review agent on their own team. The PM verifies that both reviews cover the same version and that no blockers remain for handoff. |
+| Ready for handoff | The PO checks the result against the goal, shows how to reproduce the scenario, and shares both reviewers’ findings and any limitations. If a discrepancy is found, the PM sends the task back to the stage that can address the cause. |
 
-**Обратная связь с демо.** [Показ CEO](feature-workflow.md#демо) и [«Воронка»](agent-team.md#воронка) проходят при первом рабочем сценарии. Сам отзыв не меняет этап. При подтверждённой ошибке PM [регистрирует багфикс](#регистрация-багфикса). Пока фича в разработке, используй «Доработать по демо», после передачи на проверку — «Исправить реализацию». При изменении правила [распространи решение](agent-team.md#как-распространить-решение) и верни фичу в анализ требований.
+**Demo feedback.** As soon as the first scenario works, [show it to the CEO](feature-workflow.md#demo) and run the [Funnel usability check](agent-team.md#funnel). Feedback alone leaves the task’s status unchanged. For a confirmed defect, the PM [registers a bug fix](#registering-a-bug-fix). Use “Revise after demo” while the feature is in development and “Fix implementation” once it reaches verification. If the product rule changes, [relay the decision](agent-team.md#how-to-share-a-decision) and return the feature to requirements analysis.
 
-## Возвраты
+<a name="возвраты"></a>
 
-Пунктирная стрелка означает возврат. [Определи причину](#таблица-возвратов) по первому расхождению с ожидаемым результатом. PM указывает причину и пример, а руководитель соответствующей ветки передаёт доработку исполнителю. Если ожидаемый исход неизвестен, сначала выясни, [кто принимает решение](agent-team.md#границы-решений).
+## Sending tasks back for rework
 
-```mermaid
-flowchart TD
-    L["Дизайн"] -.->|Уточнить правило| A["Анализ требований"]
-    S["Архитектура"] -.->|Уточнить правило| A
-    D["Проектирование"] -.->|Исправить контракт| S
-    D -.->|Уточнить правило| A
-    I["Разработка"] -.->|Пересмотреть<br/>алгоритм| D
-    I -.->|Доработать<br/>по демо| I
-    V["Проверка и документация"] -.->|Исправить реализацию| I
-    T["Техническое ревью"] -.->|Исправить контракт| S
-    T -.->|Исправить реализацию| I
-    T -.->|Дополнить проверку| V
-    P["Продуктовое ревью"] -.->|Исправить реализацию| I
-    P -.->|Изменить<br/>взаимодействие| L
-    P -.->|Исправить макет| L
-    H["Приёмка · PM, дизайнер<br/>и бизнес-аналитик"] -.->|Вернуть дизайнеру| L
-    H -.->|Уточнить правило| A
-    L -.->|Исправить основу| O["Дизайнер PO"]
-    P -.->|Уточнить правило| A
-    P -.->|Дополнить проверку| V
-```
-
-Если причину нашли на более позднем этапе, в том числе при сдаче, выбери переход прямо из [таблицы возвратов](#таблица-возвратов). После исправления повтори затронутые этапы основного процесса. Сохрани подтверждённые решения, которых правка не касается. Для каждой затронутой части ревью нужен новый независимый проверяющий.
-
-## Ожидание решения и повторное открытие
+A dotted arrow sends a task back to an earlier stage or starts another pass through the current stage. [Identify the cause](#rework-transitions-by-cause) by locating the first point where the result diverges from the expected behavior. The PM records the cause and a concrete example. The relevant manager assigns the revision. If the expected behavior is unclear, first establish [who can decide](agent-team.md#decision-boundaries).
 
 ```mermaid
 flowchart TD
-    X["Любой активный этап"] -->|Запросить решение| W["Ожидает решения CEO"]
-    W -->|Подтвердить прежний исход| Y["Прерванный этап"]
-    W -.->|Изменить критерий фичи| A["Анализ требований"]
-    W -.->|Уточнить условие сбоя| B["Анализ дефекта"]
-    W -.->|Уточнить вопрос| H["Проверка гипотезы"]
+    L["Design"] -.->|Clarify rule| A["Requirements analysis"]
+    S["Architecture"] -.->|Clarify rule| A
+    D["Technical design"] -.->|Fix contract| S
+    D -.->|Clarify rule| A
+    I["Development"] -.->|Revise<br/>algorithm| D
+    I -.->|Revise after<br/>demo| I
+    V["Verification and documentation"] -.->|Fix implementation| I
+    T["Technical review"] -.->|Fix contract| S
+    T -.->|Fix implementation| I
+    T -.->|Extend verification| V
+    P["Product review"] -.->|Fix implementation| I
+    P -.->|Change<br/>interaction| L
+    P -.->|Fix mockup| L
+    H["Acceptance by PM,<br/>designer, and analyst"] -.->|Return to designer| L
+    H -.->|Clarify rule| A
+    L -.->|Revise grid or source| O["Reopen research · PO’s designer"]
+    P -.->|Clarify rule| A
+    P -.->|Extend verification| V
 ```
 
-- **Запросить решение.** Переводи задачу в «Ожидает решения CEO», только если после [сверки предложения с требованиями](agent-team.md#как-передать-открытый-продуктовый-вопрос) нужен новый продуктовый выбор и CEO не поручил PO решить именно этот вопрос. Запиши исходный этап и вопрос. PO показывает CEO два исхода на одном примере и даёт рекомендацию. Ждёт только зависимая часть. «Продолжи» сохраняет ожидание.
-- **Получить ответ.** PO фиксирует решение, все затронутые PM передают его связанным агентам и проверяют, какие результаты устарели. Если ожидание сохранилось, возобнови прерванный этап. Если изменилось, выбери переход по типу задачи. После уточнения того же сценария можно [вернуть доработку прежнему исполнителю](agent-team.md#доработка-и-новое-поручение).
+If you discover the cause at a later stage, even during handoff, use the [rework table](#rework-transitions-by-cause) to select the transition that addresses it directly. After the fix, repeat the affected stages of the main workflow. Keep earlier decisions that still apply. Assign a new independent reviewer to each part that needs another review.
 
-### После завершения задачи
+## Waiting for a decision and reopening a task
 
 ```mermaid
 flowchart TD
-    Z["Фича выполнена"] -->|Зарегистрировать новый дефект| F["Багфикс со ссылкой на фичу"]
-    Z -->|Выделить новое пожелание| B["Новая фича в бэклоге"]
-    D["Багфикс выполнен"] -.->|Переоткрыть тот же дефект| A["Анализ дефекта"]
+    X["Any active stage"] -->|Request decision| W["Awaiting CEO decision"]
+    W -->|Confirm previous outcome| Y["Interrupted stage"]
+    W -.->|Change feature criterion| A["Requirements analysis"]
+    W -.->|Clarify failure condition| B["Defect analysis"]
+    W -.->|Clarify question| H["Hypothesis testing"]
 ```
 
-При повторении дефекта сохрани ID багфикса и привязку к фиче. Приложи новое воспроизведение и проверь, какие переходы снова заблокированы. Для нового требования PO заводит отдельную связанную фичу в бэклоге. Исходная остаётся выполненной.
+- **Request a decision.** Move a task to “Awaiting CEO decision” only if [checking the proposal against the requirements](agent-team.md#how-to-escalate-an-open-product-question) shows that a new product choice is needed and the CEO has not delegated that specific question to the PO. Record the original stage and the question. The PO shows the CEO two outcomes for the same example and makes a recommendation. Only dependent work waits. “Continue” leaves the decision pending.
+- **Receive an answer.** The PO records the decision. All affected PMs relay it to agents with related tasks and check which results are outdated. If the expected outcome stays the same, resume the interrupted stage. If it changes, choose a transition by task type. After clarifying the same scenario, you can [assign the revision to the previous contributor](agent-team.md#revisions-and-new-assignments).
 
-### Пример возврата
+<a name="после-завершения-задачи"></a>
 
-В [примере NAV-7](#регистрация-багфикса) по критерию К2 фильтр должен сохраняться. Псевдокод соответствует критерию, но при проверке примера П3 агент из ветки PM обнаружил сброс фильтра на Android. PM связывает NAV-8 с NAV-7 и возвращает открытую фичу из продуктового ревью в разработку. Для NAV-8 переход «Исправить реализацию» ведёт из анализа дефекта прямо в разработку. После исправления повтори П3 и затронутые ревью новой сборки.
+### After task completion
+
+```mermaid
+flowchart TD
+    Z["Feature complete"] -->|Register new defect| F["Bug fix linked to feature"]
+    Z -->|Identify new request| B["New feature in backlog"]
+    D["Bug fix complete"] -.->|Reopen same defect| A["Defect analysis"]
+```
+
+If the defect recurs, keep the bug fix ID and feature link. Attach new reproduction steps and check which transitions are blocked again. For a new requirement, the PO adds a separate linked feature to the backlog. The original feature remains complete.
+
+### Example of sending a task back
+
+In [`NAV-7`](#registering-a-bug-fix), criterion `C2` requires the list to retain the selected filter. The pseudocode meets the criterion, but an agent on the PM’s team discovers that the filter resets on Android while checking `E3`. The PM links bug fix `NAV-8` to feature `NAV-7` and returns the open feature from product review to development. On `NAV-8`, the “Fix implementation” transition takes the bug fix directly from defect analysis to development. After the fix, rerun `E3` and repeat the affected reviews on the new build.
