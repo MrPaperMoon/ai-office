@@ -1,27 +1,27 @@
-# Flyweight — Легковес
+# Flyweight
 
-[К группе «Структурные»](structural.md)
+[Back to structural patterns](structural.md)
 
-Многие экземпляры разделяют общие неизменяемые данные, а индивидуальное состояние хранится снаружи. Пул подбирает разделяемый объект по ключу.
+Many instances share immutable data, while the state specific to each instance is stored separately. A pool looks up the shared object by key.
 
-**Участники.** Значок хранит тип места. Маркеры хранят отдельные координаты и ссылку на значок, найденный в пуле.
+**Participants.** `Icon` is the flyweight and stores the type of place. Each `Marker` stores its own position and a reference to an icon from the pool.
 
-Для множества маркеров карты координаты различны, а значок одного типа общий. Пул выдаёт один неизменяемый значок по ключу, маркер хранит позицию отдельно.
+Map markers have different coordinates but share an icon when they represent the same type of place. The pool returns one immutable icon per key, and each marker stores its position separately.
 
-**Выигрыш.** При множестве повторов расход памяти на тяжёлую общую часть зависит от числа типов значков.
+**Benefit.** When many markers use the same icon, the memory required for icon data scales with the number of distinct icon types.
 
-**Цена.** Ключ должен учитывать всё общее состояние. Пул требует политики времени жизни и оправдан при измеримой экономии.
+**Cost.** The key must account for all shared state. The pool needs a lifetime policy and is justified when the savings are measurable.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 icon(kind) = pool.getOrCreate(kind, ImmutableIcon)
 a = Marker(10, icon("cafe"))
 b = Marker(20, icon("cafe"))
-print a.icon и b.icon одна ссылка
+print whether a.icon and b.icon refer to the same object
 ```
 
-Ожидаемый вывод примеров — `shared`.
+The expected output for each example is `shared`.
 
 ## Java
 
