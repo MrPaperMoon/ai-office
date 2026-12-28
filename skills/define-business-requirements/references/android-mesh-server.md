@@ -1,29 +1,29 @@
-# Общий REST API для сервисов на Android-устройствах
+# A shared REST API for services on Android devices
 
-Одинаковое приложение установлено на нескольких телефонах. Пользователь видит соседей, соединяет устройства и выбирает шлюз (gateway). На остальных узлах он настраивает сервисы из готовых обработчиков. Внешнему клиенту достаточно адреса шлюза. Некоторые операции разрешены только внутри сети.
+Several Android phones run the same app. The user sees nearby devices, connects them, and designates one as the gateway. On the other nodes, the user configures services from built-in handlers. External clients need only the gateway’s address. Some operations are permitted only within the network.
 
-## Путь от настройки до первого ответа
+## From setup to the first response
 
-Возьмём учебный каталог книг. Узел А станет шлюзом. Б хранит названия, В — номера полок. Между А и Б, а также между Б и В есть устойчивая связь. Прямая связь А с В для этого пути не требуется.
+In this sample book catalog, node A acts as the gateway. Node B stores book titles, and node C stores shelf numbers. Assume stable connections between A and B and between B and C. This lookup works without a direct connection between A and C.
 
-1. Открыть экран сети на Б, подключить обоих соседей и назначить А шлюзом.
-2. На В через «+» создать сервис размещения книг. Операцию чтения полки оставить внутренней.
-3. На Б через «+» выбрать обработчик карточки книги, разрешить внешнее чтение и опубликовать описание. После регистрации на А появляется маршрут для чтения карточки.
-4. Запросить книгу B12 через А. Узел Б получает название из своей базы и сам вызывает операцию на В. Через А клиенту возвращается одна карточка с названием и полкой.
+1. On B, open the network screen, connect to both peers, and select A as the gateway.
+2. On C, tap “+” to create a service that tracks book locations. Keep the shelf lookup operation internal.
+3. On B, tap “+”, select the book details handler, enable public read access, and publish the service description. Once the service registers with A, the gateway exposes a route for retrieving book details.
+4. Request book `B12` through A. Node B reads the title from its own database and initiates the shelf lookup on C. The client receives a single book record through A with the title and shelf number.
 
-## Критерии и примеры BDD
+## Acceptance criteria and BDD examples
 
-| Критерий | Дано | Когда | Тогда |
+| Criterion | Given | When | Then |
 | --- | --- | --- | --- |
-| К1. Обнаружение и роль | Б обнаружил А и В | Подтвердить соединения и выбрать А шлюзом | На Б видны два подключённых соседа, роль шлюза отмечена у А |
-| К2. Публикация | В сети есть обработчик карточек на Б | Сохранить публичное чтение в форме «+» и дождаться регистрации | Через А доступен маршрут чтения карточки |
-| К3. Вложенное чтение | На Б у B12 название «Атлас», на В указана полка 3. Для чтения выбран прямой доступ к данным | Запросить карточку, перенести книгу на полку 5 на В и запросить её снова | Оба ответа содержат «Атлас». Номер полки меняется с 3 на 5 без повторной публикации |
-| К4. Видимость операции | Доступ к полкам открыт только внутренним сервисам | Обратиться к операции полок снаружи, затем прочитать карточку B12 | Прямой вызов отклонён, а обработчик карточки на Б получает полку при внутреннем вызове |
+| C1. Peer discovery and gateway selection | B has discovered A and C | The user confirms both connections and selects A as the gateway | B shows two connected peers and identifies A as the gateway |
+| C2. Publishing a service | The book details handler is available on B | The user enables public read access in the “+” form, saves the settings, and waits for registration | A exposes the route for retrieving book details |
+| C3. Nested lookup | For book `B12`, B stores the title “Atlas” and C stores shelf number 3. The lookup is configured to read directly from the data source | The client requests the book details, the shelf number on C changes to 5, and the client repeats the request | Both responses contain “Atlas”. The shelf number changes from 3 to 5 without republishing the service |
+| C4. Operation visibility | Only internal services can look up shelf numbers | An external client calls the shelf lookup directly, then requests the details of book `B12` | The direct call is rejected. The book details handler on B retrieves the shelf number through an internal call |
 
-## Граница проверки
+## Scope of verification
 
-Здесь приёмка охватывает чтение. Видимость и способ доступа к данным выбираются для каждой операции отдельно. Из разрешения на чтение нельзя вывести разрешение на создание или изменение записи. Для этих операций потребуются свои примеры.
+These acceptance criteria cover read operations only. Configure visibility and the data access method separately for each operation. Do not infer permission to create or update a record from read access. Those operations need their own examples.
 
-Для разбора приняты локальные базы Room поверх SQLite на каждом узле и стабильные соединения. Если нужен внешний источник данных, отдельно согласуй владельца записи и поведение локального кэша. Многошаговая маршрутизация произвольных пакетов в mesh-сети тоже потребует собственной проверки.
+This example assumes stable connections and a local Room database backed by SQLite on each node. If the system needs an external data source, agree separately on who owns the record and how the local cache behaves. Routing arbitrary packets across multiple hops in the mesh requires separate verification.
 
-[Схема вызовов и зависимости модулей одного APK](../../systeam-design/references/android-mesh-server.md)
+[Calls between devices and module dependencies within a single APK](../../systeam-design/references/android-mesh-server.md)
