@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "modern-android-patterns",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Build an Android or Kotlin Multiplatform feature, fix a bug, or test an idea in a working demo. Describe your goal in your own words, use examples to resolve open questions, and try the result in the app.",
   "extensions": {
     "com.openai": {
