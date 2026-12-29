@@ -147,14 +147,14 @@ export function connections(board, links) {
 }
 
 export const types = {
-  "связана с": "related", "блокирует": "blocking", "исправляет": "fix", "исследует": "research",
+  "relates to": "related", "blocks": "blocking", "fixes": "fix", "investigates": "research",
 };
 
 function draw(canvas, board, links, selected) {
   canvas.querySelector(".edges").innerHTML = connections(board,links).map(({link,path,from,to,arrow}) => {
     const active = selected === link.from || selected === link.to;
     const dot = ([x,y]) => `<circle cx="${x}" cy="${y}" r="3.6"/>`;
-    const target = link.type === "связана с" ? dot(to) : `<polygon points="${to} ${arrow.join(" ")}"/>`;
+    const target = link.type === "relates to" ? dot(to) : `<polygon points="${to} ${arrow.join(" ")}"/>`;
     return `<g class="${types[link.type]} ${active ? "current" : ""}">
       <path d="${path}"/>${dot(from)}${target}</g>`;
   }).join("");
@@ -261,7 +261,11 @@ export class TaskMap {
     const pitch = clamp(22*this.scale,12,44);
     this.canvas.style.backgroundSize = `${pitch}px ${pitch}px`;
     this.canvas.style.backgroundPosition = `${this.x}px ${this.y}px`;
-    this.panel.querySelector("[data-map=actual]").textContent = Math.round(100*this.scale) + "%";
+    const reset = this.panel.querySelector("[data-map=actual]");
+    const percent = Math.round(100 * this.scale) + "%";
+    reset.textContent = percent;
+    reset.title = percent + " zoom. Reset to 100%";
+    reset.setAttribute("aria-label", reset.title);
     this.panel.querySelector("[data-map=minus]").disabled = this.scale <= .2;
     this.panel.querySelector("[data-map=plus]").disabled = this.scale >= 2.5;
     this.panel.querySelector("[data-map=expand]").setAttribute("aria-pressed", String(!!this.expanded));

@@ -1,26 +1,26 @@
-# Singleton — Одиночка
+# Singleton
 
-[К группе «Порождающие»](creational.md)
+[Back to creational patterns](creational.md)
 
-Предоставляет общую точку доступа к единственному экземпляру в заданной области. Для приложения с несколькими процессами или загрузчиками классов границу определяют отдельно.
+A singleton provides one shared access point to a single instance within a defined scope. In applications with multiple processes or class loaders, specify the scope in which the instance is unique.
 
-**Участники.** Модуль или тип создаёт общий реестр, а клиенты получают одну ссылку.
+**Participants.** A module or type creates the shared registry, and clients receive a reference to the same instance.
 
-Внутри одного процесса код обращается к одному реестру меток. Пример проверяет идентичность двух полученных ссылок.
+Code within one process accesses a single tag registry. The example checks whether two references point to the same object.
 
-**Выигрыш.** У потребителей одна согласованная точка доступа и единый срок жизни объекта.
+**Benefit.** All clients use the same access point and share a single registry with a common lifetime.
 
-**Цена.** Глобальная зависимость осложняет изоляцию тестов. Для изменяемых полей отдельно решается синхронизация. Если нужна лишь общая область жизни, экземпляр можно передать через DI.
+**Cost.** A global dependency complicates test isolation. Access to mutable fields still needs its own synchronization policy. If clients only need to share an instance for a given lifetime, you can supply it through dependency injection.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-хранить единственный registry в области процесса
-getRegistry() возвращает registry
-print getRegistry() и getRegistry() указывают на один объект
+keep one registry instance per process
+getRegistry() returns registry
+print whether getRegistry() and getRegistry() refer to the same object
 ```
 
-Ожидаемый вывод примеров — `shared`.
+The expected output for each example is `shared`.
 
 ## Java
 
@@ -79,7 +79,7 @@ int main() {
 ## Python
 
 ```python
-# Один экземпляр создаётся при импорте модуля.
+# Importing the module creates one instance.
 _registry = {}
 
 

@@ -1,65 +1,67 @@
-# Модульная структура — [приложение или изменение]
+# Module structure — [application or change]
 
-**Основание проекта.** [Цель, ссылка на ТЗ, существующие модули и ограничения. Отметь предположения.]
+**Design inputs.** [State the goal, link to the requirements specification, and list existing modules and constraints. Identify any assumptions.]
 
-## Карта фич
+## Feature map
 
-| Фича | Вид (UI / бизнес) | Критерии и шаг пути | Действие или правило | Наблюдаемый результат |
+| Feature | Type (UI or business logic) | Acceptance criteria and step in the user journey | Action or rule | Observable outcome |
 |---|---|---|---|---|
-| [Название] | [Вид] | [К…, шаг …] | [Что запускает фичу и что она делает] | [Как распознать успех или отказ] |
+| [Name] | [Type] | [C…, step …] | [Trigger and behavior] | [How to recognize success or rejection] |
 
-## Данные и обработчики
+## Data and handlers
 
-| Данные | Источник истины и время жизни | Потребитель | Контракт чтения / изменения | Реализация |
+| Data | Source of truth and lifetime | Consumer | Contract for reading or changing the data | Implementation |
 |---|---|---|---|---|
-| [Предметный тип] | [Владелец] | [Кому нужны данные] | [Операция] | [Репозиторий, DAO или клиент SDK и его источник] |
+| [Domain type] | [Owner] | [Who needs the data] | [Operation] | [Repository, DAO, or SDK client and its data source] |
 
-| Внутренний обработчик и слой | Событие и входные данные | Решение или преобразование | Результат / эффект |
+| Internal handler and layer | Triggering event and input | Decision or transformation | Result or side effect |
 |---|---|---|---|
-| [Компонент] | [Триггер] | [Правило] | [Изменение состояния или команда] |
+| [Component] | [Trigger] | [Rule] | [State change or command] |
 
-## Модули и контракты
+<a name="модули-и-контракты"></a>
 
-| Модуль или пакет и статус | Слои и ответственность | Публичные типы | Кто использует | Зачем нужна граница |
+## Modules and contracts
+
+| Module or package and status | Layers and responsibilities | Public types | Consumers | Rationale for the boundary |
 |---|---|---|---|---|
-| [Путь] | [Presentation, entity/domain, data или композиция] | [Типы] | [Модули] | [Причина] |
+| [Path] | [Presentation, entity/domain, data, or composition] | [Types] | [Modules] | [Reason] |
 
-## Точки входа и композиция
+## Entry points and composition
 
-| Инициатор / событие | Первый компонент | Бизнес-операция | Наблюдаемый результат |
+| Initiator or event | First app component | Business operation | Observable outcome |
 |---|---|---|---|
-| [Пользователь, ОС или клиент] | [Экран, сервис, контроллер или обработчик события] | [Обработчик] | [Исход] |
+| [User, OS, or client] | [Screen, service, controller, or event handler] | [Handler] | [Outcome] |
 
-**Сборка объектов.** [Кто владеет сценарием и временем жизни его зависимостей? Где выбранные реализации передаются потребителям?]
+**Object composition.** [Which component owns this flow and manages the lifetimes of its dependencies? Where does each consumer receive the selected implementation?]
 
-**Ответственность точки входа.** [Какое изменение требует правки кода оболочки? Какой модуль отвечает за смену транспорта или хранилища при прежнем контракте?]
+**Entry point responsibility.** [What change would require editing the app shell? Which module owns a change to the transport or storage implementation if the contract stays the same?]
 
-**Проверка прямых рёбер.** [Для каждого исходящего ребра оболочки и точки композиции назови место использования и импортируемый тип. Укажи отдельно, какая фича или внешний клиент потребляет результат.]
+**Direct dependency check.** [For each outgoing edge from the app shell or composition root, identify the imported type and where the code uses it. Separately, name the feature or external client that consumes the result.]
 
-| Критерий, поле экрана / ответ API | Источник факта и источник чтения | Путь чтения до источника | Кто обновляет и как потребитель видит результат |
+| Acceptance criterion and UI field or API response | Authoritative source and source used for reads | Read path to the source | Which component updates the value and how the consumer observes it |
 |---|---|---|---|
-| [Поле] | [SDK, база, кэш или память сеанса] | [Конкретные методы] | [Событие, подписка или ответ] |
+| [Field] | [SDK, database, cache, or in-memory session state] | [Specific methods] | [Event, subscription, or response] |
 
-| Инициатор и предметное изменение | Путь записи до хранилища | Момент видимости и проверяемый результат |
+| Trigger and change to domain data | Write path to the store | When readers can observe the change and what to verify |
 |---|---|---|
-| [Действие пользователя, API или внутреннее событие] | [До DAO, SDK или владельца состояния в памяти] | [Когда и что увидит читатель] |
+| [User action, API call, or internal event] | [Path to the DAO, SDK, or in-memory state holder] | [What readers observe and when] |
 
-**Обход критерия.** [Цепочка читателя, цепочка писателя, выбранные реализации портов, место сходимости и общий ключ данных.]
+**Acceptance criterion walkthrough.** [Trace the read and write paths. Identify the implementation bound to each port, where the paths meet, and the data key both paths use.]
 
-## Граф зависимостей сборки
+## Build dependency graph
 
-[Покажи вложенные кольца: сущности, сценарии и порты, представление и данные, платформа и композиция. Размести модули и их пакеты. Нанеси прямые зависимости A → B и подпиши импортируемый контракт. Укажи порт → реализация → место привязки для инвертированных вызовов.]
+[Draw concentric rings from the center outward. Place entities at the center, followed by use cases and ports, then presentation and data access, and finally platform code and the composition root. Map the modules and their packages to these rings. Label each direct dependency `A → B` with the contract `A` imports from `B`. For calls that use dependency inversion, show the relationship as port → implementation → binding site.]
 
-| Общий модуль / контракт D | Два пути из A через независимые ветви | Совместимость и привязка в этой сборке |
+| Shared module or contract `D` | Two paths from `A` through independent branches | Compatibility and binding in this build |
 |---|---|---|
-| [D или отсутствие ромба] | [A → B → D и A → C → D] | [Кто владеет типом, версия при необходимости, реализация и область жизни общего состояния] |
+| [`D` or a statement that the graph has no diamonds] | [`A → B → D` and `A → C → D`] | [Type owner, version if relevant, implementation, and scope of any shared state] |
 
-## Покрытие требований
+## Requirements coverage
 
-| Критерий / BDD-сценарий | Точка входа | Владелец правила | Где и по какому результату проверить |
+| Acceptance criterion or BDD scenario | Entry point | Rule owner | Where to verify the behavior and what to observe |
 |---|---|---|---|
-| [К…] | [Событие] | [Компонент] | [Уровень проверки, вход и ожидаемый исход] |
+| [C…] | [Event] | [Component] | [Verification level, input, and expected outcome] |
 
-**Локализация изменения.** [Какую техническую деталь можно заменить при прежнем контракте? Перечисли затронутые модули и причину каждой правки.]
+**Impact of an implementation change.** [What implementation detail can you replace while preserving the contract? List the affected modules and explain why each needs to change.]
 
-**Открытые решения.** [Вопрос из ТЗ, затронутый обработчик или контракт и часть сценария, которую уже можно проверить.]
+**Open decisions.** [Identify the open question in the requirements specification, the handler or contract it affects, and the part of the scenario you can already verify.]

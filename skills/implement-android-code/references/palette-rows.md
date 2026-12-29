@@ -1,6 +1,6 @@
-# Строки палитры в RecyclerView
+# Palette rows in a RecyclerView
 
-Учебная палитра состоит из образцов цвета и статического разделителя. Каждый тип строки описывает, какой XML использовать и как заполнить созданное представление. Адаптер делегирует привязку текущему элементу.
+The sample palette contains color swatches (`Swatch`) and a static divider (`Gap`). Each `PaletteRow` specifies an XML layout and defines how to bind the row’s data to the inflated view. The adapter delegates binding to the item at the current position.
 
 ```kotlin
 sealed interface PaletteRow {
@@ -23,7 +23,7 @@ object Gap : PaletteRow {
 }
 ```
 
-В примере тип представления совпадает с идентификатором разметки. Строки одного типа должны поддерживать одинаковый способ создания holder.
+Here, `getItemViewType` returns the layout resource ID. Rows with the same view type must be compatible with the same `ViewHolder` creation logic.
 
 ```kotlin
 class PaletteAdapter(private val rows: List<PaletteRow>) :
@@ -45,6 +45,6 @@ class PaletteAdapter(private val rows: List<PaletteRow>) :
 }
 ```
 
-Привяжи к одному holder сначала выбранный образец «Охра», затем обычный «Индиго». Должны смениться и подпись, и выделение. Условие, которое устанавливает только положительное значение `isSelected`, оставило бы след предыдущей строки.
+Bind a selected “Ochre” swatch to a holder, then bind an unselected “Indigo” swatch to the same holder. Verify both the label and the selection highlight. If `bind` only sets `isSelected` when the new value is `true`, Indigo inherits Ochre’s highlight.
 
-Вставь между образцами `Gap` и проверь типы в трёх позициях. У разделителя собственная разметка, поэтому он не получает holder образца. В этом варианте список постоянный. Если данные меняются, проверь ещё привязку после перестановки и сброс обработчиков, если они появились.
+Insert a `Gap` between the swatches and check `getItemViewType` at all three positions. The divider has its own layout, so `RecyclerView` cannot give it a holder inflated for a swatch. This adapter uses a fixed list. For a list that changes, also verify rebinding after reordering and check that any listeners you add are cleared when the holder is reused.

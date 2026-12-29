@@ -1,81 +1,83 @@
 ---
 name: design-product-ux
-description: Применяй при проектировании, реализации и ревью поведения экранов мобильного приложения. Помогает выбрать обратную связь на действие, спроектировать постепенную загрузку и скелетоны, сохранить контекст при обновлении, разобраться с повторными нажатиями, недоступными кнопками и проверкой форм.
+description: Design, implement, or review mobile UI behavior. Use this skill to choose feedback for user actions, load content progressively, design skeletons, preserve context during refreshes, handle repeated taps, decide when to disable controls, and validate forms.
 ---
 
-# Как сохранить ход работы пользователя
+# How to keep users moving through a task
 
-При прямом запросе к плагину сначала в роли PO [вызови Grill Me](../implement-android-code/references/grill-me.md). Если интервью по задаче уже провёл PO, используй его запись.
+If the user invokes the plugin directly, act as the Product Owner (PO) and [run Grill Me](../implement-android-code/references/grill-me.md) first. If the PO has already conducted the interview for this task, use the existing interview record.
 
-В роли команды исследований и дизайна свяжи каждое существенное действие с критерием и BDD-примером, если они уже есть. Отделяй наблюдения от гипотез. Если одинаковое состояние экрана возможно после разных исходов, проверь, какое различие важно человеку и какой факт должен получить интерфейс для правильного отклика.
+As the research and design team, map each significant user action to its acceptance criterion and BDD scenario, if available. Separate observations from hypotheses. If different outcomes produce the same UI state, identify which distinction matters to the user and what information the UI needs to respond appropriately.
 
-В составе плагина следуй [правилам управления субагентами](../implement-android-code/references/agent-team.md). При делегировании верни непосредственному руководителю наблюдаемый результат и способ проверки.
+When using this skill as part of the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). For delegated work, tell your direct manager what the observable outcome is and how to verify it.
 
-При проверке первого впечатления от интерактивного демо используй [«Воронку»](../implement-android-code/references/agent-team.md#воронка). PM даёт демо отдельному агенту без описания замысла и шагов. Только после его самостоятельной попытки сопоставь наблюдения с ожидаемым путём. Отделяй отзыв агента от исследования с реальными пользователями.
+Use the [Funnel usability check](../implement-android-code/references/agent-team.md#funnel) to assess a first encounter with an interactive demo. The PM gives a new agent access to the demo without explaining its purpose or suggesting steps. Wait until the agent has tried it unaided before comparing the observed behavior with the intended user journey. Report agent feedback separately from research with real users.
 
-В согласованном сценарии самостоятельно выбери компоновку, подписи и визуальную обратную связь. Если решение добавляет шаг, вводит ограничение, меняет последствия действия или противоречит ТЗ, покажи на одном входе два исхода и рекомендацию. В команде сразу передай вопрос через руководителя [к PO](../implement-android-code/references/agent-team.md#границы-решений), при самостоятельной работе — пользователю. Продолжай независимую часть. После решения укажи PM затронутые сценарии для передачи аналитику и остальным исполнителям.
+Within the agreed user journey, choose the layout, labels, and visual feedback yourself. If a design adds a step or restriction, changes the consequences of an action, or conflicts with the requirements specification, compare two outcomes for the same input and recommend one. On a team, route the question [to the PO](../implement-android-code/references/agent-team.md#decision-boundaries) through your manager immediately. When working independently, ask the user directly. Continue any work that does not depend on the answer. Once the question is settled, tell the PM which scenarios are affected so they can pass that information on to the analyst and other contributors.
 
-Начни с задачи человека. По описанию, макету или коду проследи один сценарий при медленном ответе. Что человек увидит сразу после действия? Что сможет сделать, пока ждёт? Что останется на экране при сбое?
+Start with the user’s goal. Trace one scenario through the description, mockup, or code and assume the operation is slow. What does the user see immediately after taking action? What can they do while they wait? What remains on screen if the operation fails?
 
-Дай понятный отклик на каждое действие. Показывай независимые части экрана по мере готовности. При обновлении сохраняй полезное содержимое и место, на котором остановился пользователь. Прежде чем добавить индикатор или отключить кнопку, определи, какая часть сценария действительно требует ожидания и можно ли в это время продолжать работу.
+Give clear feedback for every action. Display independent parts of the screen as soon as each is ready. During a refresh, keep usable content visible and preserve the user’s place. Before adding a progress indicator or disabling a control, identify which step must wait and what the user can still do.
 
-При ревью укажи, где человек теряет время, данные или возможность действовать. Предложи изменение и опиши, как его проверить. Если запрошен только разбор, оставь код без изменений. При реализации учитывай требования и принятые в проекте способы взаимодействия. Примеры ниже применяй к затронутому сценарию.
+In a review, pinpoint where users lose time, lose data, or get stuck. Suggest a change and explain how to test it. If the user asked only for an assessment, leave the code unchanged. When implementing a change, follow the requirements and the project’s established interaction patterns. Apply the examples below to the specific flow you are changing.
 
-## Что можно показать сразу
+<a name="что-можно-показать-сразу"></a>
 
-Найди первый полезный шаг и определи, каких данных для него достаточно. Если контакт можно выбрать по имени и номеру, открой поиск и выбор до загрузки фотографий. Обновляй аватар по идентификатору контакта, чтобы после сортировки изображение не оказалось в соседней строке. Если ткань можно выбрать по артикулу, покажи каталог сразу после получения названий и артикулов. Дай искать и выбирать ткань, пока загружаются образцы цвета.
+## What can the UI show immediately?
 
-Проследи путь данных до экрана. Если модель экрана отдаёт список только после загрузки всех образцов, скелетон не ускорит выбор ткани. Отдавай готовые строки сразу и обновляй изображение в нужной строке. Данные, которые имеют смысл только вместе, например цену и валюту одного предложения, показывай согласованно.
+Identify the first action that moves the user toward their goal and the minimum data it requires. If a name and phone number are enough to identify a contact, enable search and selection while photos load. Match each incoming photo to its contact ID so sorting the list cannot update the wrong row. If users choose fabrics by SKU, show the catalog as soon as the names and SKUs arrive. Let users search and select a fabric while the swatches load.
 
-При заметном ожидании покажи скелетон на месте недостающего блока, если его структура известна. Повтори расположение и размеры основных элементов. Заранее выдели место под изображение, чтобы оно не сдвинуло строку под пальцем. Если доступна миниатюра, покажи её до загрузки оригинала. Заменяй каждую заглушку, как только готово её содержимое.
+Trace the data from its source to the UI. A skeleton cannot speed up selection if the UI state holder waits for every swatch before emitting the list. Show usable rows immediately, then update each swatch in its own row as it arrives. When values make sense only together, display them as a consistent group. For example, the price and currency on screen must refer to the same offer.
 
-## Что сохранить при обновлении
+When the delay is noticeable and the layout is known, show a skeleton that matches the position and dimensions of the missing elements. Reserve space for each image so the row stays under the user’s finger as it loads. If a thumbnail is available, show it while the full image loads. Replace each placeholder as soon as its content is ready.
 
-- **Обновляется тот же список.** Оставь на экране пригодные данные. Если сверху добавилось несколько строк, удержи в поле зрения тот же объект. Сохранение прежнего индекса может перенести человека к другой записи. Сохрани выбор, фокус и незавершённый ввод.
-- **Загружается следующая страница.** Дай читать и открывать уже полученные строки. Если запрос завершился ошибкой, предложи повторить его в конце списка без перезагрузки предыдущих страниц.
-- **Изменился контекст.** После смены фильтра не позволяй запоздалому ответу подменить новую выдачу. При смене аккаунта сразу убери данные прежнего.
-- **Недоступна часть данных.** Убери скелетон из затронутого блока. Если не загрузился аватар, можно оставить инициалы. Если без блока нельзя продолжить, объясни причину и предложи повторить загрузку на месте.
-- **Поиск завершился без совпадений.** Предложи изменить запрос или сбросить фильтры.
+## What to preserve during a refresh
 
-## Что означает нажатие
+- **Refreshing the same list.** Keep usable data visible. If new rows appear at the top, keep the same item in view. Restoring a scroll position by index alone can take the user to a different item. Preserve selection, focus, and unfinished input.
+- **Loading the next page.** Let users read and open items already loaded. If the request fails, offer a retry at the end of the list without reloading earlier pages.
+- **Changing context.** When a filter changes, prevent a late response for the old filter from overwriting the new results. When the user switches accounts, remove the previous account’s data from the screen immediately.
+- **Some data is unavailable.** Remove the skeleton from the affected section. If a photo fails to load, the contact’s initials may suffice. If the missing data blocks the next step, explain why and let the user retry in place.
+- **No search results.** Suggest changing the query or clearing the filters.
 
-Дай отклик сразу. Изменившийся переключатель, появившаяся строка или переход на следующий шаг уже сообщают о результате. Не дублируй очевидный результат сообщением. Если результат отложен, покажи рядом с объектом, что действие принято. Одного эффекта касания для этого мало. Сделай изменение доступным для экранного диктора.
+## What does a tap mean?
 
-Различай принятие команды и подтверждение результата. Сообщение может сразу появиться в переписке со статусом «Отправляется». Статус «Доставлено» требует подтверждения доставки. При сбое оставь текст и предложи «Повторить», если повтор безопасен.
+Respond immediately. A switch changing state, a new row appearing, or a transition to the next step can make the outcome clear on its own. Avoid repeating that information in a message. If the operation takes time, indicate next to the affected item that the app accepted the action. A touch ripple alone cannot convey that. Expose the change to screen readers.
 
-Если показываешь изменение до ответа сервера, заранее определи, что произойдёт при отказе. Например, если добавить товар в избранное не удалось, объясни это рядом с товаром и верни прежнее состояние отметки. Перед откатом проверь, что ответ относится к последнему выбору пользователя.
+Distinguish an accepted command from a confirmed outcome. A message can appear immediately in a conversation with the status “Sending”. Show “Delivered” only after receiving confirmation of delivery. If sending fails, keep the text and offer “Retry” when it is safe to send again.
 
-## Можно ли нажать ещё раз
+If you display a change before the server responds, decide in advance how to handle a failure. For example, if adding a product to favorites fails, explain the failure next to the product and restore the previous state of its favorite indicator. Before rolling back, verify that the response still corresponds to the user’s latest choice.
 
-Определи смысл второго нажатия до выбора поведения кнопки.
+## Can the user tap again?
 
-- **Повтор той же команды.** Если повтор создаст дубликат заявки, исключи второй запрос у владельца операции. Покажи, что заявка уже отправляется. Остальные действия оставь доступными, если они не мешают отправке.
-- **Новое намерение.** Например, если в корзине один товар, после двух нажатий «+» их должно быть три. Сохрани обе прибавки, даже если первый запрос ещё выполняется. Проверь, что поздний ответ не затрёт последний выбор.
+Decide what a second tap means before choosing how the button should behave.
 
-## Как помочь закончить форму
+- **Repeating the same command.** If repeating the command would create a duplicate submission, suppress the second request in the component that owns the operation. Show that submission is in progress. Keep all other actions available unless they interfere with submission.
+- **Expressing a new intent.** For example, if the quantity of an item in the cart starts at one, tapping “+” twice must bring it to three. Apply both increments even if the first request is still in flight. Check that a late response cannot overwrite the user’s latest choice.
 
-Если нажатие поможет исправить ввод, оставь кнопку активной. По нажатию переведи пользователя к первому полю с ошибкой и объясни рядом с ним, что исправить. Сохрани остальные значения. Не оформляй доступную кнопку как отключённую.
+## How to help users complete a form
 
-Если действие действительно недоступно, объясни условие рядом с кнопкой, например «Выберите адрес для расчёта доставки». Ограничь только зависимое действие. Если вариант неприменим и пользователю незачем о нём знать, скрой его.
+Keep a button enabled if tapping it can help users correct an error. On tap, take them to the first invalid field and explain next to the field what they need to correct. Preserve all other values. Make sure the button looks enabled.
 
-Используй подходящее автозаполнение и безопасные значения по умолчанию. В мастере с известным числом шагов покажи текущее положение, например «Шаг 2 из 3». Если предусмотрено автосохранение, связывай подтверждение с версией черновика. Пока пользователь редактирует следующую версию, ответ на предыдущую не даёт оснований писать «Все изменения сохранены».
+If an action is unavailable, state the prerequisite beside the button, for example “Choose an address to calculate shipping.” Disable only the action that depends on the missing prerequisite. Hide an option if it does not apply and users have no reason to know about it.
 
-## Когда ждать действительно нужно
+Use appropriate autofill and safe defaults. In a multistep form with a known number of steps, show the user’s position, such as “Step 2 of 3”. For autosave, match each acknowledgment to the draft revision it confirms. If the user has made another edit, an acknowledgment for the previous revision must not trigger “All changes saved”.
 
-Определи, какую часть работы можно выполнить заранее. Например, пока человек вводит подпись к фотографии, можно подготовить локальное превью. Если отправка требует подтверждения, дождись его. Разреши перейти к следующему шагу, как только готовы необходимые для него данные. Если задача может безопасно продолжиться в фоне, позволь уйти с экрана и вернуться к результату.
+## When do users really need to wait?
 
-Сам по себе флаг `isLoading` не требует спиннера, блокировки экрана или `enabled = false`. Если ожидание неизбежно, подскажи, чего ждём и можно ли уйти.
+Look for work you can do in advance. For example, you can prepare a local preview while the user types a photo caption. If sending requires confirmation, wait for it. Let users move to the next step as soon as the data it depends on is ready. If a task can safely continue in the background, let them leave the screen and return to the result.
 
-- При быстром ответе сразу покажи результат без вспышки индикатора. Не задерживай его ради завершения анимации.
-- Для измеримой работы покажи реальный объём, например «Загружено 3 из 8 файлов». Оценку времени давай при надёжном прогнозе.
-- При неизвестной длительности назови текущий этап. Если нужен индикатор, покажи его только в занятой части экрана. Убедись, что при ошибке пользователь увидит доступный следующий шаг.
+The `isLoading` flag alone does not require a spinner, a blocked screen, or `enabled = false`. When users have to wait, tell them what they are waiting for and whether they can leave the screen.
 
-## Что проверить на Android
+- For a fast response, show the result immediately without flashing an indicator. Never delay the result just to finish an animation.
+- For measurable work, show actual progress, such as “3 of 8 files uploaded”. Give a time estimate only when the prediction is reliable.
+- When the duration is unknown, name the current stage. If you need a progress indicator, show it only in the part of the screen that is waiting. On failure, give the user a clear way to proceed.
 
-- **Структура Compose-кода.** Не объявляй локальные функции в `@Composable` и его слотах. Вынеси части экрана на уровень файла, передай данные и действия явно. Короткие лямбды событий и вложенные вызовы компонентов допустимы.
-- **Запуск.** Готовь первый экран, пока видна [заставка](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate). Отдели короткую локальную проверку, определяющую стартовый экран, от сетевой загрузки. Убери заставку, как только можно безопасно показать интерфейс. Не удерживай её до ответа сети или окончания декоративной анимации. При оптимизации измерь [время до первого кадра и до готовности экрана](https://developer.android.com/topic/performance/issues/launch-time) на целевом устройстве.
-- **Скелетон в Compose.** Если анимируется только цвет, читай его в [фазе отрисовки](https://developer.android.com/develop/ui/compose/performance/bestpractices), например в `Modifier.drawBehind { drawRect(color.value) }`, где `color` имеет тип `State<Color>`. Чтение `color.value` при построении `Modifier.background(...)` подписывает композицию на смену цвета. Проверь, что после появления содержимого анимация остановилась.
+## What to check on Android
 
-## Как проверить решение
+- **Compose code structure.** Do not declare local functions inside a `@Composable` function or any of its slot lambdas. Define the screen’s components at file scope and pass data and actions explicitly. Short event lambdas and nested calls to UI components are allowed.
+- **Startup.** Prepare the first screen while the [splash screen](https://developer.android.com/develop/ui/views/launch/splash-screen/migrate) is visible. Separate the brief local check that selects the start destination from network requests. Dismiss the splash screen as soon as the UI can safely appear. Do not hold it open for a network response or a decorative animation. When optimizing startup, measure [time to initial display (TTID) and time to full display (TTFD)](https://developer.android.com/topic/performance/issues/launch-time) on the target device.
+- **Skeletons in Compose.** If only the color animates, read the animated value during the [drawing phase](https://developer.android.com/develop/ui/compose/performance/bestpractices). For example, use `Modifier.drawBehind { drawRect(color.value) }` where `color` is a `State<Color>`. Reading `color.value` while constructing `Modifier.background(...)` during composition causes color updates to invalidate that composition scope. Verify that the animation stops when the content appears.
 
-Для изменённого действия сравни быстрый ответ, заметную задержку и сбой. Проверь, что отклик появляется вовремя, независимые действия остаются доступны, а после ошибки можно продолжить с сохранённым вводом. Если запросы могут пересекаться, воспроизведи обратный порядок ответов и проверь последнее намерение пользователя. Отделяй наблюдаемое поведение от предположений по макету или коду.
+## How to verify the solution
+
+Exercise the changed action with a fast response, a noticeable delay, and a failure. Verify that feedback appears promptly, independent actions remain available, and users can recover from an error without losing input. If requests can overlap, deliver the responses in reverse order and check that the UI still reflects the user’s latest intent. Report observed behavior separately from assumptions based on the mockup or source code.

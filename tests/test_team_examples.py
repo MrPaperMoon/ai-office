@@ -25,20 +25,20 @@ class ExampleTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.home = self.root / "Мой профиль #1"
+        self.home = self.root / "My profile – #1"
         self.home.mkdir()
         self.library = Library(self.home)
         self.team = Team(self.root)
         self.team.directory.mkdir()
         self.file = self.team.directory / "team.md"
-        self.example = {"title": "Сохранить фильтр при возврате", "approach": "Обновить только данные.",
-                        "check": "Вернуться к списку. Выбор сохраняется.", "snippet": "state.copy(items = newItems)"}
-        self.data = {"project": "Закрытый проект", "tasks": [{"id": "T-1", "title": "Список", "state": "done"}],
-                     "agents": [{"name": "Альфа", "role": "Android", "task": "T-1", "path": "/root/a"},
-                                {"name": "Бета", "role": "Android", "task": "T-1", "path": "/root/b",
+        self.example = {"title": "Keep the filter on return", "approach": "Refresh only the data.",
+                        "check": "Return to the list. The filter stays selected.", "snippet": "state.copy(items = newItems)"}
+        self.data = {"project": "Private project", "tasks": [{"id": "T-1", "title": "List", "state": "done"}],
+                     "agents": [{"name": "Alpha", "role": "Android", "task": "T-1", "path": "/root/a"},
+                                {"name": "Beta", "role": "Android", "task": "T-1", "path": "/root/b",
                                  "example": self.example}]}
         self.publish()
-        self.request = dict(self.example, contribution=self.agents()[1]["contribution"], note="Только для меня")
+        self.request = dict(self.example, contribution=self.agents()[1]["contribution"], note="Just for me")
 
     def publish(self):
         self.file.write_text("```team-dashboard\n" + json.dumps(self.data) + "\n```", "utf-8")
@@ -46,31 +46,45 @@ class ExampleTests(unittest.TestCase):
     def agents(self):
         return contributions(self.team, self.team.read())["agents"]
 
-    def find(self, keywords):
+    def find(self, keywords, home=None):
+        home = home or self.home
         result = subprocess.run(
             [sys.executable, "-B", str(SKILL / "scripts" / "team_dashboard.py"), "--examples", keywords],
-            env=dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home)), check=True,
-            cwd=self.home, encoding="utf-8", capture_output=True)
+            env=dict(os.environ, HOME=str(home), USERPROFILE=str(home)), check=True,
+            cwd=home, encoding="utf-8", capture_output=True)
         return json.loads(result.stdout)
 
     def test_only_explicit_praise_writes_and_never_touches_po_files(self):
         before = self.file.read_bytes()
         self.assertEqual([], self.library.entries())
-        self.assertEqual([], self.find("фильтр"))
+        self.assertEqual([], self.find("filter"))
         self.library.remove({"id": "absent"})
         self.assertFalse(self.library.path.parent.exists())
-        row = self.library.praise(self.team, dict(self.request, agent="Подмена", source="T-1"))
-        self.assertEqual(("Бета", "Android"), (row["agent"], row["role"]))
+        row = self.library.praise(self.team, dict(self.request, agent="Impostor", source="T-1"))
+        self.assertEqual(("Beta", "Android"), (row["agent"], row["role"]))
         self.assertEqual([{"source": row["source"], "id": row["id"]}], self.library.awards())
         self.assertEqual([row], Library(self.home).entries())
-        self.assertEqual([self.example], self.find("ФИЛЬТРА возврат"))
-        self.assertEqual([], self.find("Бета Закрытый Android меня"))
+        self.assertEqual([self.example], self.find("FILTERS returning"))
+        self.assertEqual([], self.find("Beta Private Android me"))
         self.assertEqual(before, self.file.read_bytes())
         self.assertFalse(self.team.database.exists())
 
+    def test_search_uses_inflected_terms_in_both_languages(self):
+        russian = {"title": "Сохранить фильтр при возврате", "approach": "Обновить только данные.",
+                   "check": "Вернуться к списку. Выбор сохраняется.", "snippet": self.example["snippet"]}
+        for profile, entry, keyword in (
+            ("My profile #1", self.example, "FILTERS"),
+            ("Мой профиль #1", russian, "ФИЛЬТРА"),
+        ):
+            with self.subTest(profile=profile):
+                home = self.root / profile
+                home.mkdir()
+                Library(home).praise(self.team, dict(self.request, **entry))
+                self.assertEqual([entry], self.find(keyword, home))
+
     def test_same_task_in_another_project_can_reuse_example_without_inheriting_medal(self):
         row = self.library.praise(self.team, self.request)
-        other = self.root / "Проект 2"
+        other = self.root / "Project 2"
         other.mkdir()
         team = Team(other)
         team.directory.mkdir()
@@ -88,7 +102,7 @@ class ExampleTests(unittest.TestCase):
         self.publish()
         saved = self.library.praise(self.team, self.request)
         self.assertEqual(self.agents()[0]["source"], saved["source"])
-        self.data["agents"][0]["name"] = "Гамма"
+        self.data["agents"][0]["name"] = "Gamma"
         self.publish()
         self.assertNotEqual(self.agents()[0]["source"], saved["source"])
         with self.assertRaises(Conflict):
@@ -101,18 +115,18 @@ class ExampleTests(unittest.TestCase):
 
     def test_stale_draft_is_rejected_even_during_save(self):
         before = self.team.snapshot()
-        self.example["approach"] = "Новое решение."
+        self.example["approach"] = "New approach."
         self.publish()
         with patch.object(self.team, "snapshot", side_effect=[before, self.team.snapshot()]):
             with self.assertRaises(Conflict):
                 self.library.praise(self.team, self.request)
         self.assertEqual([], self.library.entries())
-        self.file.write_text("T-1 · Список · Проверка\n/root/a · Сделано", "utf-8")
+        self.file.write_text("T-1 · List · Verification\n/root/a · Done", "utf-8")
         with self.assertRaises(Conflict):
             self.library.praise(self.team, self.request)
 
     def test_unprepared_assignment_requires_a_reviewed_example(self):
-        self.data["agents"][0]["example"] = {"check": "Черновик"}
+        self.data["agents"][0]["example"] = {"check": "Draft"}
         self.publish()
         self.assertNotIn("example", self.agents()[0])
         version = self.agents()[0]["contribution"]
@@ -125,7 +139,7 @@ class ExampleTests(unittest.TestCase):
                     self.library.praise(self.team, dict(request, contribution=version))
         self.assertFalse(self.library.path.exists())
         saved = self.library.praise(self.team, dict(self.example, contribution=version))
-        self.assertEqual("Альфа", saved["agent"])
+        self.assertEqual("Alpha", saved["agent"])
 
     def test_simultaneous_praise_is_idempotent_and_stale_removal_is_safe(self):
         with ThreadPoolExecutor(2) as pool:
@@ -133,10 +147,10 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(rows[0], rows[1])
         self.assertEqual([rows[0]], self.library.entries())
         with self.assertRaises(Conflict):
-            self.library.praise(self.team, dict(self.request, note="Другая заметка"))
+            self.library.praise(self.team, dict(self.request, note="Another note"))
         delete = {"id": rows[0]["id"]}
         self.library.remove(delete)
-        self.assertEqual([], self.library.search("фильтр"))
+        self.assertEqual([], self.library.search("filter"))
         new = self.library.praise(self.team, self.request)
         self.library.remove(delete)
         self.assertEqual([new], self.library.entries())
@@ -146,14 +160,14 @@ class ExampleTests(unittest.TestCase):
         for i in range(4):
             self.data["agents"][0]["path"] = f"/root/extra-{i}"
             self.publish()
-            request = dict(self.example, title=f"Список {i}", approach="Применить фильтр.",
+            request = dict(self.example, title=f"List {i}", approach="Apply the filter.",
                            contribution=self.agents()[0]["contribution"])
             self.library.praise(self.team, request)
-        results = self.library.search("фильтр возврат")
+        results = self.library.search("filter return")
         self.assertEqual(3, len(results))
         self.assertEqual(self.example, results[0])
-        self.assertEqual([], self.library.search("таймер"))
-        self.assertEqual([], self.library.search("как при этом"))
+        self.assertEqual([], self.library.search("timer"))
+        self.assertEqual([], self.library.search("how to"))
         self.assertEqual([], self.library.search(" "))
 
     def test_library_never_follows_a_hard_link_to_a_project_file(self):
@@ -184,10 +198,10 @@ class ExampleTests(unittest.TestCase):
         (self.root / refs).mkdir(parents=True)
         index = (SKILL / "references" / "examples.md").read_text("utf-8")
         (self.root / refs / "examples.md").write_bytes(index.encode())
-        copy = dict(original, title="Проверка [a|b] <b>", check="0 | 1", snippet="```\nx\n```")
+        copy = dict(original, title="Check [a|b] <b>", check="0 | 1", snippet="```\nx\n```")
         file = prepare_patch(copy, index)
         self.assertRegex(file["name"], r"^example-[0-9a-f]{12}\.patch$")
-        for private in ["Бета", "Android", "Только для меня", "Закрытый проект", "T-1",
+        for private in ["Beta", "Android", "Just for me", "Private project", "T-1",
                         original["source"], original["id"], original["title"]]:
             self.assertNotIn(private, file["patch"])
         for flags in [["--check"], []]:

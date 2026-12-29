@@ -1,10 +1,10 @@
-# Клиент для расчёта миниатюры
+# A client for generating thumbnails
 
-Учебный SDK собирает миниатюру по номеру эскиза. Первый вызов может вернуть «Занято». В этом примере разрешён один повтор через короткую паузу. При выборе другого эскиза прежнюю операцию отменяют.
+In this example, the SDK renders a thumbnail for a given sketch number. If the first call returns `Busy`, the app may retry once after a short delay. Selecting another sketch cancels the previous request.
 
-## Граница SDK
+## The SDK boundary
 
-SDK принимает один обработчик результата на вызов и возвращает дескриптор отмены. Значение `Ready` содержит готовую миниатюру, `Busy` означает временную занятость, `Invalid` — ошибку входа. Условимся, что отмена потокобезопасна, а SDK освобождает обработчик при завершении или отмене.
+Each SDK call takes a single result callback and returns a cancellation handle. `Ready` carries the thumbnail, `Busy` indicates that the SDK is temporarily busy, and `Invalid` signals an input error. Assume that cancellation is thread-safe and that the SDK releases the callback when the call completes or is canceled.
 
 ```kotlin
 suspend fun PreviewClient.render(sketch: Int): Reply =
@@ -14,9 +14,9 @@ suspend fun PreviewClient.render(sketch: Int): Reply =
     }
 ```
 
-Здесь используется `kotlin.coroutines.resume`. Единственный вызов обработчика гарантирует контракт SDK. Если реальный SDK сообщает ещё и прогресс, для нескольких событий нужен другой контракт.
+This example uses `kotlin.coroutines.resume`. The SDK invokes the callback once on completion and at most once overall. If cancellation takes effect before the SDK delivers a result, the callback may never run. If the SDK also reports progress, use an API that can deliver multiple events.
 
-## Кто отвечает за повтор
+## Who handles retries?
 
 ```kotlin
 suspend fun loadPreview(
@@ -31,16 +31,16 @@ suspend fun loadPreview(
 }
 ```
 
-Клиент переводит вызов SDK в приостанавливаемую функцию. Операция загрузки решает, когда повторить вызов. В рабочем коде `pause` вызывает отменяемую задержку. В отладочной сборке паузу можно продлить вручную. Владелец экрана отменяет предыдущую работу при смене выбора и принимает результат только для текущего запроса.
+`PreviewClient.render` wraps a single SDK call in a suspending function. The loading operation decides when to retry the call. In production, `pause` uses a cancellable delay. In a debug build, you can extend the delay manually. When the selection changes, the screen’s state owner cancels the previous job and accepts only results for the current request.
 
-## Проверка с подставным клиентом
+## Verification with a fake client
 
-| Ответы или событие | Вызовы SDK | Результат |
+| SDK replies or event | SDK calls | Result |
 | --- | --- | --- |
-| Готово сразу | 1 | Миниатюра без ожидания |
-| Неверный эскиз | 1 | Ошибка без повтора |
-| Занято, затем готово | 2 | Миниатюра после одной паузы |
-| Занято дважды | 2 | Занято, дальнейших попыток нет |
-| Смена выбора на паузе | 1 для прежнего эскиза | Повтор для прежнего эскиза отменён |
+| `Ready` on the first call | 1 | Show the thumbnail immediately |
+| `Invalid` | 1 | Report an input error without retrying |
+| `Busy`, then `Ready` | 2 | Show the thumbnail after one delay |
+| `Busy` on both calls | 2 | Return the second `Busy` response and stop |
+| User selects another sketch during the delay | 1 for the original sketch | Cancel the pending retry for the original sketch |
 
-Отдельно останови работу во время первого вызова и проверь отмену через дескриптор. При подмене всей функции `render` видна только политика повторов. Связь с SDK проверь в работающем клиенте.
+Separately, cancel the operation during the first call and verify that the client uses the cancellation handle. Replacing the whole `render` function with a fake lets you observe only the retry policy. Check the SDK integration in the working client.

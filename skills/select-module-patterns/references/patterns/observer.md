@@ -1,27 +1,27 @@
-# Observer — Наблюдатель
+# Observer
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Издатель поддерживает подписки и сообщает зарегистрированным получателям об изменении. Набор получателей определяется при подключении.
+A publisher maintains subscriptions and notifies registered observers of changes. The set of recipients is determined when observers subscribe.
 
-**Участники.** Сеанс плеера вызывает обработчики экрана и панели при одном изменении названия.
+**Participants.** A single title change causes the playback session to invoke the handlers for both the screen and the system panel.
 
-Плеер сообщает подписчикам, что у выпуска изменилось название. Он хранит подписчиков через один контракт.
+The player notifies subscribers when an episode’s title changes. It keeps references to subscribers through a common contract.
 
-**Выигрыш.** Экран и системная панель подключаются независимо, издателю достаточно передать одно событие.
+**Benefit.** The screen and system panel can subscribe independently. The publisher only needs to emit one event.
 
-**Цена.** Регистрацию нужно связать со временем жизни подписчика. Порядок уведомлений и поток исполнения важны для согласованности UI.
+**Cost.** Tie each registration to the subscriber’s lifetime. Notification order and the thread on which callbacks run affect UI consistency.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 publisher.subscribe(screen.render)
 publisher.subscribe(panel.render)
-publisher.emit("item3") вызывает обе подписки
-print число обновлённых компонентов
+publisher.emit("item3") notifies both subscribers
+print the number of updated components
 ```
 
-Ожидаемый вывод примеров — `2`.
+The expected output for each example is `2`.
 
 ## Java
 
