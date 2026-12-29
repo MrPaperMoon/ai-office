@@ -45,8 +45,10 @@ const botArt = {
   fix:["M3 4h3v2h3v2h6V6h3V4h3v13h-2v3H5v-3H3Z","M6 11h3v3H6zm9 0h3v3h-3Zm-5 4h4v2h-4Z"]
 };
 
+const avatarNames = Object.keys(botArt);
+
 export function avatar(index) {
-  const name = Object.keys(botArt)[index % 7];
+  const name = avatarNames[index % avatarNames.length];
   const art = botArt[name];
   const color = ["iris", "sea", "berry", "sky", "amber", "sage", "cyan"][index % 7];
   return `<span class="agent ${color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"

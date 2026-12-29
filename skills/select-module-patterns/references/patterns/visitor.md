@@ -1,28 +1,28 @@
-# Visitor — Посетитель
+# Visitor
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Каждый тип элемента передаёт себя подходящему методу посетителя. Так выбор операции учитывает и конкретный элемент, и подключённого посетителя.
+Each element passes itself to the visitor method for its type. The choice of operation therefore depends on both the concrete element and the visitor.
 
-**Участники.** Текстовая и числовая ячейки реализуют accept. Посетитель Preview форматирует обе разновидности.
+**Participants.** Text and numeric cells implement `accept`. The `Preview` visitor formats both types of cells.
 
-Редактор документа содержит текстовые и числовые ячейки. Каждая ячейка принимает посетителя и вызывает его операцию для своего конкретного типа.
+A document editor contains text and numeric cells. Each cell accepts a visitor and calls the visitor’s operation for that cell type.
 
-**Выигрыш.** Новую операцию над известными типами можно добавить отдельным посетителем. Код форматирования собран по назначению.
+**Benefit.** You can add an operation on existing element types by defining a new visitor. This keeps formatting logic for each purpose together.
 
-**Цена.** Добавление нового типа ячейки меняет контракт посетителя и все реализации. Нужен доступ к данным элементов.
+**Cost.** Adding a cell type requires extending the visitor contract and updating every implementation. Visitors also need access to the cell data their operations use.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Text.accept(visitor) = visitor.text(this)
 Number.accept(visitor) = visitor.number(this)
 Preview.text(cell) = cell.value
-Preview.number(cell) = строка(cell.value)
+Preview.number(cell) = string(cell.value)
 print Text("A").accept(Preview), Number(2).accept(Preview)
 ```
 
-Ожидаемый вывод примеров — `A 2`.
+The expected output for each example is `A 2`.
 
 ## Java
 

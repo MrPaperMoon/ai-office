@@ -1,15 +1,15 @@
-# Структурные паттерны
+# Structural patterns
 
-[Все группы](catalog.md)
+[All categories](catalog.md)
 
-Начни с границы между участниками. Adapter согласует интерфейсы, Facade упрощает последовательность вызовов, а Bridge разделяет две независимо меняющиеся стороны. Decorator добавляет поведение, Proxy управляет доступом. Composite подходит для дерева с общей операцией, Flyweight — для повторяющегося состояния множества объектов.
+Start with the boundary between the participants. Adapter reconciles interfaces, Facade simplifies a sequence of calls, and Bridge separates two aspects that can vary independently. Decorator adds behavior, and Proxy controls access. Composite suits a tree of objects with a common operation, and Flyweight suits state repeated across many objects.
 
-| Паттерн | Сценарий |
+| Pattern | Scenario |
 |---|---|
-| [Adapter — Адаптер](adapter.md) | Порт планировщика ожидает задержку в миллисекундах, а драйвер выдаёт целые секунды. |
-| [Bridge — Мост](bridge.md) | У уведомления меняются независимо формат (обычный или срочный) и канал доставки (экран или журнал). |
-| [Composite — Компоновщик](composite.md) | В плейлисте встречаются как отдельные записи, так и вложенные плейлисты. |
-| [Decorator — Декоратор](decorator.md) | Чтение документа получает дополнительное поведение — подсчёт обращений. |
-| [Facade — Фасад](facade.md) | Публикация клипа требует получить адрес загрузки, передать содержимое и подтвердить результат. |
-| [Flyweight — Легковес](flyweight.md) | Для множества маркеров карты координаты различны, а значок одного типа общий. |
-| [Proxy — Заместитель](proxy.md) | Каталог обложек дорог в создании. |
+| [Adapter](adapter.md) | The scheduler’s port expects a delay in milliseconds, but the driver returns whole seconds. |
+| [Bridge](bridge.md) | Notification format (regular or urgent) and delivery channel (screen or log) vary independently. |
+| [Composite](composite.md) | A playlist can contain both individual recordings and nested playlists. |
+| [Decorator](decorator.md) | A document reader gains the ability to count read operations. |
+| [Facade](facade.md) | Publishing a clip requires obtaining an upload URL, transferring the content, and confirming the upload. |
+| [Flyweight](flyweight.md) | Map markers store their own coordinates and share an icon with other markers of the same type. |
+| [Proxy](proxy.md) | A cover catalog is expensive to instantiate. |

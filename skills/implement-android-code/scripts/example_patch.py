@@ -20,12 +20,12 @@ def plain(value):
 def prepare_patch(request, index):
     example = content(request)
     title = plain(example["title"])
-    body = f"# {title}\n\n## Приём\n\n{plain(example['approach'])}\n"
+    body = f"# {title}\n\n## Approach\n\n{plain(example['approach'])}\n"
     if example["snippet"]:
         longest = max((len(s) for s in re.findall("`+", example["snippet"])), default=0)
         fence = "`" * max(3, longest + 1)
         body += f"\n{fence}\n{example['snippet']}\n{fence}\n"
-    body += f"\n## Как проверить\n\n{plain(example['check'])}\n"
+    body += f"\n## How to verify\n\n{plain(example['check'])}\n"
 
     name = "example-" + fingerprint(example)[:12]
     relative = f"examples/{name}.md"
