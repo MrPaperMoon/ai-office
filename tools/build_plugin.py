@@ -41,7 +41,7 @@ def add_licenses(plugin):
 def build(work, revision):
     archive = work / "plugin.zip"
     subprocess.run(["git", "archive", "--format=zip", "-o", archive, revision,
-                    "plugin.json", "skills"], cwd=ROOT, check=True)
+                    "plugin.json", ".agents/plugins/marketplace.json", "skills"], cwd=ROOT, check=True)
     source = work / "source"
     with ZipFile(archive) as plugin:
         plugin.extractall(source)

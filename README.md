@@ -2,7 +2,7 @@
 
 **A senior developer’s playbook for vibe coding.** Describe an idea in plain language. Seven skills guide your coding agent through product decisions, design, implementation and review. You decide what to build and can follow progress in chat or on the [local dashboard](#local-dashboard).
 
-[Get the skills on Agensi](https://www.agensi.io/skills/ai-office) · [Download the plugin](https://github.com/MrPaperMoon/ai-office/releases/latest) · [Explore all seven skills](#team-roles)
+[Get the skills on Agensi](https://www.agensi.io/skills/ai-office) · [Install in Codex](#install-in-codex) · [Explore all seven skills](#team-roles)
 
 ![The AI Office team turns a request for a party game into Invisible Ink. A pencil moves across a blank page. At zero, a hand-drawn cat appears.](docs/ai-office.png)
 
@@ -15,6 +15,22 @@ Give your coding agent this prompt.
 One possible answer is **Invisible Ink**. Draw a cat in ten seconds. You can see the tip of the pencil, but the page stays blank until every line appears at once.
 
 When should the clock start? If it starts as soon as the last player finishes, passing the phone across the table costs the next player half a turn. **Start on the first stroke.** Pass the phone around for five seconds and check that the next player still gets all ten.
+
+## Install in Codex
+
+1. Download the **Codex plugin ZIP** for your operating system from [GitHub Releases](https://github.com/MrPaperMoon/ai-office/releases/latest). Choose the plugin build with the bundled dashboard.
+2. Extract the entire ZIP into a dedicated folder you can keep. Include the hidden `.agents` folder. The plugin folder should contain `plugin.json`, `skills/` and `.agents/plugins/marketplace.json`.
+3. Open a terminal in the extracted folder containing `plugin.json`. Use [Codex CLI](https://github.com/openai/codex#quickstart) to register the local marketplace, install AI Office and check its status.
+
+   ```sh
+   codex plugin marketplace add .
+   codex plugin add modern-android-patterns@ai-office
+   codex plugin list --marketplace ai-office
+   ```
+
+4. Look for `installed, enabled` next to `modern-android-patterns@ai-office`. Start a new Codex chat in the same local profile, type `$` and choose `modern-android-patterns:define-business-requirements` to try the [Invisible Ink prompt](#try-invisible-ink).
+
+**Using v2.2.0?** That ZIP predates the bundled marketplace. Before step 3, save the [marketplace file](.agents/plugins/marketplace.json) as `.agents/plugins/marketplace.json` inside the extracted folder. Create both directories if needed.
 
 ## Start with your own idea
 
@@ -159,16 +175,17 @@ python -m pip install --only-binary=:all: -r tools/requirements-build.txt
 python tools/build_plugin.py
 ```
 
-The build writes `dist/modern-android-patterns-<platform>-<revision>.zip`. The revision is the short Git commit ID. It includes the manifest and all seven skills from `HEAD`. Before packaging, the build checks that AI Office can read the sample project with a local SQLite database. The archive includes libgit2 so the dashboard can check which files Git ignores even when the `git` command is unavailable.
+The build writes `dist/modern-android-patterns-<platform>-<revision>.zip`. The revision is the short Git commit ID. The ZIP includes both manifests and all seven skills from `HEAD`. Before packaging, the build checks that AI Office can read the sample project with a local SQLite database. The archive includes libgit2 so the dashboard can check which files Git ignores even when the `git` command is unavailable.
 
 To package the plugin source without the bundled Python runtime, use Git.
 
 ```sh
-git archive --format=zip --output=modern-android-patterns.zip HEAD plugin.json skills
+git archive --format=zip --output=modern-android-patterns.zip HEAD plugin.json .agents/plugins/marketplace.json skills
 ```
 
-This archive includes the [manifest](plugin.json) and all seven skills in `skills/`. To try uncommitted changes, use Python to package the working tree separately.
+This archive includes the [plugin manifest](plugin.json), the [local marketplace](.agents/plugins/marketplace.json) and all seven skills in `skills/`. To try uncommitted changes, use Python to package the working tree separately.
 
 ```sh
 python -m zipfile -c modern-android-patterns-local.zip plugin.json skills
+python -c "import zipfile; z = zipfile.ZipFile('modern-android-patterns-local.zip', 'a'); z.write('.agents/plugins/marketplace.json'); z.close()"
 ```
