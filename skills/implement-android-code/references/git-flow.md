@@ -23,6 +23,16 @@ Store the selected filter in the list ViewModel’s SavedStateHandle.
 Restore it before the first data request when the user returns.
 ```
 
+## PR review threads
+
+Read every unresolved review thread on the PR, including threads marked as outdated. Reply directly in each thread, even when no code change is needed.
+
+1. **Check the claim before editing.** Trace or reproduce the reported scenario on the current PR revision. Compare the result with the agreed requirements. Assess the reported problem and the suggested fix separately.
+2. **Explain the original decision.** Start your reply with the intended behavior and the reason for the original approach. Then state what you agree or disagree with and why. Cite the relevant requirement, code path, or observed result.
+3. **Fix only confirmed problems.** Choose a fix that satisfies the requirement. Verify the scenario on the PR branch and report the commit and result in the thread, even if an earlier commit already fixed the issue.
+
+Resolve each thread once you have replied and addressed every point. A complete answer can resolve a question without a code change. If you dispute a claim or lack evidence, explain why or ask for the missing details. Leave the thread open while any point is disputed, unclear, or unverified. Recheck the PR for new comments and unresolved threads before finishing.
+
 ## Merging into develop
 
 1. Target only `develop` for a feature or bug fix PR. **Squash and merge only when the user explicitly asks to merge that branch into `develop`.** A completed feature, an approval, or a request to prepare a release does not authorize the merge.
