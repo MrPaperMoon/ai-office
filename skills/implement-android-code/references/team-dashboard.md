@@ -1,97 +1,101 @@
-# AI Office для Product Owner
+# AI Office for the Product Owner
 
-## Как открыть панель
+## How to open the dashboard
 
-Уточни корень рабочего проекта по текущему контексту. Соблюдай [правила локальной схемы](agent-team.md#сохрани-схему-в-рабочем-проекте). Для старого журнала доступен просмотр распознанных записей без изменения файла. Сверь назначения с руководителями перед тем, как показывать их активными.
+Identify the project root from the current context. Follow the [rules for storing the team chart locally](agent-team.md#save-the-team-chart-in-the-working-project). AI Office can display entries it recognizes in a legacy log without modifying the file. Confirm assignments with the relevant managers before marking them as active.
 
-В автономной сборке запускай `./scripts/ai-office.exe` в Windows или `./scripts/ai-office` в macOS и Linux. В примерах ниже замени `python -B scripts/team_dashboard.py` на этот путь. Из исходников используй Python 3.10+ с модулем `sqlite3`. Вместо `PROJECT` подставь путь к проекту. Для работы вне папки навыка укажи абсолютный путь к программе.
+In a legacy log, use `Feature`, `Bug fix`, or `Research` as the task type and `Path and ID` as the first column heading for assignments. The parser also recognizes `Bugfix`, `Фича`, `Багфикс`, `Исследование`, and `Путь и ID`. Capitalization does not matter. Put each [task link](jira-flow.md#task-links) on its own line.
+
+For the standalone build, run `./scripts/ai-office.exe` on Windows or `./scripts/ai-office` on macOS and Linux. In the examples below, replace `python -B scripts/team_dashboard.py` with that path. To run from source, use Python 3.10 or later with the `sqlite3` module. Replace `PROJECT` with the project path. Outside the skill directory, use the absolute path to the executable or script.
 
 ```sh
 python -B scripts/team_dashboard.py --project "PROJECT" --check
 python -B scripts/team_dashboard.py --project "PROJECT"
 ```
 
-Первая команда проверяет данные и печатает режим и число записей. Если для этого корня проекта уже работает сервер AI Office, используй его адрес. Иначе запусти вторую команду в фоне и возьми адрес с портом из её вывода. Проверь, что панель отвечает на `127.0.0.1`.
+The first command validates the snapshot and any attached PNG previews and prints the mode and record counts. If an AI Office server is already running for this project root, reuse its URL. Otherwise, run the second command in the background and use the URL and port it prints. Verify that the dashboard responds on `127.0.0.1`.
 
-- По умолчанию открой AI Office в правой панели текущего чата через `open_in_codex` с параметрами `placement: "right"` и `target: {type: "browser", url: адрес}`. Ответ `queued` означает, что панель откроется при возврате в чат.
-- Если пользователь просит только ссылку или встроенная панель недоступна, передай проверенный адрес в чате.
-- Внешний браузер открывай только по явной просьбе. Для уже работающего сервера открой его адрес. При новом запуске можно добавить `--open`. В Windows `team-dashboard.cmd` тоже открывает внешний браузер.
+- By default, open AI Office in the right pane of the current chat. Call `open_in_codex` with `placement: "right"` and `target: {type: "browser", url: address}`. A `queued` response means the pane will open when the user returns to the chat.
+- If the user asks only for a link or the built-in pane is unavailable, share the verified URL in chat.
+- Open an external browser only if the user explicitly requests it. For a running server, open its URL. For a new server, you can add `--open`. On Windows, `team-dashboard.cmd` also opens an external browser.
 
-После подтверждения выбора [прочитай ответ](#как-принять-ответ) из того же проекта. Если панель пуста, заполни `team.md` по фактическим поручениям команды.
+Once the user confirms a choice, [read the reply](#how-to-process-a-reply) from the same project. If the dashboard is empty, populate `team.md` with the team’s actual assignments.
 
-## Что обновлять в team.md
+## What to update in team.md
 
-Веди **один** блок `team-dashboard` в `.codex-agents/team.md`. Сохраняй прежние записи и сведения о проверках. Обновляй блок при назначении, переходе, появлении вопроса или изменении зависимости. Для этого достаточно обычных сообщений команды. Отдельный наблюдатель не нужен.
+Keep **one** `team-dashboard` block in `.codex-agents/team.md`. Preserve the existing history and verification results. Update the block when you assign work, a task changes status, a question arises, or a dependency changes. Use the team’s regular status updates. You don’t need a separate agent to monitor progress.
+
+When switching to the English dashboard, leave the existing log in its original language. Keep `project` and the entire object for each open question unchanged so saved replies still match. If the question itself changes, ask for a new answer. To preserve medals, keep the same project folder and the original assignment fields (`task`, `id`, `path`, `name`, and `role`).
+
+To specify the language of the log for screen readers, set `"lang": "ru"` alongside `project` for Russian, or use the appropriate language tag for your project. This setting leaves the English controls, reply history, and medals unchanged. Without it, AI Office treats text containing Russian letters as Russian and otherwise uses the page language.
 
 ```team-dashboard
 {
-  "project": "Заметки",
+  "project": "Podcasts",
   "tasks": [
     {
-      "id": "NOTE-1", "title": "Порядок закреплённых заметок", "state": "ask",
-      "stage": "Анализ", "next": "Записать критерий сортировки.",
+      "id": "CAT-12", "title": "Filter on app launch", "state": "ask",
+      "stage": "Analysis", "next": "Document the acceptance criterion for app launch.",
       "history": [
-        {"at": "2026-01-15T10:00:00+03:00", "state": "work", "text": "Собраны примеры."},
-        {"at": "2026-01-15T10:12:00+03:00", "state": "ask", "text": "Нужен выбор порядка."}
+        {"at": "2026-01-15T13:45:00Z", "state": "work", "text": "Reviewed the current catalog flows."},
+        {"at": "2026-01-15T14:12:00Z", "state": "ask", "text": "Raised the question of what to show on relaunch."}
       ]
     },
     {
-      "id": "NOTE-2", "title": "Проверка сортировки", "state": "block",
-      "note": "Сравнить список с ожидаемым порядком можно после согласования критерия."
+      "id": "QA-12", "title": "Verify the filter on app launch", "state": "block",
+      "note": "First, we need to agree on which filter to show at launch."
     }
   ],
   "agents": [
-    {"name": "Аналитик", "role": "ТЗ", "path": "/root/analyst", "task": "NOTE-1"},
-    {
-      "name": "Проверяющий", "role": "QA", "path": "/root/qa", "task": "NOTE-2",
-      "example": {
-        "title": "Как заметить случайную перестановку строк",
-        "approach": "Возьмите две записи с одинаковым временем и разными ID. Сравните их порядок до и после обновления списка.",
-        "check": "Повторите загрузку тех же данных в обратном порядке. Если сортировка однозначна, порядок на экране сохранится."
-      }
-    }
+    {"name": "Analyst", "role": "Requirements", "path": "/root/analyst", "task": "CAT-12"},
+    {"name": "Tester", "role": "QA", "path": "/root/qa", "task": "QA-12"}
   ],
   "links": [
-    {"from": "NOTE-1", "to": "NOTE-2", "type": "блокирует", "reason": "Нужен критерий сортировки."}
+    {"from": "CAT-12", "to": "QA-12", "type": "blocks", "reason": "Verification requires an acceptance criterion for app launch."}
   ],
   "questions": [
     {
-      "id": "pin-order-1", "task": "NOTE-1", "tab": "Порядок",
-      "title": "Куда поставить новую закреплённую заметку?",
-      "context": "Уже закреплены А и Б. Пользователь закрепляет В.",
-      "advice": "показать В сверху, чтобы результат был виден сразу.",
+      "id": "cat", "task": "CAT-12", "tab": "Filter",
+      "title": "Which filter should the app show when it reopens?",
+      "context": "The listener selects Favorites, closes the app, and opens it again.",
+      "advice": "Keep the filter so the listener returns to the same list.",
       "options": [
-        {"label": "В начало", "effect": "Список станет В, А, Б."},
-        {"label": "В конец", "effect": "Список станет А, Б, В."}
+        {"label": "Restore the last filter", "effect": "The app opens Favorites."},
+        {"label": "Always show “All”", "effect": "The app opens the full catalog."}
       ]
     }
   ]
 }
 ```
 
-- У задачи есть уникальный `id`, заголовок `title` и состояние `state`. Допустимы `queue`, `work`, `ask`, `block`, `done`. При `block` укажи причину в `note`, при `ask` добавь вопрос. В `stage` сохрани этап Jira-flow. Для хронологии добавляй только известные переходы `history` по порядку, с часовым поясом и текущим состоянием в конце.
-- На каждого исполнителя укажи `name`, `role` и `task`. У одной задачи может быть несколько исполнителей. Уточни их поручения через `activity` и фактический путь через `path`. По умолчанию показывается состояние задачи. Если исполнитель продолжает независимую работу, укажи ему собственное `state`.
-- Записывай [связь](jira-flow.md#связи-задач) один раз с причиной. Для `блокирует` укажи условие снятия. Связь может закрывать только один переход. Статус всей задачи укажи отдельно.
-- Для каждого нового вопроса задай новый ID. Дай минимум два варианта с последствиями на одном примере. При наличии скриншота положи его в `.codex-agents/previews/` и добавь к варианту `"image": "first.png"` (PNG до 5 МБ). При замене изображения меняй имя файла.
+- Give each task a unique `id`, a `title`, and a `state`. Valid states are `queue`, `work`, `ask`, `block`, and `done`. For `block`, explain the reason in `note`. For `ask`, include a question that references the task. Record the Jira workflow stage in `stage`. Append only known transitions to `history`, in chronological order. Include a time zone in each timestamp. The last entry must match the current task state.
+- Set `name`, `role`, and `task` for each agent. Several agents can work on one task. Describe each assignment in `activity` and set `path` to the agent’s actual path in the team hierarchy. Agents inherit the task state by default. If an agent continues working independently, set that agent’s `state` explicitly.
+- Record each [task link](jira-flow.md#task-links) once and specify its `reason`. For `blocks`, state what must happen to unblock the work. A link can block just one transition. Set the task’s overall state separately.
+  AI Office builds from [`bec29d9`](https://github.com/MrPaperMoon/ai-office/commit/bec29d90b34a8b9ccab66680bfdfe38150a43359) onward accept both English and Russian link types. If an older dashboard also reads the log, keep the original Russian values (`блокирует`, `исправляет`, `исследует`, `связана с`). Older builds reject a snapshot containing English link types.
+- Give each new question a unique `id`. Provide at least two options and show their consequences using the same example. If a screenshot is available, save it as a PNG file of up to 5 MB in `.codex-agents/previews/` and add `"image": "first.png"` to the option. Use a new filename whenever you replace an image.
 
-## Как похвалить агента
+<a name="как-похвалить-агента"></a>
 
-Когда исполнитель передал проверенный приём, при очередной сверке добавь его в `agents[].example` только у автора этой работы. Укажи задачу (`title`), действие (`approach`), проверку с ожидаемым результатом (`check`) и при необходимости короткий фрагмент кода (`snippet`). Убери имена, ссылки, пути, секреты и закрытый код. Различай одноимённых исполнителей одного поручения по `path`. Подготовка примера не требует менять статус задачи, запускать агента или ждать ответа.
+## How to praise an agent
 
-1. В «Команде» пользователь выбирает исполнителя и нажимает «Похвалить». Если черновика нет, можно заполнить поля или скопировать запрос для чата проекта. По этому запросу уточни фактический вклад и обнови запись исполнителя.
-2. После «Похвалить и сохранить» пример попадает в личную библиотеку `~/.ai-office/examples.sqlite3`. Она общая для проектов пользователя на этом компьютере. [Поиск перед похожей задачей](examples.md#личные-примеры) использует одобренные примеры без дообучения модели. Удалить пример можно в «Команде → Мои примеры».
-3. Кнопка «Подготовить для PR» открывает отдельную копию. Пользователь проверяет текст, скачивает `.patch` и прикладывает его вместе со скопированным запросом в чат репозитория Modern Android Patterns. Патч добавляет файл примера и строку в `references/examples.md`. Имя автора и личная заметка остаются в библиотеке. Создание PR требует отдельного действия.
+When an agent shares a verified approach, record it at the next check-in. Set `agents[].example` only for the agent who did the work. Include the task (`title`), what the agent did (`approach`), how to verify it and what to expect (`check`), and optionally a short code sample (`snippet`). Remove names, links, paths, secrets, and private code. Use `path` to distinguish agents with the same name on the same assignment. Preparing a draft does not require changing the task status, launching an agent, or waiting for a reply.
 
-## Как принять ответ
+1. In “Team”, the user selects an agent and clicks “Praise”. If there is no draft, the user can fill in the fields or copy a prompt into the project chat. When you receive this prompt, verify the agent’s contribution and update that agent’s entry.
+2. “Praise and save” adds the example to the user’s personal library at `~/.ai-office/examples.sqlite3`. All of the user’s projects on this computer share that library. [Searching before a similar task](examples.md#personal-examples) retrieves approved examples without retraining the model. The user can remove an example under “Team → My examples”.
+3. “Prepare for PR” opens a separate copy. Translate that copy into English for the shared catalog and remove private project details. The original, the agent’s name, and your private note stay in the local library. Download the `.patch` file and attach it to the copied prompt in the AI Office repository chat. Before applying it, review the new example and the row it adds to `references/examples.md`. Run `git apply --check example.patch` on the target branch using the downloaded filename. If the table has changed, export the example again from a build that matches the target revision. Opening a PR is a separate action.
 
-Перед продолжением задачи с открытым вопросом прочитай текущие ответы из проекта.
+<a name="как-принять-ответ"></a>
+
+## How to process a reply
+
+Before resuming a task with an open question, read the current replies from that project.
 
 ```sh
 python -B scripts/team_dashboard.py --project "PROJECT" --answers
 ```
 
-Пока есть независимая работа, продолжай её. Если нужно дождаться решения в текущем сеансе, `--wait 60 --after 3` ждёт до минуты ответ с ревизией выше 3. Подставь номер последней обработанной ревизии или опусти `--after` при первом чтении. Команды возвращают JSON. Пустой список сохраняет ожидание.
+Continue any independent work. To wait for a new reply in this session, replace `--answers` with `--wait 60 --after 3`. This waits up to one minute for a revision greater than 3. Use the last revision you processed, or omit `--after` on the first read. Both commands return a JSON array with the latest matching reply to each current question. An empty array means no reply met the filter. Check the open questions against `--answers` without `--after` before waiting again. Keep a question open if you still need an answer.
 
-Панель хранит в `.codex-agents/team-answers.sqlite3` только историю ответов с формулировками вопросов. Задачи, исполнителей и связи по-прежнему веди в `team.md`.
+AI Office stores only the reply history and the corresponding questions in `.codex-agents/team-answers.sqlite3`. Continue to maintain tasks, assignees, and links in `team.md`.
 
-До обработки пользователь может изменить ответ. Сверь последнюю ревизию, зафиксируй решение в требованиях и [передай его затронутым PM](agent-team.md#как-распространить-решение). Убери обработанный вопрос из блока, запиши переход и актуальное состояние задачи. Сними только проверенные блокировки. Если изменились формулировка или варианты вопроса, прежний ответ к ним не применяется.
+The user can change a reply until the PO processes it. Check the latest revision, record the decision in the requirements, and [notify the affected PMs](agent-team.md#how-to-share-a-decision). Remove the resolved question from the JSON block and record the transition and the new task state. Before clearing a blocker, verify that its condition has been met. If the question or its options change, the previous reply no longer applies.

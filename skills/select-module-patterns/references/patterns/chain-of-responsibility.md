@@ -1,27 +1,27 @@
-# Chain of Responsibility — Цепочка обязанностей
+# Chain of Responsibility
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Запрос проходит через настраиваемую последовательность обработчиков. Каждый участник определяет, продолжать ли обработку, и может завершить её своим результатом.
+A request passes through a configurable chain of handlers. Each handler decides whether to forward the request to its successor or terminate processing with its own result.
 
-**Участники.** Проверки длины и пустой строки вызывают следующий обработчик только при успехе. Конечный обработчик принимает запрос.
+**Participants.** The length and empty-string checks each call the next handler only if the check passes. The final handler accepts the request.
 
-Перед отправкой заметки несколько правил по очереди проверяют текст. Каждый обработчик может отклонить запрос или передать его дальше.
+Several rules check the text of a note in sequence before it is sent. Each handler can reject the request or pass it on.
 
-**Выигрыш.** Правила и их порядок можно задать при сборке, а причину первого отказа проверить отдельно.
+**Benefit.** You can select and order the checks when assembling the chain, then verify the reason for the first rejection independently.
 
-**Цена.** Результат зависит от порядка. Следует определить, что происходит, когда запрос дошёл до конца цепочки.
+**Cost.** The result depends on the order of the handlers. Decide what should happen when a request reaches the end of the chain.
 
-## Псевдокод
+## Pseudocode
 
 ```text
-lengthCheck пропускает строки длиной до 10 дальше
-blankCheck отклоняет пустую строку, иначе передаёт дальше
-конечный обработчик возвращает ok
+lengthCheck passes strings of length 10 or less to the next handler
+blankCheck rejects an empty string and passes all other strings on
+the final handler returns ok
 print lengthCheck(blankCheck(accept))("")
 ```
 
-Ожидаемый вывод примеров — `empty`.
+The expected output for each example is `empty`. Use ASCII input to compare the 10-character limit across these implementations. For other input, agree on a unit of length first. Go and C++ count bytes in a UTF-8 string, Java counts UTF-16 code units, and Python counts Unicode code points.
 
 ## Java
 

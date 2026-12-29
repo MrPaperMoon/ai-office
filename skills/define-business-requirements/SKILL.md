@@ -1,66 +1,72 @@
 ---
 name: define-business-requirements
-description: Применяй при разборе запроса, подготовке или ревью ТЗ. Проверь полноту пользовательского пути, уточни противоречивые правила и зафиксируй критерии и BDD-сценарии, по которым можно независимо проверить псевдокод и реализацию.
+description: Use this skill when analyzing a request, preparing a requirements specification, reviewing one, or checking a completed mockup for feasibility and compliance with the requirements. Check that the user journey is complete, clarify conflicting rules, and define acceptance criteria and BDD scenarios that can be used to verify the pseudocode and the implementation independently.
 ---
 
-# Определение бизнес-требований
+# Defining business requirements
 
-При прямом запросе к плагину сначала в роли PO [вызови Grill Me](../implement-android-code/references/grill-me.md). Если интервью по задаче уже провёл PO, используй его запись.
+If the user invokes the plugin directly, act as the Product Owner (PO) and [run Grill Me](../implement-android-code/references/grill-me.md) first. If the PO has already conducted the interview for this task, use the existing interview record.
 
-В роли бизнес-аналитика определи, какой результат ожидает пользователь и на каком основании. Если задача предусматривает запись в проект, сохрани ТЗ и BDD в принятом месте, по умолчанию в `docs/requirements.md`. При обсуждении представь результат в чате.
+As the business analyst, identify the outcome the user expects and the basis for that expectation. If the task includes updating the project, save the requirements specification and BDD scenarios in the project’s usual location. The default is `docs/requirements.md`. For a discussion, present your analysis in chat.
 
-До составления ТЗ разбери каждую пару «вопрос — ответ» из записи PO. Свяжи принятые решения с целью, шагами, критериями и BDD. Факты о текущем поведении используй для сверки. Открытые вопросы привяжи к зависимым шагам и укажи, что пока нельзя проверить. Не переспрашивай решённое и не превращай рекомендации в требования.
+Before drafting the requirements, review every question and answer in the PO’s interview record. Map agreed decisions to the goal, steps in the journey, acceptance criteria, and BDD scenarios. Cross-check them against the facts about current behavior. Link open questions to the steps they affect and state what you cannot verify yet. Do not reopen settled questions or treat recommendations as requirements.
 
-В составе плагина следуй [правилам управления субагентами](../implement-android-code/references/agent-team.md). При самостоятельной работе задавай вопросы пользователю напрямую. В команде сразу передавай вопросы через непосредственного руководителя к PO. После ответа обнови критерии и примеры, укажи PM затронутые сценарии для [передачи решения всем связанным агентам](../implement-android-code/references/agent-team.md#как-распространить-решение). Верни руководителю состояние вопросов и ссылки на затронутые разделы.
+When using the plugin, follow the [subagent coordination rules](../implement-android-code/references/agent-team.md). If you are working alone, ask the user directly. On a team, immediately route questions to the PO through your direct manager. Once you have an answer, update the affected criteria and examples. Tell the PM which scenarios are affected so they can [notify every agent working on a related task](../implement-android-code/references/agent-team.md#how-to-share-a-decision). Report the status of each question to your manager and link to the relevant sections.
 
-Если на одно действие влияют несколько правил, запиши совместный BDD-пример и соседний случай с одним изменённым условием. Укажи основание приоритета. В команде передай примеры через руководителя [Product Manager](../implement-android-code/references/agent-team.md#product-manager-и-синхронизация-с-po) для проверки. При отсутствии основания оставь спорный исход вопросом пользователю.
+When several rules apply to the same action, write one BDD scenario in which they all apply and another that differs by a single condition. Explain which rule takes precedence and why. On a team, send both scenarios to the [Product Manager](../implement-android-code/references/agent-team.md#how-the-product-manager-coordinates-with-the-po) for review, via your direct manager if needed. If there is no basis for choosing an outcome, leave the disputed outcome as an open question for the user.
 
-Работай с формулировкой задачи, приложенными примерами и уже принятыми решениями. Сохраняй термины автора. Если пользователь прислал уточнение, обнови затронутые критерии, шаги пути и сценарии. Из [шаблона разбора](assets/requirements-template.md) выбери то, что нужно заказчику и исполнителю для согласования и приёмки поведения. Не включай в ТЗ историю обсуждения и план реализации. В [задаче про мозаику](references/mirror-paint.md) можно проверить защиту клеток, пока способ подсчёта изменений ещё обсуждается.
+Base the specification on the request, the examples provided, and prior decisions. Keep the author’s terminology. When the user provides a clarification, update the affected acceptance criteria, steps in the user journey, and BDD scenarios. Select only the sections of the [requirements template](assets/requirements-template.md) that the requester and the assignee need to agree on the behavior and verify it during acceptance. Omit the discussion history and implementation plan.
 
-Когда в постановке есть и замысел продукта, и просьба о первой версии, посмотри [пример расчёта раскроя](references/ribbon-cut.md). В нём показано, как отделить допущение о материале от предложения по границам MVP.
+If the user outlines a product idea and asks for a first version, see the [ribbon calculator example](references/ribbon-cut.md). It distinguishes an assumption about the material from a proposal for the scope of the MVP.
 
-В [задаче о замерах осадков](references/rainfall.md) один путь обновления помогает различить отсутствие данных, нулевой замер и ответ для другого участка.
+The [rainfall example](references/rainfall.md) shows how to distinguish missing data, a reading of zero, and a response for a different plot within a single refresh flow.
 
-Для разбора мобильных сценариев выбери пример по вопросу, который мешает приёмке.
+For mobile features, choose the example that addresses the question blocking acceptance.
 
-- [Таймер сна](references/sleep-timer.md) — что можно проверить до выбора точной формулы продления.
-- [Редактор шаблонов](references/template-editor-mvp.md) — где заканчивается демонстрация и начинается сохранение данных.
-- [Android mesh](references/android-mesh-server.md) — как проверить один публичный запрос и границу внутреннего доступа.
-- [Сигналинг WebRTC](references/webrtc-signaling.md) — как найти пропущенный шаг до первого обмена данными.
+- [Sleep timer](references/sleep-timer.md) · What can you verify before choosing the exact formula for extending the timer?
+- [Template editor](references/template-editor-mvp.md) · Where does the demo end and data persistence begin?
+- [Android mesh](references/android-mesh-server.md) · How do you verify a single public request and the boundary of internal access?
+- [WebRTC signaling](references/webrtc-signaling.md) · How do you identify a missing step before the first exchange of data?
 
-## Сначала проверь, можно ли пройти основной путь
+## Review a mockup
 
-Назови цель и мысленно пройди путь от исходного состояния до первого ценного результата. На каждом обязательном переходе проверь, откуда у участника берутся нужные данные, доступ или состояние. Особое внимание удели стыку двух участников или систем: что один уже получил и каким согласованным действием это оказывается у другого?
+During [screen design and review](../implement-android-code/references/agent-team.md#screen-design-and-review), get the completed mockup, original requirements, and data from the PM. Walk through the examples in the specification and BDD scenarios. At each step, check that the necessary data, permissions, and operations are available, that the user can reach the expected outcome, and that each action serves a purpose. Tell the PM which technical details the architect or TL needs to clarify.
 
-Если для обязательного перехода в постановке отсутствует предпосылка и её выбор меняет действия участников, доступную инфраструктуру или объём продукта, **верни этот переход на уточнение**. Укажи последний достижимый шаг, первый заблокированный шаг и последствие для цели. Попроси автора дополнить конкретный фрагмент ТЗ. Не подставляй придуманное решение или готовое состояние в «Дано». Если без ответа нельзя пройти ни один самостоятельный путь, на этом закончи разбор. Иначе продолжай независимую часть. После уточнения повторно пройди переход и только затем переходи к зависимым критериям, BDD и архитектуре. [Пример вопроса о масштабе плана](references/map-scale.md).
+Report whether the design is feasible and meets the requirements. Show any discrepancy with an example. Decide with the designer and PM whether to accept the mockup or return it for revision. Check the revised version again.
 
-Открытый вопрос о второстепенной ветке оставь в критике, если основной путь уже проходим. Например, можно проверить цвет клеток после мазка, даже если правила для счётчика ещё уточняются. Обычный выбор реализации внутри уже определённого перехода остаётся задачей проектирования.
+## First, check whether the main flow can be completed
 
-## Выдели три составляющие задачи
+State the goal and trace the main user journey from the initial state to the first useful result. At each required step, check how the participant obtains the necessary data, gains access, or reaches the required state. Pay particular attention to handoffs between people or systems. What has one participant received, and which agreed action makes it available to the other?
 
-1. **Цель или идея.** Определи, какую проблему решает задача, и сформулируй цель как желаемое изменение. Если постановка содержит несколько связанных целей, объедини их одной общей формулировкой и раскрой ниже, что именно требуется улучшить. Если в ТЗ предложено только решение, например «добавить кнопку», и из контекста проблема неясна, вынеси в критику ТЗ вопрос «Какую проблему должно решить это изменение?».
-2. **Критерии приёмки.** Ответь на вопрос «Если выполнить все перечисленные пункты, этого будет достаточно, чтобы считать задачу выполненной?». Перечисли минимальный набор проверяемых результатов, которые вместе составляют требуемый объём задачи. Обозначь их К1, К2 и далее. В каждом пункте укажи, что должно работать и при каких условиях.
-3. **Пользовательский путь.** Проследи один законченный путь от исходной ситуации до получения ценности. На каждом значимом шаге укажи действие пользователя или клиента и доступный ему результат. Для программного клиента опиши запрос и наблюдаемый ответ. Развилки включай там, где они меняют исход. Если способ взаимодействия открыт, сохраняй язык предметной области.
+If the request omits a prerequisite for a required transition, **ask for clarification at that step** whenever the choice affects the participants’ actions, the available infrastructure, or the product scope. Identify the last step the participants can complete, the first blocked step, and the impact on their goal. Ask the author to supply the missing part of the specification. Do not invent a solution or assume in `Given` that the prerequisite has been met. If no independent path can be completed without an answer, stop the analysis here. Otherwise, continue with the independent work. After clarification, trace the step again before working on any acceptance criteria, BDD scenarios, or architecture that depend on it. [Example of a clarification question about a floor plan’s scale](references/map-scale.md)
 
-## Сформулируй критику целостности ТЗ
+If the user can complete the main flow, record any open question about a secondary path in the requirements review. Once a step’s behavior is clear, leave routine implementation choices to the design stage.
 
-Сопоставь цель, критерии и путь. Ищи места, где шаг требует отсутствующего правила, два утверждения задают разные исходы или результат нельзя проверить. Список неизвестных составляй по конкретной задаче. Для каждого пункта приведи спорное место, покажи на одном случае, какие результаты допустимы при текущей формулировке, объясни последствие для приёмки и задай вопрос, который позволит выбрать ожидаемое поведение.
+## Identify the three parts of the request
 
-Сначала задай вопрос о наблюдаемом результате. Свяжи его с критерием или шагом, которого он касается. Если требования уже однозначны, сообщи об этом одной строкой.
+1. **Goal or idea.** Identify the problem the task addresses and state the desired change as the goal. If the request has several related goals, summarize them in one overarching goal and list the specific improvements below it. If the specification proposes only a solution such as “add a button” and the problem is unclear from context, ask in the requirements review, “What problem should this change solve?”
+2. **Acceptance criteria.** Answer the question “Would meeting every criterion be enough to consider the task complete?” Define the smallest set of verifiable outcomes that together cover the requested scope. Keep existing criterion and scenario IDs. For new specifications, use C1, C2, … for criteria and E1, E2, … for scenarios unless the project already uses a different convention. Specify the conditions and expected behavior for each criterion.
+3. **User journey.** Trace one complete path from the initial state to the result the user needs. For each significant step, describe what the user or client does and the result they can observe. For a software client, specify the request and the observable response. Include branches that change the outcome. If the interaction design is still open, describe the task in domain terms.
 
-Если тема оставляет слишком много существенных решений для приёмки первой итерации, прямо скажи об этом пользователю и предложи отложить её. Назови конкретные пункты, которые предлагаешь вынести за рамки, и покажи, какой законченный путь остаётся. Сформулируй критерии и BDD для этого предложенного объёма. До ответа пользователя называй границу предложением.
+## Review the requirements for completeness and consistency
 
-Если пользователь настаивает, чтобы спорная тема вошла в задачу, опиши, какие трактовки ведут к разным результатам, и попроси переформулировать затронутую часть ТЗ. Укажи, какие условия и исходы нужно назвать. Пока решение открыто, продолжай разбор определённой части. После уточнения обнови пользовательский путь, критерии и соответствующие BDD-сценарии.
+Compare the goal, acceptance criteria, and user journey. Look for steps that depend on an unspecified rule, conflicting outcomes for the same input, and results that cannot be verified. List the unknowns specific to this task. For each one, identify the point at issue, use one example to show the outcomes the current wording allows, explain the impact on acceptance, and ask a question that will determine the expected behavior.
 
-## Опиши BDD-примеры до реализации
+Ask about the observable outcome first. Tie the question to the relevant criterion or step. If the requirements are already unambiguous, say so in one line.
 
-Зафиксируй «Тогда» по принятому критерию до работы над псевдокодом. Дай каждому примеру устойчивое обозначение, например П1. Укажи проверяемое правило, критерий и **«Дано / Когда / Тогда»**. Для нескольких вариантов одного действия подойдёт таблица. При правке сохраняй обозначения неизменившихся примеров.
+If a topic leaves too many significant decisions open for acceptance of the first iteration, tell the user explicitly and propose deferring that topic. Name the items you would defer and show the complete user journey that would still work. Draft acceptance criteria and BDD scenarios for that smaller scope. Clearly label it as a proposal until the user responds.
 
-- В «Дано» задай состояние предметной области. Для порогового значения возьми конкретное число, для прав доступа — конкретную роль.
-- В «Когда» укажи действие участника или одно значимое для бизнеса событие.
-- В «Тогда» укажи проверяемый исход. Если важно, проверь и наблюдаемое состояние после операции. Оставь названия классов, вызовы DAO и детали Compose за пределами критерия.
-- Покрой каждый определённый критерий хотя бы одним примером. Добавь второй пример, если другой вход приводит к другому существенному исходу. Если результат сценария зависит от открытого решения, укажи, какой сценарий ждёт уточнения. Отложенные темы вернутся в приёмку после уточнения и согласования объёма.
+If the user insists on keeping the disputed topic in scope, explain which interpretations lead to different results. Ask them to revise the relevant part of the specification, identifying the conditions and expected outcomes they need to clarify. Continue analyzing the parts that are already clear. Once the user answers, update the journey, acceptance criteria, and affected BDD scenarios.
 
-Проверь пересечения условий. Если два правила применимы одновременно, какое решение определяет исход? Если ответ не задан, покажи на одном входе возможные результаты и уточни приоритет. Сохрани определённые части «Тогда». При изменении требования покажи разницу между прежним и новым исходом и укажи, какие ветки документации и существующие проверки требуют пересмотра.
+## Write BDD examples before implementation
 
-Перечитай результат от лица заказчика. Понятны ли цель, путь и признак успеха? BDD-примеры служат спецификацией и основой ручной приёмки. Не выдавай их за план генерации автотестов.
+Write the `Then` step from the agreed acceptance criterion before drafting the pseudocode. Give each new example a stable ID using the project’s convention. Identify the rule and its acceptance criterion, then describe the scenario using **Given / When / Then**. You can use a table to compare variations of the same action. Keep existing IDs when revising the specification.
+
+- In `Given`, describe the initial state in domain terms. For a threshold, give a specific number. For an access check, name the role.
+- In `When`, describe one action by a participant or one business event.
+- In `Then`, specify a verifiable outcome. Where relevant, also check the observable state after the operation. Leave class names, DAO calls, and Compose implementation details out of the acceptance criterion.
+- Cover each defined criterion with at least one example. Add another if a different input produces a materially different outcome. Identify any scenario that depends on an open decision. Include deferred items in acceptance checks after clarification and agreement on the scope.
+
+Check for overlapping conditions. When two rules apply at once, which one determines the outcome? If precedence is unclear, show the possible results for a single input and ask which rule takes precedence. Retain the parts of `Then` that the requirements already establish. If a requirement changes, compare the previous and new outcomes and identify the documented branches and existing checks that need review.
+
+Read the specification from the requester’s perspective. Can you identify the goal, follow the user journey, and tell when the feature works? BDD examples specify behavior and guide manual acceptance checks. Do not present them as a plan for generating automated tests.

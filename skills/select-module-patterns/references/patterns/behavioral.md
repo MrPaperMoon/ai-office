@@ -1,18 +1,18 @@
-# Поведенческие паттерны
+# Behavioral patterns
 
-[Все группы](catalog.md)
+[All categories](catalog.md)
 
-Проследи команду, событие или изменение состояния от источника до получателя. Например, Strategy подходит для взаимозаменяемых политик чтения кэша, State — для поведения, зависящего от внутренних переходов, Observer — для нескольких подписчиков.
+Trace a command, event, or state change from its source to its recipient. For example, Strategy suits interchangeable cache read policies, State suits behavior that depends on internal state transitions, and Observer suits multiple subscribers.
 
-| Паттерн | Сценарий |
+| Pattern | Scenario |
 |---|---|
-| [Chain of Responsibility — Цепочка обязанностей](chain-of-responsibility.md) | Перед отправкой заметки несколько правил по очереди проверяют текст. |
-| [Command — Команда](command.md) | Редактор очереди воспроизведения откладывает добавление трека. |
-| [Iterator — Итератор](iterator.md) | Архив содержит несколько записей. |
-| [Mediator — Посредник](mediator.md) | Выбор выпуска в списке должен обновить панель деталей. |
-| [Memento — Снимок](memento.md) | Редактор сохраняет текущий черновик перед правкой. |
-| [Observer — Наблюдатель](observer.md) | Плеер сообщает подписчикам, что у выпуска изменилось название. |
-| [State — Состояние](state.md) | Одна кнопка плеера запускает запись или ставит её на паузу в зависимости от текущего состояния. |
-| [Strategy — Стратегия](strategy.md) | Репозиторий получает сетевой клиент, клиент локальной БД и политику кэша через конструктор. |
-| [Template Method — Шаблонный метод](template-method.md) | Импорт заметки всегда очищает лишние пробелы по краям, затем декодирует значение. |
-| [Visitor — Посетитель](visitor.md) | Редактор документа содержит текстовые и числовые ячейки. |
+| [Chain of Responsibility](chain-of-responsibility.md) | Several rules check the text of a note in sequence before it is sent. |
+| [Command](command.md) | The playback queue editor defers adding a track. |
+| [Iterator](iterator.md) | An archive contains several entries. |
+| [Mediator](mediator.md) | Selecting an episode in a list must update the details panel. |
+| [Memento](memento.md) | An editor saves the current draft before an edit. |
+| [Observer](observer.md) | A player notifies subscribers when an episode title changes. |
+| [State](state.md) | The same button starts or pauses playback depending on the player’s current mode. |
+| [Strategy](strategy.md) | A repository receives a network client, a local database client, and a cache policy through its constructor. |
+| [Template Method](template-method.md) | A note importer trims the spaces around the sample input before decoding it. |
+| [Visitor](visitor.md) | A document editor contains text and numeric cells. |

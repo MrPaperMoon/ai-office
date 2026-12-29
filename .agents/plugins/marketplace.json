@@ -1,0 +1,9 @@
+{
+  "name": "ai-office",
+  "plugins": [
+    {
+      "name": "modern-android-patterns",
+      "source": { "source": "local", "path": "./" }
+    }
+  ]
+}

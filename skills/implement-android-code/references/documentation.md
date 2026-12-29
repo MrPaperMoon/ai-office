@@ -1,35 +1,39 @@
-# Руководство по фиче и справочник API
+# Feature guide and API reference
 
-ZIP Dokka — [артефакт продуктовой работы](feature-workflow.md#артефакты-работы). Читатель открывает из него справочник без сборки проекта. В репозитории сохрани руководство, исходники KDoc и скриншоты, встроенные в README проекта. Для запроса только на анализ, ТЗ или проектирование соблюдай заданную границу. При точечной правке обновляй затронутые материалы. При изменении экрана обнови его снимок в README проекта и в инструкции.
+The Dokka ZIP archive is a [product deliverable](feature-workflow.md#deliverables). Readers can open the API reference from the archive without building the project. Keep the feature guide, KDoc comments, and screenshots in the repository. Embed the screenshots in the project README. If the user requested only analysis, requirements, or design, stay within that scope. For a small change, update the affected material. When a screen changes, update its screenshot in both the project README and the guide.
 
-Для правки без изменений в API и примерах используй уже проверенный справочник. Пересобери справочник при изменении документируемого контракта, KDoc или примера, а также если к сдаче фичи готового архива нет.
+Reuse the verified archive if the API and examples are unchanged. Rebuild the reference if a documented contract, KDoc comment, or example changes, or if you have no archive to deliver with the feature.
 
-## Путь читателя
+## The reader’s journey
 
-Ориентир по структуре — [MDN WebRTC API](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API). Собери в README короткий обзор со ссылками по задачам. Для небольшой фичи достаточно разделов [одной страницы](../assets/feature-template.md).
+Use the [MDN WebRTC API documentation](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API) as a model for the structure. Give readers a short overview in the README and organize links by task. For a small feature, the following sections can fit on [one page](../assets/feature-template.md).
 
-- **Понятия и применение.** Кто решает какую задачу, что нужно заранее и по какому признаку видно успех. Определи термины на данных примера.
-- **Как выполнить задачу.** Покажи вход, действия или рабочий вызов, видимый результат и существенное ограничение. Для отказа объясни, что сохранилось и как продолжить. Помести иллюстрации рядом с шагами.
-- **Справочник.** Сгруппируй операции по назначению. Для каждой дай краткую гарантию и ссылку на контракт с KDoc. Опиши, как получить архив, открыть индекс и найти нужный модуль, пакет и символ.
-- **Связанные материалы.** Веди к примерам, критериям, псевдокоду, зависимым операциям и ограничениям платформ там, где они помогают. Историю работы агентов в руководство не включай.
+- **Concepts and use cases.** Explain who uses the feature, what they want to accomplish, what they need to get started, and how to recognize success. Define the terms using data from the example.
+- **How to complete the task.** Show the input, the actions or a working call, the observable result, and a significant limitation. If the operation is rejected, explain what is preserved and how to continue. Place illustrations beside the corresponding steps.
+- **API reference.** Group operations by purpose. For each operation, summarize its guarantees and link to the contract in KDoc. Explain how to obtain the archive, open `index.html`, and find the relevant module, package, and symbol.
+- **Related resources.** Link to examples, criteria, pseudocode, dependent operations, and platform constraints where they help the reader. Keep the history of the agents’ work out of the guide.
 
-## Скриншоты
+<a name="скриншоты"></a>
 
-Сними работающую версию на устройстве или эмуляторе с демонстрационными данными. Выбери кадры, на которых читатель узнает действие и его результат. Отдельно покажи отказ, если без него трудно понять восстановление. Для библиотеки без UI сними выполненный пример или страницу реального справочника с вызовом и исходами. Обозначь, что именно показано.
+## Screenshots
 
-Сохрани PNG или WebP в дереве документации проекта, например `docs/images/<фича>/`. Встрой снимки ключевых состояний прямо в корневой `README.md` проекта через Markdown, например `![Результат действия](docs/images/<фича>/result.png)`. В подробном руководстве `docs/features/<фича>.md` используй те же файлы по пути `../images/<фича>/result.png`. Подпиши значимую деталь. Открой файл, проверь читаемость, отсутствие персональных данных, уведомлений и секретов. Проверь, что Git видит изображение и в предпросмотре README оно отображается без перехода по ссылке. Учитывай регистр пути. При изменении экрана пересними устаревшие кадры. Не подставляй макеты, пустые ссылки, внешние временные URL и скриншоты справочника вместо доступного интерфейса.
+Run the app on a device or emulator with demo data. Capture the action and its visible result. If readers need to see a rejection to understand how to recover, include a separate screenshot. For a library without a UI, capture the output of a sample you ran or the generated reference page that shows the call and its outcomes. Describe what each screenshot shows.
+
+Save PNG or WebP files in the project’s documentation tree, for example in `docs/images/<feature>/`. Embed key screenshots in the root `README.md` with Markdown such as `![Result of the action](docs/images/<feature>/result.png)`. In `docs/features/<feature>.md`, point to the same file with `../images/<feature>/result.png`. Use a caption to identify the detail readers should check. Open the image and verify that the text is legible and that no personal information, notifications, or secrets are visible. Check that Git tracks the file, the path matches the filename’s case, and the README preview displays the image inline. Retake outdated screenshots when the screen changes. Do not substitute mockups, empty links, or temporary external URLs for screenshots. When the UI is available, do not substitute a screenshot of the API reference for one of the UI.
 
 ## KDoc
 
-Пиши [KDoc](https://kotlinlang.org/docs/kotlin-doc.html) в исходниках затронутых публичных операций, типов, свойств и вариантов результата. Начни с одного предложения о наблюдаемом эффекте. Затем объясни ограничения, единицы, границы, приоритеты, изменения состояния, повтор, отказ и владение ресурсами там, где они меняют решение вызывающей стороны.
+Write [KDoc](https://kotlinlang.org/docs/kotlin-doc.html) on each affected public operation, type, property, and result variant. Start with one sentence describing the effect a caller can observe. Document constraints, units, bounds, rule precedence, state changes, repeated calls, rejection cases, and resource ownership wherever they affect how the caller should use the API.
 
-Связывай типы через `[Type]`. Раскрывай смысл параметров и свойств через `@param` и `@property`, исходы через `@return`, реальные исключения через `@throws`. Не пересказывай сигнатуру и не перечисляй теги без содержания. Для основной операции покажи рабочий вызов и результат. Для `@sample` укажи полное имя функции и подключи её каталог через `samples.from(...)` в нужном source set Dokka. Собери и выполни пример. Для короткого вызова допустим проверенный блок Kotlin.
+Link to types with `[Type]`. Explain parameters with `@param` and properties with `@property`. Use `@return` for possible outcomes and `@throws` for exceptions the operation can throw. Do not repeat the signature or add tags without descriptions. Include a working call to the main operation and its result. To embed a sample with `@sample`, specify the sample function’s fully qualified name and register its source directory with `samples.from(...)` in the relevant Dokka source set. Build and run the sample. For a short call, a verified Kotlin snippet is sufficient.
 
-## Сборка и передача Dokka
+<a name="сборка-и-передача-dokka"></a>
 
-1. Найди задачу генерации, модули, source sets и каталог публикации. Если генератора нет, настрой [Dokka](https://kotlinlang.org/docs/dokka-introduction.html) в сборке. Подбери совместимую версию по [документации Gradle-плагина](https://kotlinlang.org/docs/dokka-gradle.html) и соглашениям проекта. Для режима v2 примени `org.jetbrains.dokka` к документируемым модулям. Для общего справочника примени плагин и к агрегатору и добавь в него зависимости вида `dokka(project(":core"))`. Проверь нужные платформы KMP и варианты Android. Не расширяй видимость API ради генерации.
-2. Запусти штатную задачу через Gradle Wrapper. Если его нет, используй совместимый установленный `gradle` и укажи проверенную версию и команду. Для HTML в режиме v2 подходит `./gradlew :dokkaGeneratePublicationHtml` или `./gradlew :core:dokkaGeneratePublicationHtml` для одного модуля. В Windows используй `.\gradlew.bat`. По умолчанию публикация находится в `build/dokka/html` модуля, который её собрал. Проверь фактический путь, предупреждения и наличие актуального описания.
-3. Собери ZIP со всем содержимым публикации, включая страницы, стили, скрипты и ресурсы. Оставь `index.html` в корне архива. Добавь воспроизводимую команду в README. Для стандартного каталога Kotlin DSL подходит такая задача в модуле публикации.
+## Building and delivering the Dokka reference
+
+1. Identify the documentation task, modules, source sets, and output directory. If the build has no documentation generator, configure [Dokka](https://kotlinlang.org/docs/dokka-introduction.html). Choose a compatible version using the [Gradle plugin documentation](https://kotlinlang.org/docs/dokka-gradle.html) and the project’s conventions. In Dokka Gradle plugin v2 mode, apply `org.jetbrains.dokka` to each module you document. For a combined API reference, also apply the plugin to the aggregating project and declare a dependency on each documented module, for example `dokka(project(":core"))`. Check the required Kotlin Multiplatform targets and Android build variants. Do not widen API visibility to generate documentation.
+2. Run the project’s documentation task with the Gradle Wrapper. If the project has no wrapper, use a compatible local installation of `gradle` and record the version and command you verified. To generate HTML in v2 mode, you can run `./gradlew :dokkaGeneratePublicationHtml` from the project root or `./gradlew :core:dokkaGeneratePublicationHtml` for the `:core` module alone. On Windows, use `.\gradlew.bat`. Dokka writes to `build/dokka/html` under the publishing project by default. Check the actual output path, review warnings, and confirm that the generated pages include the latest KDoc.
+3. Package the complete HTML publication, including stylesheets, scripts, and other assets. Place `index.html` at the root of the ZIP and document the build command in the README. If the publication uses the default output directory, you can register the following Gradle task in the publishing project’s Kotlin DSL build script.
 
 ```kotlin
 tasks.register<Zip>("apiDocs") {
@@ -40,7 +44,7 @@ tasks.register<Zip>("apiDocs") {
 }
 ```
 
-4. Запусти задачу упаковки. Распакуй результат в отдельный пустой каталог. Открой индекс в браузере, перейди к изменённому символу и проверь ссылки на типы, текст правила, пример и ресурсы. Исправь пустые страницы и неразрешённые ссылки. Если для навигации нужен сервер, запусти его в каталоге справочника с привязкой к `127.0.0.1`. Укажи способ открытия в README.
-5. В ответе дай прямые ссылки на руководство и полученный ZIP, команду сборки и проверенный пример. В чате можно сослаться на локальный файл, доступный пользователю. В README укажи команду и путь к ZIP текстом. Ссылки в документах репозитория должны работать из чистой копии, без локального диска и игнорируемого `build/`. Не публикуй артефакты вовне без поручения.
+4. Run the packaging task. Extract the ZIP into a separate empty directory. Open `index.html` in a browser and navigate to the symbol you changed. Check the type links, description of the rule, example, and page assets. Fix empty pages and broken links. If navigation requires a web server, serve the extracted reference on `127.0.0.1`. Explain how to open the reference in the README.
+5. In your reply, link directly to the guide and the generated ZIP. Include the build command and the example you verified. In chat, you can link to local files the user can access. In the README, give the build command and ZIP path as text. Repository links must work in a clean checkout without relying on machine-specific paths or the ignored `build/` directory. Obtain authorization before publishing artifacts externally.
 
-Если сборка или съёмка заблокирована, устрани доступные причины и заверши независимую часть. Явно назови отсутствующий результат, причину и шаг воспроизведения. Один KDoc в исходниках, успешный Gradle без нужного символа или картинка только в чате не закрывают соответствующую часть приёмки.
+If you cannot generate the reference or capture a screenshot, resolve any issues you can and complete the independent work. Identify the missing deliverable, explain the blocker, and give the steps to reproduce it. To meet the acceptance criteria, the generated reference must include the required symbol. KDoc in the source and a successful Gradle build alone are insufficient. A screenshot shared only in chat does not satisfy the README requirement.

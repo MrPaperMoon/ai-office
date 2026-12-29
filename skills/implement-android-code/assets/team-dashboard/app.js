@@ -34,7 +34,7 @@ async function fetchLocal(url, options = {}) {
     headers: { ...apiHeaders, ...options.headers } });
   if (res.ok || res.status === 304) return res;
   const body = await res.json().catch(() => ({}));
-  const error = new Error(body.error || "Данные недоступны. Проверьте проект.");
+  const error = new Error(body.error || "Couldn’t load the project data. Check the project folder and .codex-agents/team.md.");
   error.status = res.status;
   throw error;
 }
@@ -45,7 +45,7 @@ async function loadPreview() {
   if (!image) return;
   const missing = () => {
     image.replaceWith(Object.assign(document.createElement("span"), {
-      textContent: "Скриншот недоступен. Проверьте файл в previews.",
+      textContent: "Can’t load the screenshot. Check the file in .codex-agents/previews/.",
     }));
   };
   try {
@@ -65,7 +65,7 @@ function render({reset = false, focus} = {}) {
   const oldScroll = [...main.children].map(p => p.scrollTop);
   const tabScroll = main.querySelector(".switch")?.scrollLeft || 0;
   ui = new Dashboard(ui.data, view);
-  document.title = "AI Office · " + (view.library ? "Мои примеры" : pages[view.page]) + " · " + ui.data.project;
+  document.title = "AI Office · " + (view.library ? "My examples" : pages[view.page]) + " · " + ui.data.project;
   root.dataset.page = view.page;
   root.dataset.focus = view.detail ? "detail" : "list";
   root.querySelector(".office-brand").innerHTML = ui.brand();
@@ -101,7 +101,7 @@ function apply(data, initial = false) {
     data.questions.find(item => !item.answer) || data.questions[0];
   if (!initial && (old?.version !== q?.version || old?.answer?.revision !== q?.answer?.revision)) {
     if (view.page === "answers" && old && (view.editing || view.choice != null)) {
-      message("Вопрос или ответ изменился. Проверьте новый выбор.");
+      message("The question or reply changed. Review the current selection.");
     }
     clearDraft();
   }
@@ -118,7 +118,7 @@ function apply(data, initial = false) {
     if (!view.library) view.detail = false;
   }
   if (view.page === "flow" && data.links.length && !data.links.some(l => [l.to,l.from].includes(view.task))) {
-    view.task = data.links.find(l => l.type === "блокирует")?.to || data.links[0].to;
+    view.task = data.links.find(l => l.type === "blocks")?.to || data.links[0].to;
   }
   if (view.page === "people" && data.agents.length && !data.agents.some(a => a.task === view.task)) {
     view.task = data.agents[0].task;
@@ -144,10 +144,10 @@ async function refresh(force = false) {
   } catch (error) {
     if (id !== requestId) return;
     root.dataset.stale = "true";
-    const reason = error.status ? error.message : "Нет соединения с локальной панелью.";
-    message(reason + (ui ? " Показана последняя доступная версия." : " Повторяю подключение."), true);
-    if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Проверяю проект</h2>
-      <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="retry">Повторить</button></div></section>`;
+    const reason = error.status ? error.message : "Can’t connect to the local dashboard.";
+    message(reason + (ui ? " Showing the last successfully loaded data. It may be out of date." : " Reconnecting…"), true);
+    if (!ui) main.innerHTML = `<section class="pane intro"><div class="empty"><h2>Checking the project</h2>
+      <p class="body-copy">${text(reason)}</p><button class="soft-action" data-action="retry">Try again</button></div></section>`;
   }
 }
 
@@ -161,9 +161,9 @@ async function submit() {
     await fetchLocal("/api/answer", {method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({version:q.version, previous:q.answer?.revision || 0, choice})});
     clearDraft();
-    announce.textContent = "Ответ сохранён для PO.";
+    announce.textContent = "Reply saved for the PO.";
   } catch (error) {
-    message(error.status ? error.message : "Не удалось подтвердить запись. Проверяю состояние.");
+    message(error.status ? error.message : "Couldn’t verify that your reply was saved. Checking for updates…");
     if (error.status === 409) clearDraft();
   } finally {
     await refresh(true);
@@ -173,14 +173,14 @@ async function submit() {
 }
 
 async function copyPrompt() {
-  const prompt = "Используй $implement-android-code. Обнови AI Office по фактическим поручениям текущего проекта. " +
-    "Сохрани прежние записи team.md, укажи исполнителей, этапы, причины ожидания, известные отметки времени и открытые вопросы с вариантами. " +
-    "Проверь ответы через --answers. Не запускай новых исполнителей.";
+  const prompt = "Use $implement-android-code. Update AI Office with the current agent assignments for this project. " +
+    "Preserve existing entries in team.md. Use a single team-dashboard block with distinct agent paths for assignments. Include assignees, workflow stages, reasons for waiting, known timestamps, and each open question with its options. " +
+    "Read the current replies with --answers. Do not launch agents assigned to project tasks.";
   try {
     await navigator.clipboard.writeText(prompt);
-    message("Запрос скопирован. Вставьте его в чат проекта.");
+    message("Prompt copied. Paste it into the project chat.");
   } catch {
-    window.prompt("Скопируйте запрос для Codex", prompt);
+    window.prompt("Copy this prompt for Codex", prompt);
   }
 }
 
@@ -248,7 +248,7 @@ root.addEventListener("click", event => {
     case "back": view.detail = false; break;
     case "pick":
       view.choice = Number(id);
-      announce.textContent = ui.question.options[view.choice].effect;
+      announce.innerHTML = ui.logText(ui.question.options[view.choice].effect);
       break;
     case "edit":
       view.editing = true;
@@ -265,7 +265,7 @@ root.addEventListener("click", event => {
   if (["agent","task","related"].includes(action)) {
     const detail = main.querySelector(".detail-pane");
     if (detail) detail.scrollTop = 0;
-    announce.textContent = ui.selected.title;
+    announce.innerHTML = ui.logText(ui.selected.title);
   }
   if (action === "related" || action === "back") {
     const selected = main.querySelector('.list-pane [aria-pressed="true"]:not(.switch-key)');

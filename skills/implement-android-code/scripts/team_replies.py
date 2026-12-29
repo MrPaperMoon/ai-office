@@ -38,7 +38,7 @@ class ReplyRepository:
                     # Older versions could leave an empty file after rollback.
                     yield cls(db, write or db.table_exists(Reply))
         except pw.PeeweeException as error:
-            raise OSError(f"Не удалось открыть или обновить базу ответов. {error}") from error
+            raise OSError(f"Could not open or update the replies database. {error}") from error
 
     def latest(self, versions):
         """Read the last decision per active question in bounded batches."""

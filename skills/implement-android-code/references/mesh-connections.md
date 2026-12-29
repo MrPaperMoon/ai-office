@@ -1,10 +1,10 @@
-# Nearby и UDF. Адаптер, менеджер и актор
+# Nearby Connections and UDF — the adapter, manager, and actor
 
-В [примере сети Android-устройств](../../systeam-design/references/android-mesh-server.md) пользователь запускает обмен и видит его состояние. Разделим три задачи. Адаптер отвечает за SDK, менеджер направляет события нужному участнику, актор обрабатывает команды и сообщает состояние ViewModel.
+In the [Android mesh network example](../../systeam-design/references/android-mesh-server.md), the user starts a data exchange and monitors its status. Three components handle the flow. The adapter wraps the Nearby Connections SDK. The manager routes events to the handler for each peer. The actor processes commands and exposes the current state to the `ViewModel`.
 
-## Как колбэк становится событием
+## How a callback becomes an event
 
-Внутри адаптера Nearby получаем результат подключения. Одно обнаружение соседа ещё не даёт права считать его подключённым.
+The Nearby adapter receives the connection result. Discovering a peer alone does not establish that it is connected.
 
 ```kotlin
 override fun onConnectionResult(endpointId: String, result: ConnectionResolution) {
@@ -16,7 +16,7 @@ override fun onConnectionResult(endpointId: String, result: ConnectionResolution
 }
 ```
 
-Для этого упражнения первая подписка включает поиск и объявление, а уход последнего подписчика освобождает соединения. Ниже `listeners` хранит функции доставки. Регистрация, снятие и вызов `publish` выполняются на одном диспетчере. Фрагмент показывает время жизни регистрации. Политику доставки при переполнении буфера выбирают отдельно.
+In this example, the first subscription starts discovery and advertising. When the last subscriber leaves, the adapter releases the connections. The `listeners` map stores one callback per subscription. Listener registration, removal, and calls to `publish` all run on the same dispatcher. This snippet shows how long each listener stays registered. Decide separately how to deliver events if the buffer overflows.
 
 ```kotlin
 suspend fun observe(listener: (LinkEvent) -> Unit) {
@@ -32,11 +32,11 @@ suspend fun observe(listener: (LinkEvent) -> Unit) {
 }
 ```
 
-В данном варианте обработчик подписки менеджера помещает события в поток `events`. Записи диспетчеризуются последовательно. На уровне экрана подписка на состояние сервиса живёт отдельно от подписки менеджера на SDK.
+In this example, the manager’s subscription handler forwards events to the `events` stream. Events are dispatched sequentially. The screen’s subscription to service state has a lifetime independent of the manager’s subscription to the SDK.
 
-## Кто отвечает за конкретный обмен
+## Who owns each exchange?
 
-На один `endpointId` приходится один активный обработчик. Замыкание отправки удерживает идентификатор своего адресата.
+Each `endpointId` has one active handler. The send lambda captures the peer’s ID so each reply goes to the correct recipient.
 
 ```kotlin
 private suspend fun routeEvents() {
@@ -66,11 +66,11 @@ private suspend fun routeEvents() {
 }
 ```
 
-Запоздалые данные после отключения не создают обработчик заново. Если SDK может повторно использовать идентификатор до завершения доставки старых событий, добавь к ключу поколение соединения.
+A late payload after a disconnect does not recreate the handler. If the SDK can reuse an ID while events from an earlier connection are still in flight, include a connection generation number in the key.
 
-## Как команда экрана превращается в состояние
+## How a UI command becomes state
 
-ViewModel отправляет команду запуска в очередь и наблюдает `StateFlow`. Метод `send` возвращает результат постановки, чтобы вызывающая сторона могла обработать закрытие или переполнение очереди. Длительную работу запускаем отдельно от цикла обработки команд.
+The `ViewModel` enqueues a start command and observes the actor’s `StateFlow`. The actor’s `send` method returns the result of enqueueing the command so the caller can handle a closed or full queue. Long-running work starts outside the command processing loop.
 
 ```kotlin
 private val current = MutableStateFlow(ServiceState.Idle)
@@ -101,11 +101,11 @@ private suspend fun stopService() {
 }
 ```
 
-В этом контракте менеджер подтверждает готовность после успешного старта адаптера, продолжает слушать события и снимает подписку при отмене. Колбэк действует только до завершения сеанса. Если поставить `Ready` после возврата из `run`, экран будет ждать весь сеанс.
+Under this contract, the manager signals readiness once the adapter starts successfully. It keeps listening for events and unsubscribes on cancellation. The callback is valid only for the lifetime of the session. If the actor waited for `run` to return before publishing `Ready`, the screen would display `Starting` for the entire session.
 
-## Проверка
+## Verification
 
-1. Задержи подтверждение. Повторный запуск в `Starting` не создаёт ещё одну сессию. После подтверждения состояние уже `Ready`, хотя менеджер ещё работает.
-2. Подключи двух соседей. Проверь адрес каждого ответа, заверши обмен с первым и доставь данные второму.
-3. Отключи одну из двух подписок на адаптер. Поиск ещё активен. После снятия последней проверь остановку и очистку таблицы обменов.
-4. Различи ошибку запуска и штатную отмену. В первом случае экран видит `Failed`, во втором команда остановки возвращает `Idle`.
+1. Delay `onReady`. A second start command while the state is `Starting` must not create another session. Once the callback fires, the state must be `Ready` even though the manager is still running.
+2. Connect two peers and check the destination of each reply. End the exchange with the first peer and verify that data still reaches the second.
+3. Cancel one of two subscriptions to the adapter. Discovery should continue. Cancel the last subscription and verify that discovery stops and the manager clears `exchanges`.
+4. Distinguish a startup failure from normal cancellation. The screen should show `Failed` if startup fails and return to `Idle` in response to a normal stop command.
