@@ -1,23 +1,25 @@
-# Интервью Grill Me с Product Owner
+# The Grill Me interview with the Product Owner
 
-Начинай каждую новую задачу с интервью, в том числе при прямом вызове одного навыка. Проведи его один раз до Jira-flow, назначения исполнителей, ТЗ и реализации. При продолжении восстанови запись и разбери только открытые или изменившиеся вопросы. Исполнители получают результат от PO и не запускают интервью заново.
+In Codex, the PO [opens AI Office](team-dashboard.md#how-to-open-the-dashboard) automatically when starting or resuming project work, including direct requests to a single skill. Only the PO handles the dashboard.
 
-## Как провести интервью
+Start each new task with an interview, even when the user invokes a single skill directly. Run it once, before starting the Jira workflow, assigning work, writing requirements, or implementing the change. When resuming a task, retrieve the interview record and revisit only questions that are still open or have changed. Assignees use the results from the PO without repeating the interview.
 
-1. **PO вызывает Grill Me.** Поручи отдельному субагенту с чистым контекстом вызвать `$engineering-suite-grill-me:entry-grill-me`. Передай исходный запрос, ограничения, прежние решения и путь к проекту. Если делегирование недоступно, вызови навык сам, разделяя роли. Если плагин GrillMe недоступен, используй [встроенную процедуру grilling](grill-me/grilling.md).
-2. **Собеседник Grill Me — PO.** Передай интервьюеру инструкцию «Задавай вопросы мне, PO. Возвращай пронумерованные вопросы с рекомендациями, дождись моих ответов. Только интервью и проверка фактов, без общения с пользователем, правок проекта и запуска разработки». В проекте сверь термины и реальные сценарии. Не создавай словарь или ADR в ходе интервью.
-3. **PO отвечает первым.** На каждый вопрос найди ответ в запросе, прежних решениях, требованиях или проверяемых фактах проекта. Укажи основание. Код показывает, что происходит сейчас. Ожидаемый результат выводи из согласованных правил. В пределах [явного поручения](agent-team.md#границы-решений) сделай выбор сам.
-4. **Только PO спрашивает пользователя.** Если ответа нет, источники противоречат друг другу или нужен новый выбор за пределами поручения, передай пользователю только эти вопросы. Покажи, что меняется на одном примере, и дай рекомендацию. Оставь вопрос открытым до ответа. Не считай рекомендацию, молчание или «продолжи» решением.
-5. **Верни ответы Grill Me.** Передай тому же интервьюеру ответы PO и пользователя. В следующем раунде разбери вопросы, которые теперь можно задать без догадок. Когда вопросов больше нет, PO сверяет итог с записью и подтверждает его интервьюеру. Дополнительное подтверждение пользователя для уже решённых вопросов не требуется.
+## How to conduct the interview
 
-## Что передать для ТЗ
+1. **The PO runs Grill Me.** Ask a separate subagent with a clean context to invoke `$engineering-suite-grill-me:entry-grill-me`. Give it the original request, constraints, previous decisions, and project path. If delegation is unavailable, invoke the skill yourself and keep the interviewer and PO roles separate. If the Grill Me plugin is unavailable, use the [bundled interview procedure](grill-me/grilling.md).
+2. **Grill Me interviews the PO.** Tell the interviewer, “Direct your questions to me, the PO. Number each question, include your recommended answer, and wait for my replies. Limit your work to the interview and fact-checking. Do not contact the user, edit the project, or start development.” Check the terminology and actual scenarios in the project. Do not create a glossary or an architecture decision record (ADR) during the interview.
+3. **The PO answers first.** For each question, look for an answer in the request, earlier decisions, requirements, or verifiable project facts. Record the basis for the answer. Use the code to establish current behavior and agreed rules to determine expected behavior. Make decisions yourself within the scope of [explicitly delegated authority](agent-team.md#decision-boundaries).
+4. **Only the PO asks the user.** Ask the user only when the answer is missing, sources conflict, or a new decision falls outside your authority. Use the same example to show how the options differ and recommend one. Keep the question open until the user answers. A recommendation, silence, or a request to “continue” does not settle it.
+5. **Send the answers back to Grill Me.** Give the same interviewer the PO’s and the user’s answers. In the next round, address questions you can now ask without making assumptions. When no questions remain, the PO checks the summary against the interview record and confirms it with the interviewer. The user does not need to reconfirm settled decisions.
 
-В каждом раунде PO сразу фиксирует все вопросы, включая те, на которые ответил сам. До обращения к пользователю запиши и нерешённые вопросы. Обновляй ту же строку после ответа, сохраняй номер при продолжении.
+## What to hand off for the requirements specification
 
-| № | Вопрос Grill Me | Ответ или «открыт» | Кто ответил и на каком основании | На какой сценарий влияет |
+In each round, the PO records every question immediately, including those the PO answered personally. Record unresolved questions before asking the user. When an answer arrives, update the same row. Keep the question number when resuming the interview.
+
+| No. | Grill Me question | Answer or “Open” | Who answered and on what basis | Affected scenario |
 |---|---|---|---|---|
-| Q1 | Что произойдёт при повторном нажатии «+»? | Количество вырастет ещё на единицу | PO по прямому требованию о двух нажатиях | Изменение количества до ответа сервера |
+| Q1 | What happens when the user taps “+” a second time? | The quantity increases by one again | The PO, based on the explicit requirement for two taps | Changing the quantity before the server responds |
 
-Храни запись у задачи в [локальной схеме PO](agent-team.md#сохрани-схему-в-рабочем-проекте). При обсуждении или без права записи веди её в диалоге. Передай запись через PM аналитику, при самостоятельной работе используй её сам. В ТЗ перенеси принятые правила и открытые вопросы с последствиями. Историю интервью оставь в рабочей записи.
+Keep the record with the task in the [PO’s local team chart](agent-team.md#save-the-team-chart-in-the-working-project). For discussion or when you cannot write files, keep it in the conversation. Pass the record to the analyst through the PM. If you are working alone, use it yourself. Include agreed rules and open questions with their consequences in the specification. Keep the interview history in the working record.
 
-До ответа отложи зависимый сценарий. Если запрошено только интервью, покажи запись и вопросы пользователю и остановись до составления ТЗ.
+Defer the scenario that depends on the answer until you receive it. If the user requested only the interview, show them the record and questions, then stop before drafting the requirements.

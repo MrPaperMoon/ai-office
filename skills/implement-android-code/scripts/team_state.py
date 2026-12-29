@@ -19,12 +19,21 @@ class Conflict(Invalid):
 
 
 STATES = {"work", "queue", "block", "done", "ask"}
-LINKS = {"блокирует", "исправляет", "исследует", "связана с"}
+LINKS = {"blocks", "fixes", "investigates", "relates to"}
+# Accept existing project snapshots and team logs without rewriting them.
+LEGACY_LINKS = {"блокирует": "blocks", "исправляет": "fixes",
+                "исследует": "investigates", "связана с": "relates to"}
+TASK_TYPES = {"feature", "research", "bug fix", "bugfix", "фича", "исследование", "багфикс"}
 IDENTIFIER = re.compile(r"[\w.-]{1,80}")
 IMAGE = re.compile(r"[\w-][\w.-]{0,100}\.png", re.I)
 MAX_DOCUMENT = 2 * 1024 * 1024
 MAX_IMAGE = 5 * 1024 * 1024
 DB = "team-answers.sqlite3"
+
+
+def link_type(value):
+    """Use one vocabulary for the dashboard, duplicate checks, and cycle detection."""
+    return LEGACY_LINKS.get(value, value)
 
 
 def fingerprint(value):
@@ -38,36 +47,39 @@ def require(ok, message):
 
 
 def fields(row, required, optional=""):
-    require(isinstance(row, dict), "Ожидается объект JSON.")
+    require(isinstance(row, dict), "Expected a JSON object.")
     for key in required.split():
-        require(isinstance(row.get(key), str) and row[key].strip(), f"Заполните поле «{key}».")
+        require(isinstance(row.get(key), str) and row[key].strip(), f"Field '{key}' must be a nonempty string.")
     for key in optional.split():
         if key in row:
-            require(isinstance(row[key], str), f"Поле «{key}» должно содержать текст.")
+            require(isinstance(row[key], str), f"'{key}' must contain text.")
 
 
 def records(obj, key):
     rows = obj.get(key, [])
     require(isinstance(rows, list) and all(isinstance(row, dict) for row in rows),
-            f"«{key}» должен быть массивом объектов.")
+            f"'{key}' must be an array of objects.")
     return rows
 
 
 def unique_id(row, ids):
     key = row["id"]
-    require(IDENTIFIER.fullmatch(key) and key not in ids, f"Неверный или повторный ID «{key}».")
+    require(IDENTIFIER.fullmatch(key) and key not in ids, f"Invalid or duplicate ID '{key}'.")
     ids.add(key)
 
 
 def validate(snapshot):
     """Check links, history and question identity before offering an actionable choice."""
-    fields(snapshot, "project")
+    fields(snapshot, "project", "lang")
+    if "lang" in snapshot:
+        require(re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*", snapshot["lang"]),
+                "Use a language tag such as 'en', 'ru' or 'en-GB' for the team log.")
     tasks, questions, waiting = set(), set(), set()
     for task in records(snapshot, "tasks"):
         fields(task, "id title state", "note stage next")
         unique_id(task, tasks)
         key = task["id"]
-        require(task["state"] in STATES, f"{key} — неизвестное состояние.")
+        require(task["state"] in STATES, f"Unknown state for {key}.")
         if task["state"] == "ask":
             waiting.add(key)
         if task["state"] == "block":
@@ -76,40 +88,40 @@ def validate(snapshot):
         history = records(task, "history")
         for change in history:
             fields(change, "at state", "text")
-            require(change["state"] in STATES, f"{key} — неизвестное состояние в истории.")
+            require(change["state"] in STATES, f"Unknown state in the history of {key}.")
             try:
                 instant = datetime.fromisoformat(change["at"].replace("Z", "+00:00"))
             except ValueError:
-                raise Invalid(f"{key} — неверное время в истории.") from None
+                raise Invalid(f"Invalid timestamp in the history of {key}.") from None
             require(instant.tzinfo and (last is None or instant >= last),
-                    f"{key} — проверьте часовой пояс и порядок событий.")
+                    f"Use timestamps with time zones and list events in chronological order for {key}.")
             last = instant
         require(not history or history[-1]["state"] == task["state"],
-                f"{key} — последний переход расходится с текущим состоянием.")
+                f"The last transition for {key} does not match its current state.")
 
     for agent in records(snapshot, "agents"):
         fields(agent, "name role task", "path activity state")
-        require(agent["task"] in tasks, f"{agent['name']} — задача не найдена.")
-        require(agent.get("state", "work") in STATES, "Неизвестный статус поручения.")
+        require(agent["task"] in tasks, f"No matching task for {agent['name']}.")
+        require(agent.get("state", "work") in STATES, "Unknown assignment state.")
         require(agent.get("state") != "ask" or agent["task"] in waiting,
-                f"{agent['name']} — нет открытого вопроса.")
+                f"No open question for {agent['name']}.")
 
     dependencies = TopologicalSorter()
     seen = set()
     for link in records(snapshot, "links"):
         fields(link, "from to type reason")
-        a, b, kind = link["from"], link["to"], link["type"]
+        a, b, kind = link["from"], link["to"], link_type(link["type"])
         require(a in tasks and b in tasks and a != b and kind in LINKS,
-                f"Проверьте связь {a} → {b}.")
-        pair = tuple(sorted((a, b))) if kind == "связана с" else (a, b)
-        require((pair, kind) not in seen, f"Повтор связи {a} → {b}.")
+                f"Invalid link {a} → {b}. Check the link type and use two distinct, existing task IDs.")
+        pair = tuple(sorted((a, b))) if kind == "relates to" else (a, b)
+        require((pair, kind) not in seen, f"Duplicate link {a} → {b}.")
         seen.add((pair, kind))
-        if kind == "блокирует":
+        if kind == "blocks":
             dependencies.add(b, a)
     try:
         dependencies.prepare()
     except CycleError:
-        raise Invalid("В зависимостях есть цикл блокировок.") from None
+        raise Invalid("Blocking dependencies form a cycle.") from None
 
     asked = set()
     for question in records(snapshot, "questions"):
@@ -117,18 +129,18 @@ def validate(snapshot):
         unique_id(question, questions)
         key = question["task"]
         require(key in waiting,
-                f"{key} — у задачи с вопросом должен быть статус ask.")
+                f"Set the state of {key} to 'ask' while it has an open question.")
         asked.add(key)
         options = records(question, "options")
-        require(len(options) >= 2, f"{key} — покажите хотя бы два варианта.")
+        require(len(options) >= 2, f"Provide at least two options for {key}.")
         labels = set()
         for option in options:
             fields(option, "label effect", "image")
-            require(option["label"] not in labels, f"{key} — варианты должны отличаться.")
+            require(option["label"] not in labels, f"Use distinct option labels for {key}.")
             labels.add(option["label"])
             if option.get("image"):
-                require(IMAGE.fullmatch(option["image"]), f"{key} — укажите имя PNG без пути.")
-    require(waiting == asked, f"Добавьте вопрос для {', '.join(sorted(waiting - asked))}.")
+                require(IMAGE.fullmatch(option["image"]), f"Enter a PNG filename without a path for {key}.")
+    require(waiting == asked, f"Add a question for {', '.join(sorted(waiting - asked))}.")
 
 
 def legacy(text, project):
@@ -142,7 +154,7 @@ def legacy(text, project):
             current = None
         if line.startswith("|"):
             cells = [x.strip() for x in line.strip("|").split("|")]
-            if cells and cells[0] == "Путь и ID":
+            if cells and cells[0].casefold() in {"path and id", "путь и id"}:
                 table = True
             elif table and len(cells) >= 4 and "/root" in cells[0]:
                 path = cells[0].split(" · ")[-1]
@@ -154,18 +166,18 @@ def legacy(text, project):
         if len(parts) < 2:
             continue
         rel = parts[0].split(" → ")
-        if len(rel) == 3 and rel[1] in LINKS:
-            links.append({"from": rel[0], "type": rel[1], "to": rel[2], "reason": " · ".join(parts[1:])})
+        if len(rel) == 3 and link_type(rel[1]) in LINKS:
+            links.append({"from": rel[0], "type": link_type(rel[1]), "to": rel[2], "reason": " · ".join(parts[1:])})
             continue
         key = parts[0].lstrip("# ")
-        if re.fullmatch(r"[A-ZА-Я][\w-]*-\d+\w*", key):
+        if re.fullmatch(r"[A-ZА-ЯЁ][\w-]*-\d+\w*", key):
             current = key
             if len(parts) >= 3 and "/" in parts[1] and " " not in parts[1]:
                 path = parts[1]
                 agents[path] = {"name": path.split("/")[-1], "role": parts[2], "path": path,
                                 "task": key, "activity": " · ".join(parts[3:])}
             else:
-                typed = len(parts) >= 3 and parts[1] in {"Фича", "Исследование", "Багфикс"}
+                typed = len(parts) >= 3 and parts[1].casefold() in TASK_TYPES
                 title = parts[2] if typed else parts[1]
                 entry = tasks.setdefault(key, {"id": key, "state": "unknown", "title": title})
                 if typed or line.startswith("#"):
@@ -175,7 +187,7 @@ def legacy(text, project):
                     entry["stage"] = parts[-1]
         elif re.fullmatch(r"/root(?:/[\w-]+)*", parts[0]):
             path = parts[0]
-            agents[path] = {"name": path.split("/")[-1], "role": "Запись", "path": path,
+            agents[path] = {"name": path.split("/")[-1], "role": "Log entry", "path": path,
                             "task": current, "activity": " · ".join(parts[1:])}
 
     for index, agent in enumerate(agents.values()):
@@ -195,24 +207,26 @@ def parse(text, project):
     starts = list(re.finditer(r"(?m)^[ \t]*" + fence + r"team-dashboard[ \t]*\r?$", text))
     if not starts:
         return legacy(text, project)
-    require(len(starts) == 1, "Оставьте один блок team-dashboard в team.md.")
+    require(len(starts) == 1, "Keep exactly one team-dashboard block in team.md.")
     block = text[starts[0].end():]
     end = re.search(r"(?m)^[ \t]*" + fence + r"[ \t]*\r?$", block)
-    require(end, "Закройте блок team-dashboard в team.md.")
+    require(end, "Close the team-dashboard block in team.md.")
     try:
         snapshot = json.loads(block[:end.start()])
     except json.JSONDecodeError as error:
         line = text[:starts[0].end()].count("\n") + error.lineno
-        raise Invalid(f"Проверьте JSON в team.md, строка {line}, столбец {error.colno}.") from None
+        raise Invalid(f"Check the JSON in team.md at line {line}, column {error.colno}.") from None
     validate(snapshot)
+    for link in snapshot.get("links", []):
+        link["type"] = link_type(link["type"])
     return {**{k: snapshot.get(k, []) for k in ("tasks", "agents", "links", "questions")},
-            "project": snapshot["project"], "mode": "project"}
+            "project": snapshot["project"], "lang": snapshot.get("lang"), "mode": "project"}
 
 
 def local_path(parent, name):
     path = parent / name
     require(not path.is_symlink() and not getattr(path, "is_junction", lambda: False)()
-            and path.resolve() == path, f"Недопустимая ссылка на {name}.")
+            and path.resolve() == path, f"Invalid path for {name}. Use a direct path without symbolic links or junctions.")
     return path
 
 
@@ -230,7 +244,7 @@ def git_protects_replies(root, worktree):
     try:
         import pygit2
     except ImportError:
-        raise Invalid("Для проверки .gitignore запустите автономную сборку AI Office или установите Git.") from None
+        raise Invalid("Use the standalone build of AI Office or install Git to check .gitignore.") from None
     folder = (root.relative_to(worktree) / ".codex-agents").as_posix() + "/"
     repo = None
     try:
@@ -240,7 +254,7 @@ def git_protects_replies(root, worktree):
         prefix = folder.casefold()
         return not any(entry.path.casefold().startswith(prefix) for entry in repo.index)
     except (pygit2.GitError, KeyError, ValueError):
-        raise Invalid("Не удалось проверить Git. Ответ не записан.") from None
+        raise Invalid("The Git check failed. Your reply was not saved.") from None
     finally:
         if repo is not None:
             repo.free()
@@ -251,17 +265,17 @@ def require_ignored(root):
     worktree = next((p for p in (root, *root.parents) if (p / ".git").exists()), None)
     if worktree:
         require(git_protects_replies(root, worktree),
-                "Сначала исключите /.codex-agents/ из Git и проверьте отслеживаемые файлы.")
+                "Make sure Git ignores /.codex-agents/ and tracks no files in that directory.")
     else:
         rules = root / ".gitignore"
         require(rules.is_file() and "/.codex-agents/" in rules.read_text("utf-8-sig").splitlines(),
-                "Сначала добавьте /.codex-agents/ в корневой .gitignore.")
+                "First add /.codex-agents/ to the root .gitignore file.")
 
 
 class Team:
     def __init__(self, root):
         self.root = Path(root).resolve(strict=True)
-        require(self.root.is_dir(), "Укажите корневой каталог проекта.")
+        require(self.root.is_dir(), "Specify the project root directory.")
 
     @property
     def directory(self):
@@ -271,7 +285,7 @@ class Team:
     def database(self):
         path = local_path(self.directory, DB)
         if path.exists():
-            require(path.is_file() and path.stat().st_nlink == 1, "Проверьте файл ответов.")
+            require(path.is_file() and path.stat().st_nlink == 1, "The replies database must be a regular file with no additional hard links.")
         return path
 
     def revision(self):
@@ -292,7 +306,7 @@ class Team:
             return {"mode": "empty", "project": self.root.name, "tasks": [], "agents": [],
                     "links": [], "questions": [], "updated": None}
         require(path.is_file() and path.stat().st_size <= MAX_DOCUMENT,
-                "Проверьте файл team.md. Максимальный размер 2 МБ.")
+                "team.md must be a regular file no larger than 2 MB.")
         data = parse(path.read_text(encoding="utf-8-sig"), self.root.name)
         data["updated"] = int(path.stat().st_mtime * 1000)
         for q in data["questions"]:
@@ -317,29 +331,29 @@ class Team:
 
         require(isinstance(request, dict) and type(request.get("choice")) is int
                 and type(request.get("previous")) is int and isinstance(request.get("version"), str),
-                "Проверьте вопрос и вариант ответа.")
+                "Check the question and the selected option.")
         version = request["version"]
         snapshot = self.snapshot()
         question = next((q for q in snapshot["questions"] if q["version"] == version), None)
         if not question:
-            raise Conflict("Вопрос изменился. Проверьте варианты ещё раз.")
+            raise Conflict("The question has changed. Review the options again.")
         choice = request["choice"]
-        require(0 <= choice < len(question["options"]), "Такого варианта ответа нет.")
+        require(0 <= choice < len(question["options"]), "That option does not exist.")
         require_ignored(self.root)
         with ReplyRepository.open(self.database, write=True) as replies:
             previous = replies.latest([version]).get(version)
             if (previous["revision"] if previous else 0) != request["previous"]:
-                raise Conflict("Ответ уже изменился в другой вкладке. Проверьте актуальный выбор.")
+                raise Conflict("The reply changed in another tab. Review the current selection.")
             if previous and previous["choice"] == choice:
                 return
             if not any(q["version"] == version for q in self.snapshot()["questions"]):
-                raise Conflict("Вопрос уже изменился. Проверьте варианты ещё раз.")
+                raise Conflict("The question has changed. Review the options again.")
             replies.append(question, choice)
 
     def preview(self, name):
-        require(IMAGE.fullmatch(name), "Укажите имя PNG.")
+        require(IMAGE.fullmatch(name), "Enter a PNG filename.")
         path = local_path(local_path(self.directory, "previews"), name)
-        require(path.is_file() and path.stat().st_size <= MAX_IMAGE, "Проверьте PNG до 5 МБ.")
+        require(path.is_file() and path.stat().st_size <= MAX_IMAGE, "Use a PNG file no larger than 5 MB.")
         image = path.read_bytes()
-        require(image.startswith(b"\x89PNG\r\n\x1a\n"), "Ожидается PNG.")
+        require(image.startswith(b"\x89PNG\r\n\x1a\n"), "Expected a PNG file.")
         return image

@@ -1,18 +1,18 @@
-# Facade — Фасад
+# Facade
 
-[К группе «Структурные»](structural.md)
+[Back to structural patterns](structural.md)
 
-Фасад предоставляет потребителю операции более высокого уровня и внутри выполняет нужный протокол нескольких объектов.
+A facade exposes higher-level operations to the caller and coordinates the underlying protocol across several components.
 
-**Участники.** Публикатор координирует выдачу адреса, загрузку и подтверждение. Каждый клиент отвечает за свой шаг.
+**Participants.** The publisher coordinates obtaining an upload URL, uploading the content, and confirming the result. Each client handles its own step.
 
-Публикация клипа требует получить адрес загрузки, передать содержимое и подтвердить результат. Фасад предоставляет приложению одну операцию publish.
+Publishing a clip requires obtaining an upload URL, sending the content, and confirming the result. The facade exposes a single `publish` operation to the app.
 
-**Выигрыш.** Потребители освобождаются от порядка вызовов трёх клиентов и знания их форматов.
+**Benefit.** Callers can publish a clip without depending on the order of the three client calls or the data formats exchanged between them.
 
-**Цена.** Контракт фасада должен описывать частичный успех и повтор операции. В примере показан успешный путь.
+**Cost.** The facade’s contract must describe partial success and how to retry the operation. The example shows the successful path.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Publisher.publish(clip):
@@ -22,7 +22,7 @@ Publisher.publish(clip):
 print publisher.publish("demo")
 ```
 
-Ожидаемый вывод примеров — `published demo`.
+The expected output for each example is `published demo`.
 
 ## Java
 

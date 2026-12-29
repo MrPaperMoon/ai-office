@@ -1,18 +1,18 @@
-# Template Method — Шаблонный метод
+# Template Method
 
-[К группе «Поведенческие»](behavioral.md)
+[Back to behavioral patterns](behavioral.md)
 
-Общий метод фиксирует последовательность алгоритма и вызывает настраиваемые шаги. Подкласс переопределяет шаг или, при использовании композиции, предоставляет его реализацию.
+A template method defines the order of the algorithm’s steps and calls the customizable ones. A subclass can override a step. With composition, a collaborator supplies its implementation.
 
-**Участники.** Импортёр подготавливает исходную строку, конкретный декодер определяет формат результата.
+**Participants.** The importer prepares the input string. The concrete decoder determines the format of the result.
 
-Импорт заметки всегда очищает лишние пробелы по краям, затем декодирует значение. Подтип задаёт только шаг декодирования.
+The note importer trims the spaces around the sample input before decoding it. The subclass supplies only the decoding step.
 
-**Выигрыш.** Шаги с общими гарантиями и их порядок проверяются в одном месте.
+**Benefit.** You can verify the guarantees of the shared steps and their execution order in one place.
 
-**Цена.** Подкласс зависит от порядка вызовов. В языках с композицией тот же алгоритм удобно оформить как функцию с переданным шагом.
+**Cost.** The subclass depends on the order of calls. In languages that favor composition, you can implement the same algorithm as a function that takes the variable step as an argument.
 
-## Псевдокод
+## Pseudocode
 
 ```text
 Importer.run(raw):
@@ -22,7 +22,7 @@ TaggedImporter.decode(clean) = "note/" + clean
 print TaggedImporter.run(" A ")
 ```
 
-Ожидаемый вывод примеров — `note/A`.
+The expected output for each example is `note/A`.
 
 ## Java
 

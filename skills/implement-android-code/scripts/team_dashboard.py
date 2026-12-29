@@ -53,8 +53,8 @@ class Handler(BaseHTTPRequestHandler):
         except Invalid as error:
             self.json(409 if isinstance(error, Conflict) else 422, {"error": str(error)})
         except IO_ERRORS:
-            error = ("Не удалось открыть личную библиотеку. Проверьте доступ к папке .ai-office."
-                     if self.path.startswith("/api/examples") else "Проверьте доступ к team.md, файлу ответов и Git.")
+            error = ("Can’t open your library. Check access to the .ai-office folder."
+                     if self.path.startswith("/api/examples") else "Check access to team.md, the reply database, and Git.")
             self.json(503, {"error": error})
 
     do_POST = do_GET
@@ -86,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "GET" and self.path.startswith("/api/preview/"):
             parts = urlsplit(self.path).path.split("/")
             require(len(parts) == 5 and parts[4].isdecimal() and len(parts[4]) < 6,
-                    "Проверьте ссылку предпросмотра.")
+                    "Check the preview link.")
             choice = int(parts[4])
             for q in team.snapshot()["questions"]:
                 if q["version"] == parts[3] and choice < len(q["options"]):
@@ -101,11 +101,11 @@ class Handler(BaseHTTPRequestHandler):
             length = self.headers.get("Content-Length", "")
             limit = 2048 if self.path == "/api/answer" else 32768
             require(length.isdecimal() and len(length) <= 5 and 0 < int(length) <= limit,
-                    "Неверный размер запроса.")
+                    "Invalid request size.")
             try:
                 request = json.loads(self.rfile.read(int(length)))
             except (ValueError, RecursionError):
-                return self.json(400, {"error": "Неверный формат ответа."})
+                return self.json(400, {"error": "The request body must be valid JSON."})
             if self.path == "/api/examples/patch":
                 from example_patch import prepare_patch
                 index = ENTRY.resolve().parents[1] / "references" / "examples.md"
@@ -138,17 +138,17 @@ def replies(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AI Office · локальная панель команды Modern Android Patterns")
-    parser.add_argument("--project", type=Path, default=Path.cwd(), help="корень проекта")
-    parser.add_argument("--port", type=int, default=0, help="порт на 127.0.0.1 (по умолчанию свободный)")
-    parser.add_argument("--open", action="store_true", help="открыть страницу в браузере")
-    parser.add_argument("--choose", action="store_true", help="выбрать папку проекта в диалоге")
+    parser = argparse.ArgumentParser(description="AI Office · Local team dashboard for Modern Android Patterns")
+    parser.add_argument("--project", type=Path, default=Path.cwd(), help="project root directory")
+    parser.add_argument("--port", type=int, default=0, help="listen on this port at 127.0.0.1 (default: choose an available port)")
+    parser.add_argument("--open", action="store_true", help="open the dashboard in your browser")
+    parser.add_argument("--choose", action="store_true", help="open a dialog to choose the project folder")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="проверить снимок без запуска сервера")
-    mode.add_argument("--answers", action="store_true", help="показать ответы на текущие вопросы")
-    mode.add_argument("--examples", metavar="QUERY", help="найти до трёх личных примеров по ключевым словам")
-    mode.add_argument("--wait", type=int, metavar="SEC", help="ждать нового ответа до SEC секунд")
-    parser.add_argument("--after", type=int, default=0, help="показать ответы после номера ревизии")
+    mode.add_argument("--check", action="store_true", help="validate the project snapshot and previews without starting the server")
+    mode.add_argument("--answers", action="store_true", help="print the latest reply to each current question as JSON")
+    mode.add_argument("--examples", metavar="QUERY", help="search your library by keyword and return up to three examples")
+    mode.add_argument("--wait", type=int, metavar="SEC", help="wait up to SEC seconds for a new reply")
+    parser.add_argument("--after", type=int, default=0, help="return only replies with a revision greater than this number")
     args = parser.parse_args()
     if args.examples is not None:
         from team_examples import Library
@@ -158,7 +158,7 @@ def main():
         from tkinter import Tk, filedialog
         dialog = Tk()
         dialog.withdraw()
-        selected = filedialog.askdirectory(title="Выберите корневую папку проекта", mustexist=True)
+        selected = filedialog.askdirectory(title="Choose the project root folder", mustexist=True)
         dialog.destroy()
         if not selected:
             return
@@ -186,7 +186,7 @@ def main():
                 print(json.dumps(answers, ensure_ascii=False, indent=2))
                 return
             time.sleep(min(1, max(0, until - time.monotonic())))
-    require(0 <= args.port <= 65535, "Порт должен быть от 0 до 65535.")
+    require(0 <= args.port <= 65535, "The port must be between 0 and 65535.")
     with make_server(team, args.port) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(url, flush=True)
