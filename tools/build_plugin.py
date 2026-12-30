@@ -2,6 +2,7 @@
 
 from importlib.metadata import distribution
 from pathlib import Path
+import json
 import os
 import shutil
 import subprocess
@@ -57,11 +58,16 @@ def build(work, revision):
 
     # Reading an empty, pre-existing history exercises both Peewee and SQLite.
     project = work / "sample"
-    private = project / ".codex-agents"
-    private.mkdir(parents=True)
+    project.mkdir()
+    (project / ".gitignore").write_text("/.codex-agents/\n", "utf-8")
+    command = [executable, "--project", project, "--chat-id", "build-test"]
+    subprocess.run([*command, "--init-chat"], cwd=work, check=True)
+    private = project / ".codex-agents/chats/build-test"
     shutil.copyfile(source / SKILL / "references/team-dashboard.md", private / "team.md")
     (private / "team-answers.sqlite3").touch()
-    subprocess.run([executable, "--project", project, "--check"], cwd=work, check=True)
+    result = json.loads(subprocess.check_output([*command, "--check"], cwd=work))
+    if result["chatId"] != "build-test" or result["mode"] != "project" or not result["questions"]:
+        raise RuntimeError("The bundled dashboard did not load its chat snapshot")
 
     with ZipFile(archive, "a", compression=ZIP_DEFLATED) as plugin:
         for path in sorted(runtime.rglob("*")):

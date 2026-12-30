@@ -1,9 +1,10 @@
-"""Read the PO's team.md snapshot. Only the local replies database is writable."""
+"""Keep the PO snapshot, previews and replies in the root conversation's directory."""
 
 from datetime import datetime
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -25,6 +26,8 @@ IMAGE = re.compile(r"[\w-][\w.-]{0,100}\.png", re.I)
 MAX_DOCUMENT = 2 * 1024 * 1024
 MAX_IMAGE = 5 * 1024 * 1024
 DB = "team-answers.sqlite3"
+CHAT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}")
+DEVICE = re.compile(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])", re.I)
 
 
 def fingerprint(value):
@@ -190,7 +193,7 @@ def legacy(text, project):
             "questions": [], "mode": "legacy"}
 
 
-def parse(text, project):
+def parse(text, project, *, chat_id=None):
     fence = "```"
     starts = list(re.finditer(r"(?m)^[ \t]*" + fence + r"team-dashboard[ \t]*\r?$", text))
     if not starts:
@@ -205,6 +208,8 @@ def parse(text, project):
         line = text[:starts[0].end()].count("\n") + error.lineno
         raise Invalid(f"Проверьте JSON в team.md, строка {line}, столбец {error.colno}.") from None
     validate(snapshot)
+    if "chatId" in snapshot and chat_id is not None:
+        require(snapshot["chatId"] == chat_id, "ID чата в team.md не совпадает с каталогом.")
     return {**{k: snapshot.get(k, []) for k in ("tasks", "agents", "links", "questions")},
             "project": snapshot["project"], "mode": "project"}
 
@@ -258,14 +263,41 @@ def require_ignored(root):
                 "Сначала добавьте /.codex-agents/ в корневой .gitignore.")
 
 
+def chat_directory(root):
+    return local_path(local_path(root, ".codex-agents"), "chats")
+
+
 class Team:
-    def __init__(self, root):
+    def __init__(self, root, chat_id=None, *, legacy=False):
         self.root = Path(root).resolve(strict=True)
         require(self.root.is_dir(), "Укажите корневой каталог проекта.")
 
+        if legacy:
+            require(chat_id is None, "Выберите конкретный чат или старый журнал проекта.")
+            self.chat_id = None
+        else:
+            # Bind once, before reading any file. Child agents receive the parent ID explicitly.
+            self.chat_id = os.environ.get("CODEX_THREAD_ID") if chat_id is None else chat_id
+            require(self.chat_id, "Укажите ID исходного чата через --chat-id или CODEX_THREAD_ID.")
+            require(isinstance(self.chat_id, str) and CHAT_ID.fullmatch(self.chat_id)
+                    and not DEVICE.fullmatch(self.chat_id), "Недопустимый ID чата.")
+
     @property
     def directory(self):
-        return local_path(self.root, ".codex-agents")
+        if self.chat_id is None:
+            return local_path(self.root, ".codex-agents")
+        directory = local_path(chat_directory(self.root), self.chat_id)
+        if directory.exists():
+            require(directory.is_dir() and directory.resolve().name == self.chat_id,
+                    "Проверьте каталог и регистр ID чата.")
+        return directory
+
+    def initialize(self):
+        require(self.chat_id is not None, "Старый журнал проекта доступен только для чтения.")
+        require_ignored(self.root)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        local_path(self.directory, "po").mkdir(exist_ok=True)
+        return self.directory
 
     @property
     def database(self):
@@ -276,7 +308,7 @@ class Team:
 
     def revision(self):
         """A conditional refresh only checks file metadata, even on a large team log."""
-        stamps = []
+        stamps = [self.chat_id]
         for path in (local_path(self.directory, "team.md"), self.database):
             try:
                 info = path.stat()
@@ -289,16 +321,21 @@ class Team:
     def snapshot(self):
         path = local_path(self.directory, "team.md")
         if not path.exists():
-            return {"mode": "empty", "project": self.root.name, "tasks": [], "agents": [],
+            return {"mode": "empty", "project": self.root.name, "chatId": self.chat_id,
+                    "tasks": [], "agents": [],
                     "links": [], "questions": [], "updated": None}
-        require(path.is_file() and path.stat().st_size <= MAX_DOCUMENT,
+        require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size <= MAX_DOCUMENT,
                 "Проверьте файл team.md. Максимальный размер 2 МБ.")
-        data = parse(path.read_text(encoding="utf-8-sig"), self.root.name)
+        data = parse(path.read_text(encoding="utf-8-sig"), self.root.name, chat_id=self.chat_id)
+        data["chatId"] = self.chat_id
         data["updated"] = int(path.stat().st_mtime * 1000)
         for q in data["questions"]:
             q.pop("answer", None)
             q.pop("version", None)
-            q["version"] = fingerprint([data["project"], q])
+            key = [data["project"], q]
+            if self.chat_id is not None:
+                key.insert(0, self.chat_id)
+            q["version"] = fingerprint(key)
         return data
 
     def read(self):
@@ -315,9 +352,12 @@ class Team:
     def decide(self, request):
         from team_replies import ReplyRepository
 
+        require(self.chat_id is not None, "Старый журнал проекта доступен только для чтения.")
         require(isinstance(request, dict) and type(request.get("choice")) is int
                 and type(request.get("previous")) is int and isinstance(request.get("version"), str),
                 "Проверьте вопрос и вариант ответа.")
+        if request.get("chatId", self.chat_id) != self.chat_id:
+            raise Conflict("Ответ относится к другому чату.")
         version = request["version"]
         snapshot = self.snapshot()
         question = next((q for q in snapshot["questions"] if q["version"] == version), None)
@@ -339,7 +379,7 @@ class Team:
     def preview(self, name):
         require(IMAGE.fullmatch(name), "Укажите имя PNG.")
         path = local_path(local_path(self.directory, "previews"), name)
-        require(path.is_file() and path.stat().st_size <= MAX_IMAGE, "Проверьте PNG до 5 МБ.")
+        require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size <= MAX_IMAGE, "Проверьте PNG до 5 МБ.")
         image = path.read_bytes()
         require(image.startswith(b"\x89PNG\r\n\x1a\n"), "Ожидается PNG.")
         return image

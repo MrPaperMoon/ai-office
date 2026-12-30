@@ -78,10 +78,12 @@ export class Dashboard {
   }
 
   brand() {
-    const project = text(this.data.project);
+    const { project, chatId } = this.data;
+    const label = chatId ? `Чат ${chatId.slice(-8)}` : "Архив";
+    const title = chatId ? `${project} · Чат ${chatId}` : `${project} · Архив проекта, только чтение`;
     return `<span class="brand-mark" aria-hidden="true">${[7,14,20,12,6].map(h =>
       `<i style="height:${h}px"></i>`).join("")}</span>
-      <div class="wordmark"><b>AI Office</b><span class="truncate" title="${project}">${project}</span></div>`;
+      <div class="wordmark"><b>AI Office</b><span class="truncate" title="${text(title)}">${text(label)} · ${text(project)}</span></div>`;
   }
 
   bar() {
@@ -112,6 +114,9 @@ export class Dashboard {
   }
 
   intro() {
+    if (this.data.chatId === null) {
+      return panel(empty("team", text(this.data.project), "Старый журнал проекта открыт только для чтения."), "intro");
+    }
     const recorded = this.data.mode === "legacy";
     const copy = recorded
       ? "Открыт журнал team.md. У записей без явного статуса нет данных о текущем запуске."
@@ -123,7 +128,7 @@ export class Dashboard {
   decisions() {
     const q = this.question;
     if (!q) {
-      const records = this.data.mode === "legacy";
+      const records = this.data.mode === "legacy" && this.data.chatId !== null;
       return panel(empty("done", records ? "В журнале нет вопросов для панели" : "Решений пока не требуется",
         records ? "Чтобы принимать решения здесь, попросите PO добавить вопросы в team.md."
           : "Здесь появятся варианты и их последствия, когда команде понадобится ваш выбор.",
@@ -142,13 +147,15 @@ export class Dashboard {
       `<span class="radio"></span><span class="owner-meta"><b>${text(o.label)}</b>
        <span class="caption">${text(o.effect)}</span></span>`, "option", pressed(index === j))).join("");
     const advice = q.advice ? `<div class="tip">${ico("bulb")}<span><b>PO советует</b> ${text(q.advice)}</span></div>` : "";
-    const saved = "Ответ сохранён в проекте. PO увидит его при следующей проверке и обновит задачу.";
+    const archive = this.data.chatId === null;
+    const saved = archive ? "Ответ из прежнего журнала проекта." :
+      "Ответ сохранён для этого чата. PO увидит его при следующей проверке и обновит задачу.";
     const body = confirmed
       ? `<div class="answer-info"><span class="caption">Решение сохранено · ${clock(q.answer.at)}</span>
         <b>${text(q.options[j].label)}</b></div>${tip("ok", saved)}`
       : `<div class="options" role="group" aria-label="Варианты ответа">${choices}</div>${advice}`;
     const confirm = this.view.editing ? "Обновить выбор" : "Подтвердить выбор";
-    const actions = confirmed
+    const actions = archive ? tip("time", "Архив проекта доступен только для чтения.") : confirmed
       ? (next ? button("question", next.id, "Следующий вопрос" + icon("next"), "main-action") : "") +
         button("edit", q.id, "Изменить выбор", "soft-action")
       : button("save", q.id, icon("accept") + confirm, "main-action", this.view.saving ? "disabled" : "") +
@@ -190,7 +197,7 @@ export class Dashboard {
   }
 
   praise(agent) {
-    if (!agent || this.data.mode === "legacy") return "";
+    if (!agent || this.data.mode === "legacy" || this.data.chatId === null) return "";
     if (this.view.libraryError) return tip("stop", text(this.view.libraryError));
     if (!this.view.awards) return "";
     if (!agent.contribution) return tip("team", "Попросите PO указать разные пути для этих поручений.");

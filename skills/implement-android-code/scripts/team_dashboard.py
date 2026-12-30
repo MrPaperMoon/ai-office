@@ -3,6 +3,7 @@
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +11,7 @@ import time
 from urllib.parse import urlsplit
 import webbrowser
 
-from team_state import Conflict, Invalid, Team, require
+from team_state import Conflict, Invalid, Team, chat_directory, require
 
 ENTRY = Path(sys.executable if getattr(sys, "frozen", False) else __file__)
 ASSETS = ENTRY.resolve().parents[1] / "assets" / "team-dashboard"
@@ -132,9 +133,34 @@ def replies(data):
     for q in data["questions"]:
         if answer := q.get("answer"):
             option = q["options"][answer["choice"]]
-            yield {"task": q["task"], "question": q["id"], "title": q["title"],
+            yield {"chatId": data["chatId"], "task": q["task"], "question": q["id"], "title": q["title"],
                    "answer": option["label"], "effect": option["effect"],
                    "revision": answer["revision"], "at": answer["at"]}
+
+
+def choose_team(args):
+    from tkinter import Tk, filedialog
+    dialog = Tk()
+    dialog.withdraw()
+    try:
+        if args.choose:
+            selected = filedialog.askdirectory(title="Выберите корневую папку проекта", mustexist=True)
+            if not selected:
+                return None
+            args.project = Path(selected)
+        if not args.legacy and args.chat_id is None and not os.environ.get("CODEX_THREAD_ID"):
+            chats = chat_directory(args.project.resolve(strict=True))
+            require(chats.is_dir(), "Нет папок чатов. Откройте панель из нужного чата Codex или укажите --chat-id.")
+            selected = filedialog.askdirectory(title="Выберите папку нужного чата по ID",
+                                               initialdir=str(chats), mustexist=True)
+            if not selected:
+                return None
+            folder = Path(selected)
+            require(folder.parent == chats, "Выберите папку непосредственно внутри .codex-agents/chats.")
+            args.chat_id = folder.name
+        return Team(args.project, args.chat_id, legacy=args.legacy)
+    finally:
+        dialog.destroy()
 
 
 def main():
@@ -143,7 +169,11 @@ def main():
     parser.add_argument("--port", type=int, default=0, help="порт на 127.0.0.1 (по умолчанию свободный)")
     parser.add_argument("--open", action="store_true", help="открыть страницу в браузере")
     parser.add_argument("--choose", action="store_true", help="выбрать папку проекта в диалоге")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--chat-id", help="ID исходного чата (по умолчанию CODEX_THREAD_ID)")
+    scope.add_argument("--legacy", action="store_true", help="открыть старый журнал проекта только для чтения")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--init-chat", action="store_true", help="подготовить закрытый от Git каталог чата и PO")
     mode.add_argument("--check", action="store_true", help="проверить снимок без запуска сервера")
     mode.add_argument("--answers", action="store_true", help="показать ответы на текущие вопросы")
     mode.add_argument("--examples", metavar="QUERY", help="найти до трёх личных примеров по ключевым словам")
@@ -154,23 +184,22 @@ def main():
         from team_examples import Library
         print(json.dumps(Library().search(args.examples), ensure_ascii=False, indent=2))
         return
-    if args.choose:
-        from tkinter import Tk, filedialog
-        dialog = Tk()
-        dialog.withdraw()
-        selected = filedialog.askdirectory(title="Выберите корневую папку проекта", mustexist=True)
-        dialog.destroy()
-        if not selected:
+    if args.choose or (args.open and args.chat_id is None and not args.legacy and not os.environ.get("CODEX_THREAD_ID")):
+        team = choose_team(args)
+        if team is None:
             return
-        args.project = Path(selected)
-    team = Team(args.project)
+    else:
+        team = Team(args.project, args.chat_id, legacy=args.legacy)
+    if args.init_chat:
+        print(json.dumps({"chatId": team.chat_id, "directory": str(team.initialize())}, ensure_ascii=False))
+        return
     if args.check:
         data = team.read()
         for question in data["questions"]:
             for option in question["options"]:
                 if option.get("image"):
                     team.preview(option["image"])
-        print(json.dumps({"project": data["project"], "mode": data["mode"],
+        print(json.dumps({"project": data["project"], "chatId": team.chat_id, "mode": data["mode"],
                           **{k: len(data[k]) for k in ("tasks", "agents", "links", "questions")}},
                          ensure_ascii=False))
         return

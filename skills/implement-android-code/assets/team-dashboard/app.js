@@ -65,7 +65,8 @@ function render({reset = false, focus} = {}) {
   const oldScroll = [...main.children].map(p => p.scrollTop);
   const tabScroll = main.querySelector(".switch")?.scrollLeft || 0;
   ui = new Dashboard(ui.data, view);
-  document.title = "AI Office · " + (view.library ? "Мои примеры" : pages[view.page]) + " · " + ui.data.project;
+  document.title = "AI Office · " + (view.library ? "Мои примеры" : pages[view.page]) + " · " + ui.data.project +
+    " · " + (ui.data.chatId || "Архив");
   root.dataset.page = view.page;
   root.dataset.focus = view.detail ? "detail" : "list";
   root.querySelector(".office-brand").innerHTML = ui.brand();
@@ -96,6 +97,12 @@ function clearDraft() {
 }
 
 function apply(data, initial = false) {
+  if (ui && data.chatId !== ui.data.chatId) {
+    const error = new Error("На этом адресе открыт другой чат. Откройте панель из нужного чата.");
+    error.status = 409;
+    throw error;
+  }
+  view.chatId = data.chatId;
   const old = ui?.question;
   const q = data.questions.find(item => item.id === view.question) ||
     data.questions.find(item => !item.answer) || data.questions[0];
@@ -159,7 +166,7 @@ async function submit() {
   render();
   try {
     await fetchLocal("/api/answer", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({version:q.version, previous:q.answer?.revision || 0, choice})});
+      body: JSON.stringify({chatId:ui.data.chatId, version:q.version, previous:q.answer?.revision || 0, choice})});
     clearDraft();
     announce.textContent = "Ответ сохранён для PO.";
   } catch (error) {
@@ -173,12 +180,13 @@ async function submit() {
 }
 
 async function copyPrompt() {
-  const prompt = "Используй $implement-android-code. Обнови AI Office по фактическим поручениям текущего проекта. " +
+  const prompt = `Используй $implement-android-code. Проверь, что ID текущего чата равен ${ui.data.chatId}. ` +
+    "При несовпадении остановись. Обнови AI Office по фактическим поручениям этого чата. " +
     "Сохрани прежние записи team.md, укажи исполнителей, этапы, причины ожидания, известные отметки времени и открытые вопросы с вариантами. " +
-    "Проверь ответы через --answers. Не запускай новых исполнителей.";
+    "Проверь ответы через --answers для того же чата. Не запускай новых исполнителей.";
   try {
     await navigator.clipboard.writeText(prompt);
-    message("Запрос скопирован. Вставьте его в чат проекта.");
+    message("Запрос скопирован. Вставьте его в исходный чат.");
   } catch {
     window.prompt("Скопируйте запрос для Codex", prompt);
   }

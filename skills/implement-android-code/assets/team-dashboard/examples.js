@@ -121,7 +121,7 @@ export class Examples {
         <button type="submit" class="main-action${remove ? " danger" : ""}">${ico(symbol)}${cta}</button>
       </div></footer></form>`;
     if (missing) copyRequest(this.dialog.querySelector(".prompt-example"),
-      `Используй $implement-android-code. Для поручения ${textName(target)} в AI Office подготовь по фактической работе обезличенный пример. Через PO добавь объект example только этому агенту в team.md. Укажи задачу, приём и способ проверки. Не меняй статусы и не сохраняй пример в личную библиотеку.`);
+      `Используй $implement-android-code. Только если ID текущего чата равен ${this.view.chatId}, для поручения ${textName(target)} в AI Office подготовь по фактической работе обезличенный пример. Через PO добавь объект example только этому агенту в team.md. Укажи задачу, приём и способ проверки. Не меняй статусы и не сохраняй пример в личную библиотеку.`);
     this.dialog.showModal();
   }
 
