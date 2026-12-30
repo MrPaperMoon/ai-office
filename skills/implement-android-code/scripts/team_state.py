@@ -1,9 +1,10 @@
-"""Read the PO's team.md snapshot. Only the local replies database is writable."""
+"""Keep the PO snapshot, previews and replies in the root conversation's directory."""
 
 from datetime import datetime
 from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -25,6 +26,9 @@ IMAGE = re.compile(r"[\w-][\w.-]{0,100}\.png", re.I)
 MAX_DOCUMENT = 2 * 1024 * 1024
 MAX_IMAGE = 5 * 1024 * 1024
 DB = "team-answers.sqlite3"
+CHAT_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.I | re.ASCII)
+THREAD_LINK = re.compile(r"codex://threads/([^/?#\s]+)/?(?:\?[^#()\s]*)?", re.I | re.ASCII)
+DEVICE = re.compile(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])", re.I)
 
 
 def fingerprint(value):
@@ -86,6 +90,15 @@ def validate(snapshot):
             last = instant
         require(not history or history[-1]["state"] == task["state"],
                 f"{key} — последний переход расходится с текущим состоянием.")
+
+    artifacts = set()
+    for item in records(snapshot, "artifacts"):
+        fields(item, "id title owner path", "version")
+        unique_id(item, artifacts)
+    for task in records(snapshot, "tasks"):
+        refs = task.get("artifactIds", [])
+        require(isinstance(refs, list) and all(isinstance(ref, str) and ref in artifacts for ref in refs)
+                and len(refs) == len(set(refs)), f"{task['id']} — проверьте ссылки на артефакты.")
 
     for agent in records(snapshot, "agents"):
         fields(agent, "name role task", "path activity state")
@@ -187,10 +200,10 @@ def legacy(text, project):
                           "state": "unknown", "assignment": True}
     return {"project": project, "tasks": list(tasks.values()), "agents": list(agents.values()),
             "links": [link for link in links if link["from"] in tasks and link["to"] in tasks],
-            "questions": [], "mode": "legacy"}
+            "questions": [], "artifacts": [], "mode": "legacy"}
 
 
-def parse(text, project):
+def parse(text, project, *, chat_id=None):
     fence = "```"
     starts = list(re.finditer(r"(?m)^[ \t]*" + fence + r"team-dashboard[ \t]*\r?$", text))
     if not starts:
@@ -205,7 +218,9 @@ def parse(text, project):
         line = text[:starts[0].end()].count("\n") + error.lineno
         raise Invalid(f"Проверьте JSON в team.md, строка {line}, столбец {error.colno}.") from None
     validate(snapshot)
-    return {**{k: snapshot.get(k, []) for k in ("tasks", "agents", "links", "questions")},
+    if "chatId" in snapshot and chat_id is not None:
+        require(snapshot["chatId"] == chat_id, "ID чата в team.md не совпадает с каталогом.")
+    return {**{k: snapshot.get(k, []) for k in ("tasks", "agents", "links", "questions", "artifacts")},
             "project": snapshot["project"], "mode": "project"}
 
 
@@ -258,14 +273,62 @@ def require_ignored(root):
                 "Сначала добавьте /.codex-agents/ в корневой .gitignore.")
 
 
+def thread_uuid(value):
+    require(isinstance(value, str) and CHAT_ID.fullmatch(value)
+            and value != "00000000-0000-0000-0000-000000000000", "Укажите полный UUID чата Codex.")
+    return value.lower()
+
+
+def uuid_from_link(link):
+    """Accept either Copy deeplink or Copy as Markdown without using the title or host."""
+    require(isinstance(link, str), "Укажите ссылку на чат Codex.")
+    markdown = re.fullmatch(r"\[[^\r\n]*\]\((codex://threads/[^()\s]+)\)", link.strip())
+    match = THREAD_LINK.fullmatch(markdown[1] if markdown else link.strip())
+    require(match, "Ожидается ссылка codex://threads/<UUID> на исходный чат.")
+    return thread_uuid(match[1])
+
+
+def chat_directory(root):
+    return local_path(local_path(root, ".codex-agents"), "chats")
+
+
 class Team:
-    def __init__(self, root):
+    def __init__(self, root, chat_id=None, *, chat_link=None, legacy=False):
         self.root = Path(root).resolve(strict=True)
         require(self.root.is_dir(), "Укажите корневой каталог проекта.")
 
+        if legacy:
+            require(chat_id is None and chat_link is None, "Выберите конкретный чат или старый журнал проекта.")
+            self.chat_id = None
+        else:
+            # Bind once, before reading any file. Child agents receive the parent ID explicitly.
+            selected = (os.environ.get("CODEX_THREAD_ID") or None) if chat_id is None else chat_id
+            if chat_link is not None:
+                linked = uuid_from_link(chat_link)
+                require(selected is None or thread_uuid(selected) == linked,
+                        "UUID ссылки и выбранного чата различаются. Проверьте ID исходного чата.")
+                selected = linked
+            require(selected, "Укажите --chat-link, --chat-id или CODEX_THREAD_ID исходного чата.")
+            self.chat_id = thread_uuid(selected)
+
     @property
     def directory(self):
-        return local_path(self.root, ".codex-agents")
+        if self.chat_id is None:
+            return local_path(self.root, ".codex-agents")
+        directory = local_path(chat_directory(self.root), self.chat_id)
+        if directory.exists():
+            require(directory.is_dir() and directory.resolve().name == self.chat_id,
+                    "Проверьте каталог и регистр ID чата.")
+        return directory
+
+    def initialize(self):
+        require(self.chat_id is not None, "Старый журнал проекта доступен только для чтения.")
+        require_ignored(self.root)
+        if self.directory.exists():
+            self.snapshot()  # Reject a misplaced team.md before creating the PO folder.
+        self.directory.mkdir(parents=True, exist_ok=True)
+        local_path(self.directory, "po").mkdir(exist_ok=True)
+        return self.directory
 
     @property
     def database(self):
@@ -276,7 +339,7 @@ class Team:
 
     def revision(self):
         """A conditional refresh only checks file metadata, even on a large team log."""
-        stamps = []
+        stamps = [self.chat_id]
         for path in (local_path(self.directory, "team.md"), self.database):
             try:
                 info = path.stat()
@@ -289,16 +352,23 @@ class Team:
     def snapshot(self):
         path = local_path(self.directory, "team.md")
         if not path.exists():
-            return {"mode": "empty", "project": self.root.name, "tasks": [], "agents": [],
-                    "links": [], "questions": [], "updated": None}
-        require(path.is_file() and path.stat().st_size <= MAX_DOCUMENT,
+            return {"mode": "empty", "project": self.root.name, "chatId": self.chat_id,
+                    "tasks": [], "agents": [],
+                    "links": [], "questions": [], "artifacts": [], "updated": None}
+        require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size <= MAX_DOCUMENT,
                 "Проверьте файл team.md. Максимальный размер 2 МБ.")
-        data = parse(path.read_text(encoding="utf-8-sig"), self.root.name)
+        data = parse(path.read_text(encoding="utf-8-sig"), self.root.name, chat_id=self.chat_id)
+        data["chatId"] = self.chat_id
+        if self.chat_id is None:
+            data["artifacts"] = []
         data["updated"] = int(path.stat().st_mtime * 1000)
         for q in data["questions"]:
             q.pop("answer", None)
             q.pop("version", None)
-            q["version"] = fingerprint([data["project"], q])
+            key = [data["project"], q]
+            if self.chat_id is not None:
+                key.insert(0, self.chat_id)
+            q["version"] = fingerprint(key)
         return data
 
     def read(self):
@@ -315,9 +385,12 @@ class Team:
     def decide(self, request):
         from team_replies import ReplyRepository
 
+        require(self.chat_id is not None, "Старый журнал проекта доступен только для чтения.")
         require(isinstance(request, dict) and type(request.get("choice")) is int
                 and type(request.get("previous")) is int and isinstance(request.get("version"), str),
                 "Проверьте вопрос и вариант ответа.")
+        if request.get("chatId", self.chat_id) != self.chat_id:
+            raise Conflict("Ответ относится к другому чату.")
         version = request["version"]
         snapshot = self.snapshot()
         question = next((q for q in snapshot["questions"] if q["version"] == version), None)
@@ -339,7 +412,7 @@ class Team:
     def preview(self, name):
         require(IMAGE.fullmatch(name), "Укажите имя PNG.")
         path = local_path(local_path(self.directory, "previews"), name)
-        require(path.is_file() and path.stat().st_size <= MAX_IMAGE, "Проверьте PNG до 5 МБ.")
+        require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size <= MAX_IMAGE, "Проверьте PNG до 5 МБ.")
         image = path.read_bytes()
         require(image.startswith(b"\x89PNG\r\n\x1a\n"), "Ожидается PNG.")
         return image

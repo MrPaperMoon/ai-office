@@ -1,21 +1,26 @@
 """Local team dashboard for implement-android-code."""
 
 import argparse
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
 from urllib.parse import urlsplit
 import webbrowser
 
-from team_state import Conflict, Invalid, Team, require
+from team_artifacts import describe, open_registered
+from team_state import Conflict, Invalid, Team, chat_directory, fingerprint, require
 
 ENTRY = Path(sys.executable if getattr(sys, "frozen", False) else __file__)
 ASSETS = ENTRY.resolve().parents[1] / "assets" / "team-dashboard"
 FILES = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
          "/app.js": ("app.js", "text/javascript"), "/art.js": ("art.js", "text/javascript"),
+         "/artifacts.js": ("artifacts.js", "text/javascript"),
          "/examples.js": ("examples.js", "text/javascript"),
          "/task-map.js": ("task-map.js", "text/javascript"),
          "/views.js": ("views.js", "text/javascript")}
@@ -26,10 +31,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Keep project data and browser requests out of logs.
 
-    def send(self, code, body=b"", kind="application/json", tag=None):
+    def send(self, code, body=b"", kind="application/json", tag=None, *, stream=None, size=None):
         self.send_response(code)
-        self.send_header("Content-Type", kind + ("" if kind == "image/png" else "; charset=utf-8"))
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Type", kind + ("; charset=utf-8" if kind.startswith("text/") or
+                                                kind == "application/json" else ""))
+        self.send_header("Content-Length", str(len(body) if stream is None else size))
+        if stream is not None:
+            self.send_header("Content-Disposition", "attachment")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -39,7 +47,9 @@ class Handler(BaseHTTPRequestHandler):
         if tag:
             self.send_header("ETag", tag)
         self.end_headers()
-        if body:
+        if stream is not None:
+            shutil.copyfileobj(stream, self.wfile)
+        elif body:
             self.wfile.write(body)
 
     def json(self, code, value, tag=None):
@@ -71,11 +81,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403)
         team = self.server.team
         if self.command == "GET" and self.path == "/api/state":
-            tag = '"' + team.revision() + '"'
+            revision = team.revision()
+            data = self.server.snapshot(revision)
+            items = [describe(team, entry) for entry in data["artifacts"]]
+            tag = '"' + fingerprint([revision, items]) + '"'
             if self.headers.get("If-None-Match") == tag:
                 return self.send(304, tag=tag)
-            from team_examples import contributions
-            return self.json(200, contributions(team, team.read()), tag)
+            return self.json(200, dict(data, artifacts=items), tag)
+        if self.command == "GET" and self.path.startswith("/api/artifact/"):
+            result = open_registered(team, self.path.removeprefix("/api/artifact/"))
+            if result is None:
+                return self.send(404)
+            stream, item = result
+            with stream:
+                return self.send(200, kind=item["kind"], stream=stream, size=item["size"])
         if self.command == "GET" and self.path in ("/api/examples", "/api/examples/awards"):
             library = self.server.library
             tag = f'"{self.path}:{library.revision()}"'
@@ -121,9 +140,16 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def make_server(team, port=0, library=None):
-    from team_examples import Library
+    from team_examples import Library, contributions
+
+    @lru_cache(maxsize=1)
+    def snapshot(revision):
+        # Cache the parsed journal for this server only. Document metadata can change independently.
+        return contributions(team, team.read())
+
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.team = team
+    server.snapshot = snapshot
     server.library = library or Library()
     return server
 
@@ -132,9 +158,38 @@ def replies(data):
     for q in data["questions"]:
         if answer := q.get("answer"):
             option = q["options"][answer["choice"]]
-            yield {"task": q["task"], "question": q["id"], "title": q["title"],
+            yield {"chatId": data["chatId"], "task": q["task"], "question": q["id"], "title": q["title"],
                    "answer": option["label"], "effect": option["effect"],
                    "revision": answer["revision"], "at": answer["at"]}
+
+
+def needs_chat(args):
+    return not args.legacy and args.chat_id is None and args.chat_link is None and not os.environ.get("CODEX_THREAD_ID")
+
+
+def choose_team(args):
+    from tkinter import Tk, filedialog
+    dialog = Tk()
+    dialog.withdraw()
+    try:
+        if args.choose:
+            selected = filedialog.askdirectory(title="Выберите корневую папку проекта", mustexist=True)
+            if not selected:
+                return None
+            args.project = Path(selected)
+        if needs_chat(args):
+            chats = chat_directory(args.project.resolve(strict=True))
+            require(chats.is_dir(), "Нет папок чатов. Откройте панель из нужного чата Codex или укажите --chat-id.")
+            selected = filedialog.askdirectory(title="Выберите папку нужного чата по ID",
+                                               initialdir=str(chats), mustexist=True)
+            if not selected:
+                return None
+            folder = Path(selected)
+            require(folder.parent == chats, "Выберите папку непосредственно внутри .codex-agents/chats.")
+            args.chat_id = folder.name
+        return Team(args.project, args.chat_id, chat_link=args.chat_link, legacy=args.legacy)
+    finally:
+        dialog.destroy()
 
 
 def main():
@@ -143,7 +198,12 @@ def main():
     parser.add_argument("--port", type=int, default=0, help="порт на 127.0.0.1 (по умолчанию свободный)")
     parser.add_argument("--open", action="store_true", help="открыть страницу в браузере")
     parser.add_argument("--choose", action="store_true", help="выбрать папку проекта в диалоге")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--chat-id", help="UUID исходного чата (по умолчанию CODEX_THREAD_ID)")
+    parser.add_argument("--chat-link", help="ссылка Codex или Markdown для выбора или сверки UUID чата")
+    scope.add_argument("--legacy", action="store_true", help="открыть старый журнал проекта только для чтения")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--init-chat", action="store_true", help="подготовить закрытый от Git каталог чата и PO")
     mode.add_argument("--check", action="store_true", help="проверить снимок без запуска сервера")
     mode.add_argument("--answers", action="store_true", help="показать ответы на текущие вопросы")
     mode.add_argument("--examples", metavar="QUERY", help="найти до трёх личных примеров по ключевым словам")
@@ -154,23 +214,24 @@ def main():
         from team_examples import Library
         print(json.dumps(Library().search(args.examples), ensure_ascii=False, indent=2))
         return
-    if args.choose:
-        from tkinter import Tk, filedialog
-        dialog = Tk()
-        dialog.withdraw()
-        selected = filedialog.askdirectory(title="Выберите корневую папку проекта", mustexist=True)
-        dialog.destroy()
-        if not selected:
+    if args.choose or (args.open and needs_chat(args)):
+        team = choose_team(args)
+        if team is None:
             return
-        args.project = Path(selected)
-    team = Team(args.project)
+    else:
+        team = Team(args.project, args.chat_id, chat_link=args.chat_link, legacy=args.legacy)
+    if args.init_chat:
+        print(json.dumps({"chatId": team.chat_id, "directory": str(team.initialize())}, ensure_ascii=False))
+        return
     if args.check:
         data = team.read()
         for question in data["questions"]:
             for option in question["options"]:
                 if option.get("image"):
                     team.preview(option["image"])
-        print(json.dumps({"project": data["project"], "mode": data["mode"],
+        unavailable = [item["id"] for item in data["artifacts"] if not describe(team, item)["available"]]
+        print(json.dumps({"project": data["project"], "chatId": team.chat_id, "mode": data["mode"],
+                          "artifacts": len(data["artifacts"]), "unavailableArtifacts": unavailable,
                           **{k: len(data[k]) for k in ("tasks", "agents", "links", "questions")}},
                          ensure_ascii=False))
         return

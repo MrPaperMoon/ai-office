@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+PRIMARY = "11111111-1111-4111-8111-111111111111"
+OTHER = "22222222-2222-4222-8222-222222222222"
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "implement-android-code"
 sys.path.insert(0, str(SKILL / "scripts"))
 
@@ -28,8 +30,8 @@ class ExampleTests(unittest.TestCase):
         self.home = self.root / "Мой профиль #1"
         self.home.mkdir()
         self.library = Library(self.home)
-        self.team = Team(self.root)
-        self.team.directory.mkdir()
+        self.team = Team(self.root, PRIMARY)
+        self.team.directory.mkdir(parents=True)
         self.file = self.team.directory / "team.md"
         self.example = {"title": "Сохранить фильтр при возврате", "approach": "Обновить только данные.",
                         "check": "Вернуться к списку. Выбор сохраняется.", "snippet": "state.copy(items = newItems)"}
@@ -72,8 +74,8 @@ class ExampleTests(unittest.TestCase):
         row = self.library.praise(self.team, self.request)
         other = self.root / "Проект 2"
         other.mkdir()
-        team = Team(other)
-        team.directory.mkdir()
+        team = Team(other, PRIMARY)
+        team.directory.mkdir(parents=True)
         shutil.copyfile(self.file, team.directory / "team.md")
         agent = contributions(team, team.read())["agents"][1]
         self.assertNotEqual(row["source"], agent["source"])
@@ -82,6 +84,17 @@ class ExampleTests(unittest.TestCase):
             self.library.praise(team, self.request)
         self.library.praise(team, dict(self.request, contribution=agent["contribution"]))
         self.assertEqual(2, len(self.library.entries()))
+
+    def test_same_project_and_assignment_in_another_chat_have_separate_credit(self):
+        row = self.library.praise(self.team, self.request)
+        other = Team(self.root, OTHER)
+        other.directory.mkdir(parents=True)
+        shutil.copyfile(self.file, other.directory / "team.md")
+        agent = contributions(other, other.read())["agents"][1]
+        self.assertNotEqual(row["source"], agent["source"])
+        with self.assertRaises(Conflict):
+            self.library.praise(other, self.request)
+        self.assertEqual([self.example], self.library.search("newItems"))
 
     def test_assignment_survives_reordering_but_not_replacement_or_ambiguity(self):
         self.data["agents"].reverse()

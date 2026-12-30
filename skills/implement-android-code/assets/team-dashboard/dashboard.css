@@ -157,7 +157,7 @@ svg{display:block;flex-shrink:0}
   .wordmark{display:grid;font-size:15px}
   .wordmark span{font-size:11px}
   .office-rail{display:block;border-radius:0;padding:0 var(--w-edge);border:none;border-bottom:1px solid var(--line)}
-  .office-rail nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .office-rail nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
   .menu-item{padding:9px 0 8px;line-height:1.32;border-radius:0}
   .menu-item[aria-current=page]{box-shadow:inset 0 -2px var(--brand);background:var(--paper)}
   .menu-item .badge{right:calc(50% - 28px);top:3px}
@@ -670,4 +670,53 @@ button:focus-visible { outline:3px solid var(--brand);outline-offset:-3px }
   .example-field textarea,.example-field input,.example-body textarea[name=snippet] { font-size:16px }
   .team-tabs .switch-key { font-size:13px }
   .recognition .soft-action { min-height:44px }
+}
+
+/* Registered chat artifacts use the same master and detail panes as tasks. */
+.office-main:has(.file-pane) { grid-template-columns:minmax(215px,32%) minmax(0,1fr) }
+.file-list { display:grid;gap:4px;padding:10px }
+.file-row,.file-link { display:flex;align-items:center;gap:12px;overflow-wrap:anywhere }
+.file-row { padding:14px 12px;border-radius:11px }
+.file-row .owner-meta,.file-link .owner-meta { flex:1;gap:4px }
+.file-row>.icon,.file-link>.icon { color:var(--brand) }
+.file-row:hover { background:var(--wash) }
+.file-row[aria-pressed=true] { background:var(--pale);color:var(--brand);box-shadow:inset 3px 0 var(--brand) }
+.file-row[aria-pressed=true] .caption { color:inherit }
+.file-pane .soft-action { min-height:34px;padding:6px 12px;gap:6px }
+.file-tasks { display:flex;gap:7px;flex-wrap:wrap }
+.file-task { display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13px;overflow-wrap:anywhere }
+.file-task:hover { color:var(--brand);background:var(--pale) }
+.file-task .icon { --isz:15px }
+.file-preview { border-top:1px solid var(--line);padding-top:18px;line-height:1.65;font-size:15px }
+.file-preview img { display:block;max-width:100%;margin:auto;border-radius:8px }
+.file-preview pre { white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:8px;background:var(--wash);font:13px/1.65 var(--w-code);margin:0 }
+.file-preview h3 { font-size:18px;margin:1.3em 0 .55em }
+.file-preview h3:first-child { margin-top:0 }
+.file-preview p { margin:.65em 0;white-space:pre-wrap }
+.file-preview code { color:var(--brand);background:var(--pale);font:13px/1.5 var(--w-code);border-radius:4px;padding:1px 4px }
+.file-preview .file-table { overflow:auto }
+.file-preview table { border-collapse:collapse;font-size:13px;line-height:1.45;min-width:100%;margin:8px 0 }
+.file-preview :is(th,td) { padding:9px 10px;text-align:left;vertical-align:top;border:1px solid var(--line);min-width:96px }
+.file-preview th { background:var(--tint) }
+@container office-layout (max-width:579px) {
+  .office-main:has(.file-pane) { grid-template-columns:1fr }
+}
+@container office-layout (max-width:355px) {
+  .menu-item { font-size:10px }
+}
+
+.thread-id { font:12px/1.3 var(--w-code);color:var(--brand);background:var(--pale);border-radius:7px;padding:7px 9px }
+.thread-id::before { content:"Чат · ";font-family:var(--w-type) }
+.file-task .mono { flex-shrink:0;max-width:45% }
+@container office-layout (max-width:660px) {
+  .office-bar .hour { display:none }
+  .thread-id { font-size:11px }
+}
+@container office-layout (max-width:440px) {
+  .thread-id::before { content:"" }
+  .thread-id { padding-inline:5px }
+}
+@container office-layout (max-width:355px) {
+  .office-bar h1 { font-size:15px }
+  .thread-id { font-size:10px }
 }

@@ -43,7 +43,7 @@ def contributions(team, data):
             except Invalid:
                 del agent["example"]
         identity = [agent.get("id"), agent.get("path"), agent["name"], agent["role"]]
-        source = fingerprint([str(team.root), data["project"], agent["task"], identity])
+        source = fingerprint([str(team.directory), data["project"], agent["task"], identity])
         agent["source"] = source
         agent["contribution"] = fingerprint([source, agent.get("activity"), agent.get("example"),
                                              tasks[agent["task"]]["title"]])
