@@ -26,7 +26,8 @@ IMAGE = re.compile(r"[\w-][\w.-]{0,100}\.png", re.I)
 MAX_DOCUMENT = 2 * 1024 * 1024
 MAX_IMAGE = 5 * 1024 * 1024
 DB = "team-answers.sqlite3"
-CHAT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}")
+CHAT_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.I | re.ASCII)
+THREAD_LINK = re.compile(r"codex://threads/([^/?#\s]+)/?(?:\?[^#()\s]*)?", re.I | re.ASCII)
 DEVICE = re.compile(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])", re.I)
 
 
@@ -272,24 +273,43 @@ def require_ignored(root):
                 "Сначала добавьте /.codex-agents/ в корневой .gitignore.")
 
 
+def thread_uuid(value):
+    require(isinstance(value, str) and CHAT_ID.fullmatch(value)
+            and value != "00000000-0000-0000-0000-000000000000", "Укажите полный UUID чата Codex.")
+    return value.lower()
+
+
+def uuid_from_link(link):
+    """Accept either Copy deeplink or Copy as Markdown without using the title or host."""
+    require(isinstance(link, str), "Укажите ссылку на чат Codex.")
+    markdown = re.fullmatch(r"\[[^\r\n]*\]\((codex://threads/[^()\s]+)\)", link.strip())
+    match = THREAD_LINK.fullmatch(markdown[1] if markdown else link.strip())
+    require(match, "Ожидается ссылка codex://threads/<UUID> на исходный чат.")
+    return thread_uuid(match[1])
+
+
 def chat_directory(root):
     return local_path(local_path(root, ".codex-agents"), "chats")
 
 
 class Team:
-    def __init__(self, root, chat_id=None, *, legacy=False):
+    def __init__(self, root, chat_id=None, *, chat_link=None, legacy=False):
         self.root = Path(root).resolve(strict=True)
         require(self.root.is_dir(), "Укажите корневой каталог проекта.")
 
         if legacy:
-            require(chat_id is None, "Выберите конкретный чат или старый журнал проекта.")
+            require(chat_id is None and chat_link is None, "Выберите конкретный чат или старый журнал проекта.")
             self.chat_id = None
         else:
             # Bind once, before reading any file. Child agents receive the parent ID explicitly.
-            self.chat_id = os.environ.get("CODEX_THREAD_ID") if chat_id is None else chat_id
-            require(self.chat_id, "Укажите ID исходного чата через --chat-id или CODEX_THREAD_ID.")
-            require(isinstance(self.chat_id, str) and CHAT_ID.fullmatch(self.chat_id)
-                    and not DEVICE.fullmatch(self.chat_id), "Недопустимый ID чата.")
+            selected = (os.environ.get("CODEX_THREAD_ID") or None) if chat_id is None else chat_id
+            if chat_link is not None:
+                linked = uuid_from_link(chat_link)
+                require(selected is None or thread_uuid(selected) == linked,
+                        "UUID ссылки и выбранного чата различаются. Проверьте ID исходного чата.")
+                selected = linked
+            require(selected, "Укажите --chat-link, --chat-id или CODEX_THREAD_ID исходного чата.")
+            self.chat_id = thread_uuid(selected)
 
     @property
     def directory(self):
@@ -304,6 +324,8 @@ class Team:
     def initialize(self):
         require(self.chat_id is not None, "Старый журнал проекта доступен только для чтения.")
         require_ignored(self.root)
+        if self.directory.exists():
+            self.snapshot()  # Reject a misplaced team.md before creating the PO folder.
         self.directory.mkdir(parents=True, exist_ok=True)
         local_path(self.directory, "po").mkdir(exist_ok=True)
         return self.directory

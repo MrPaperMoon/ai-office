@@ -704,3 +704,19 @@ button:focus-visible { outline:3px solid var(--brand);outline-offset:-3px }
 @container office-layout (max-width:355px) {
   .menu-item { font-size:10px }
 }
+
+.thread-id { font:12px/1.3 var(--w-code);color:var(--brand);background:var(--pale);border-radius:7px;padding:7px 9px }
+.thread-id::before { content:"Чат · ";font-family:var(--w-type) }
+.file-task .mono { flex-shrink:0;max-width:45% }
+@container office-layout (max-width:660px) {
+  .office-bar .hour { display:none }
+  .thread-id { font-size:11px }
+}
+@container office-layout (max-width:440px) {
+  .thread-id::before { content:"" }
+  .thread-id { padding-inline:5px }
+}
+@container office-layout (max-width:355px) {
+  .office-bar h1 { font-size:15px }
+  .thread-id { font-size:10px }
+}

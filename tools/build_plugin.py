@@ -60,13 +60,15 @@ def build(work, revision):
     project = work / "sample"
     project.mkdir()
     (project / ".gitignore").write_text("/.codex-agents/\n", "utf-8")
-    command = [executable, "--project", project, "--chat-id", "build-test"]
+    chat = "33333333-3333-4333-8333-333333333333"
+    command = [executable, "--project", project, "--chat-id", chat,
+               "--chat-link", f"codex://threads/{chat}?hostId=durable"]
     subprocess.run([*command, "--init-chat"], cwd=work, check=True)
-    private = project / ".codex-agents/chats/build-test"
+    private = project / ".codex-agents/chats" / chat
     shutil.copyfile(source / SKILL / "references/team-dashboard.md", private / "team.md")
     (private / "team-answers.sqlite3").touch()
     result = json.loads(subprocess.check_output([*command, "--check"], cwd=work))
-    if result["chatId"] != "build-test" or result["mode"] != "project" or not result["questions"]:
+    if result["chatId"] != chat or result["mode"] != "project" or not result["questions"]:
         raise RuntimeError("The bundled dashboard did not load its chat snapshot")
 
     with ZipFile(archive, "a", compression=ZIP_DEFLATED) as plugin:

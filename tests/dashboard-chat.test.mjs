@@ -16,6 +16,8 @@ test("Same project shows distinct thread IDs in the dashboard header", () => {
   const second = dashboard("018f1abb-840a-7048-8d01-a15b9f7cf4e2");
   assert.notEqual(first.brand(), second.brand());
   assert.ok(first.brand().includes(first.data.chatId));
+  assert.ok(first.bar().includes(first.data.chatId));
+  assert.match(first.bar(), /data-action="copy-id"/);
   assert.match(first.decisions(), /data-action="save"/);
 });
 

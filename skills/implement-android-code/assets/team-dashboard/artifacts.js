@@ -39,7 +39,7 @@ let previewUrl;
 export async function previewArtifact(main, docs, fetchLocal) {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   const box = main.querySelector(".file-preview");
-  if (!box || !box.getClientRects().length) return;
+  if (!box) return;
   const doc = [...docs.values()].find(d => d.token === box.dataset.token);
   if (!doc) return;
   try {

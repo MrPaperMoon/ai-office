@@ -105,6 +105,7 @@ function apply(data, initial = false) {
     throw error;
   }
   view.chatId = data.chatId;
+  if (view.page === "artifacts") view.artifact ??= data.artifacts?.[0]?.id;
   const old = ui?.question;
   const q = data.questions.find(item => item.id === view.question) ||
     data.questions.find(item => !item.answer) || data.questions[0];
@@ -200,6 +201,13 @@ root.addEventListener("click", event => {
   const {action, id} = trigger.dataset;
   if (action === "retry") return refresh(true);
   if (action === "copy") return copyPrompt();
+  if (action === "copy-id") {
+    const chatId = ui.data.chatId;
+    if (!navigator.clipboard) return window.prompt("ID чата", chatId);
+    navigator.clipboard.writeText(chatId).then(() => message("ID чата скопирован."),
+      () => window.prompt("ID чата", chatId));
+    return;
+  }
   if (action === "save") return submit();
   if (action === "praise") return examples.open(action, ui.selectedAgent(), ui.selected);
   if (action === "prepare" || action === "forget") {

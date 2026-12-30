@@ -9,6 +9,8 @@ import sys
 import tempfile
 import unittest
 
+PRIMARY = "11111111-1111-4111-8111-111111111111"
+OTHER = "22222222-2222-4222-8222-222222222222"
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "implement-android-code"
 sys.path.insert(0, str(SKILL / "scripts"))
 
@@ -22,7 +24,7 @@ class ArtifactTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         (self.root / ".gitignore").write_text("/.codex-agents/\n", "utf-8")
-        self.team = Team(self.root, "primary")
+        self.team = Team(self.root, PRIMARY)
         self.chat = self.team.initialize()
         self.file = self.chat / "po/bdd.md"
         self.file.write_text("# Поведение", "utf-8")
@@ -80,7 +82,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertTrue(json.loads(body)["artifacts"][0]["available"])
 
     def test_same_names_in_another_chat_never_resolve_each_others_files(self):
-        another = Team(self.root, "secondary")
+        another = Team(self.root, OTHER)
         path = another.initialize()
         shutil.copyfile(self.chat / "team.md", path / "team.md")
         (path / "po/bdd.md").write_text("Второй", "utf-8")
@@ -125,7 +127,7 @@ class ArtifactTests(unittest.TestCase):
                 self.assertNotIn("token", doc)
 
     def test_links_cannot_alias_a_file_from_another_chat(self):
-        other = Team(self.root, "secondary").initialize() / "po/bdd.md"
+        other = Team(self.root, OTHER).initialize() / "po/bdd.md"
         other.write_text("Другой документ", "utf-8")
         self.file.unlink()
         try:

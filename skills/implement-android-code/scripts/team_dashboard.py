@@ -163,6 +163,10 @@ def replies(data):
                    "revision": answer["revision"], "at": answer["at"]}
 
 
+def needs_chat(args):
+    return not args.legacy and args.chat_id is None and args.chat_link is None and not os.environ.get("CODEX_THREAD_ID")
+
+
 def choose_team(args):
     from tkinter import Tk, filedialog
     dialog = Tk()
@@ -173,7 +177,7 @@ def choose_team(args):
             if not selected:
                 return None
             args.project = Path(selected)
-        if not args.legacy and args.chat_id is None and not os.environ.get("CODEX_THREAD_ID"):
+        if needs_chat(args):
             chats = chat_directory(args.project.resolve(strict=True))
             require(chats.is_dir(), "Нет папок чатов. Откройте панель из нужного чата Codex или укажите --chat-id.")
             selected = filedialog.askdirectory(title="Выберите папку нужного чата по ID",
@@ -183,7 +187,7 @@ def choose_team(args):
             folder = Path(selected)
             require(folder.parent == chats, "Выберите папку непосредственно внутри .codex-agents/chats.")
             args.chat_id = folder.name
-        return Team(args.project, args.chat_id, legacy=args.legacy)
+        return Team(args.project, args.chat_id, chat_link=args.chat_link, legacy=args.legacy)
     finally:
         dialog.destroy()
 
@@ -195,7 +199,8 @@ def main():
     parser.add_argument("--open", action="store_true", help="открыть страницу в браузере")
     parser.add_argument("--choose", action="store_true", help="выбрать папку проекта в диалоге")
     scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--chat-id", help="ID исходного чата (по умолчанию CODEX_THREAD_ID)")
+    scope.add_argument("--chat-id", help="UUID исходного чата (по умолчанию CODEX_THREAD_ID)")
+    parser.add_argument("--chat-link", help="ссылка Codex или Markdown для выбора или сверки UUID чата")
     scope.add_argument("--legacy", action="store_true", help="открыть старый журнал проекта только для чтения")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--init-chat", action="store_true", help="подготовить закрытый от Git каталог чата и PO")
@@ -209,12 +214,12 @@ def main():
         from team_examples import Library
         print(json.dumps(Library().search(args.examples), ensure_ascii=False, indent=2))
         return
-    if args.choose or (args.open and args.chat_id is None and not args.legacy and not os.environ.get("CODEX_THREAD_ID")):
+    if args.choose or (args.open and needs_chat(args)):
         team = choose_team(args)
         if team is None:
             return
     else:
-        team = Team(args.project, args.chat_id, legacy=args.legacy)
+        team = Team(args.project, args.chat_id, chat_link=args.chat_link, legacy=args.legacy)
     if args.init_chat:
         print(json.dumps({"chatId": team.chat_id, "directory": str(team.initialize())}, ensure_ascii=False))
         return

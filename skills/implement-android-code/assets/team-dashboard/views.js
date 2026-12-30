@@ -80,17 +80,20 @@ export class Dashboard {
 
   brand() {
     const { project, chatId } = this.data;
-    const label = chatId ? `Чат ${chatId.slice(-8)}` : "Архив";
     const title = chatId ? `${project} · Чат ${chatId}` : `${project} · Архив проекта, только чтение`;
     return `<span class="brand-mark" aria-hidden="true">${[7,14,20,12,6].map(h =>
       `<i style="height:${h}px"></i>`).join("")}</span>
-      <div class="wordmark"><b>AI Office</b><span class="truncate" title="${text(title)}">${text(label)} · ${text(project)}</span></div>`;
+      <div class="wordmark"><b>AI Office</b><span class="truncate" title="${text(title)}">${text(project)}</span></div>`;
   }
 
   bar() {
     const updated = this.data.updated;
     const time = updated ? `<span class="hour" title="Время обновления team.md">${ico("time")}${clock(updated, true)}</span>` : "";
-    return `<h1>${pages[this.view.page]}</h1>${time}`;
+    const id = this.data.chatId;
+    const chat = id ? button("copy-id", "", text(id.slice(-8)), "thread-id",
+      `aria-label="Скопировать ID чата ${text(id)}" title="Скопировать ID чата ${text(id)}"`)
+      : '<span class="caption">Архив</span>';
+    return `<h1>${pages[this.view.page]}</h1><div class="row">${chat}${time}</div>`;
   }
 
   navigation() {

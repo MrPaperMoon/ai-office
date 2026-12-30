@@ -16,6 +16,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+PRIMARY = "11111111-1111-4111-8111-111111111111"
+OTHER = "22222222-2222-4222-8222-222222222222"
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "implement-android-code"
 sys.path.insert(0, str(SKILL / "scripts"))
 
@@ -34,7 +36,7 @@ class DashboardTests(unittest.TestCase):
         self.root = Path(folder.name)
         self.ignore = self.root / ".gitignore"
         self.ignore.write_text("/.codex-agents/\n")
-        environment = patch.dict(os.environ, CODEX_THREAD_ID="chat-one")
+        environment = patch.dict(os.environ, CODEX_THREAD_ID=PRIMARY)
         environment.start()
         self.addCleanup(environment.stop)
         self.team = Team(self.root)
@@ -77,7 +79,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_same_project_same_question_isolated_in_two_chats_even_after_database_copy(self):
         self.publish()
-        other = Team(self.root, "chat-two")
+        other = Team(self.root, OTHER)
         other.initialize()
         shutil.copyfile(self.path, other.directory / "team.md")
         self.assertNotEqual(self.team.database, other.database)
@@ -86,12 +88,12 @@ class DashboardTests(unittest.TestCase):
         self.assertNotEqual(first["version"], second["version"])
         self.assertEqual((204, b""), self.request("POST", "/api/answer", first))
         self.assertEqual(409, self.request("POST", "/api/answer", first, team=other)[0])
-        self.assertEqual(409, self.request("POST", "/api/answer", dict(second, chatId="chat-one"), team=other)[0])
+        self.assertEqual(409, self.request("POST", "/api/answer", dict(second, chatId=PRIMARY), team=other)[0])
         self.assertFalse(other.database.exists())
         shutil.copyfile(self.team.database, other.database)
         self.assertEqual([], list(replies(other.read())))
         self.assertEqual((204, b""), self.request("POST", "/api/answer", second, team=other))
-        for choice, chat in enumerate(("chat-one", "chat-two")):
+        for choice, chat in enumerate((PRIMARY, OTHER)):
             status, body = self.request("GET", "/api/state", team=Team(self.root, chat))
             self.assertEqual(200, status)
             data = json.loads(body)
@@ -115,11 +117,11 @@ class DashboardTests(unittest.TestCase):
             shutil.copyfile(self.path, directory / "team.md")
             self.assertEqual([], self.cli("--answers"))
             self.assertEqual([], self.cli("--wait", "0"))
-            self.assertEqual("chat-one", self.team.read()["chatId"])
-            saved, = self.cli("--chat-id", "chat-one", "--wait", "0")
-            self.assertEqual("chat-one", saved["chatId"])
-            self.assertEqual(saved, self.cli("--chat-id", "chat-one", "--answers")[0])
-            self.assertEqual([], self.cli("--chat-id", "chat-one", "--wait", "0", "--after", "1"))
+            self.assertEqual(PRIMARY, self.team.read()["chatId"])
+            saved, = self.cli("--chat-id", PRIMARY, "--wait", "0")
+            self.assertEqual(PRIMARY, saved["chatId"])
+            self.assertEqual(saved, self.cli("--chat-id", PRIMARY, "--answers")[0])
+            self.assertEqual([], self.cli("--chat-id", PRIMARY, "--wait", "0", "--after", "1"))
 
     def test_no_fallback_to_another_chat_and_explicit_read_only_old_history(self):
         self.publish()
@@ -144,8 +146,8 @@ class DashboardTests(unittest.TestCase):
             answer, = self.cli("--legacy", "--answers")
             self.assertIsNone(answer["chatId"])
             self.assertEqual(question["options"][0]["label"], answer["answer"])
-            self.assertEqual("empty", self.cli("--chat-id", "third", "--check")["mode"])
-        self.assertFalse(Team(self.root, "third").directory.exists())
+            self.assertEqual("empty", self.cli("--chat-id", OTHER, "--check")["mode"])
+        self.assertFalse(Team(self.root, OTHER).directory.exists())
         with self.assertRaisesRegex(Invalid, "только для чтения"):
             old.decide(dict(choice=1, previous=1, version=version))
         self.assertEqual(before, old.database.read_bytes())
@@ -154,12 +156,49 @@ class DashboardTests(unittest.TestCase):
         self.data["chatId"] = self.team.chat_id
         self.publish()
         decision = self.selection()
-        self.data["chatId"] = "chat-two"
+        self.data["chatId"] = OTHER
         self.publish()
         with self.assertRaisesRegex(Invalid, "ID чата"):
             self.team.decide(decision)
         self.assertEqual(422, self.request("GET", "/api/state")[0])
+        with self.assertRaisesRegex(Invalid, "ID чата"):
+            self.team.initialize()
+        self.assertFalse((self.team.directory / "po").exists())
         self.assertFalse(self.team.database.exists())
+
+    def test_deeplink_and_copied_markdown_identify_the_same_thread(self):
+        chat = "abcdef01-2abc-8fff-9876-1462cabdeabc"
+        url = f"codex://threads/{chat}?hostId=durable"
+        with patch.dict(os.environ, CODEX_THREAD_ID=chat):
+            selected = Team(self.root)
+            self.assertEqual(chat, self.cli("--chat-link", url, "--check")["chatId"])
+            self.assertEqual(selected.directory, Team(self.root, chat_link=f"[Название]({url})").directory)
+            self.assertEqual(selected.directory, Team(self.root, chat.upper()).directory)
+            self.assertFalse(selected.directory.exists())
+            del os.environ["CODEX_THREAD_ID"]
+            copied = f"[Новое имя (версия 2)](codex://threads/{chat}?hostId=another)"
+            self.assertEqual(chat, self.cli("--chat-link", copied, "--check")["chatId"])
+            self.assertEqual(selected.directory, Team(self.root, chat_link=url).directory)
+            self.assertEqual(chat, Team(self.root, chat_link=f"codex://threads/{chat}").chat_id)
+
+    def test_conflict_between_selected_thread_and_link_fails_before_writing(self):
+        link = f"codex://threads/{OTHER}?hostId=durable"
+        self.assertIn("различаются", self.cli("--chat-link", link, "--init-chat", ok=False))
+        self.assertFalse(Team(self.root, OTHER).directory.exists())
+        self.assertFalse(self.team.database.exists())
+        self.assertEqual(OTHER, self.cli("--chat-id", OTHER, "--chat-link", link, "--check")["chatId"])
+        self.assertIn("различаются", self.cli("--chat-id", PRIMARY, "--chat-link", link, "--check", ok=False))
+
+    def test_no_inference_from_titles_session_ids_or_malformed_uris(self):
+        for value in ("Название чата", "alpha", "00000000-0000-0000-0000-000000000000",
+                      PRIMARY.replace("-", ""), "no-thread"):
+            with self.subTest(value=value), patch.dict(os.environ, CODEX_THREAD_ID=value), self.assertRaises(Invalid):
+                Team(self.root)
+        for value in (f"https://threads/{PRIMARY}", f"codex://projects/{PRIMARY}",
+                      f"codex://threads/{PRIMARY}/other", "codex://threads/../?hostId=durable",
+                      f"codex://threads/{PRIMARY}#other", f"[{PRIMARY}](https://example.com)"):
+            with self.subTest(value=value), self.assertRaises(Invalid):
+                Team(self.root, chat_link=value)
 
     def test_chat_directory_requires_protected_root_and_safe_id(self):
         for key in ("", ".", "..", "../sibling", "/tmp", "a/b", "a\\b", "D:foo", "COM1", "nul",
@@ -167,14 +206,14 @@ class DashboardTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(Invalid):
                 Team(self.root, key)
         self.ignore.write_text("")
-        fresh = Team(self.root, "fresh")
+        fresh = Team(self.root, OTHER)
         with self.assertRaises(Invalid):
             fresh.initialize()
         self.assertFalse(fresh.directory.exists())
         self.assertNotEqual(self.team.revision(), fresh.revision())
 
     def test_link_to_another_chat_is_rejected(self):
-        other = Team(self.root, "other")
+        other = Team(self.root, OTHER)
         try:
             other.directory.symlink_to(self.team.directory, target_is_directory=True)
         except OSError:
@@ -186,7 +225,7 @@ class DashboardTests(unittest.TestCase):
     def test_preview_is_bound_to_chat_and_question_version(self):
         self.data["questions"][0]["options"][0]["image"] = "choice.png"
         self.publish()
-        other = Team(self.root, "other")
+        other = Team(self.root, OTHER)
         other.initialize()
         shutil.copyfile(self.path, other.directory / "team.md")
         for team in (self.team, other):
