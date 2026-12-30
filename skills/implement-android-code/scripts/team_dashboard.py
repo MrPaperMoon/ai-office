@@ -1,22 +1,26 @@
 """Local team dashboard for implement-android-code."""
 
 import argparse
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
 from urllib.parse import urlsplit
 import webbrowser
 
-from team_state import Conflict, Invalid, Team, chat_directory, require
+from team_artifacts import describe, open_registered
+from team_state import Conflict, Invalid, Team, chat_directory, fingerprint, require
 
 ENTRY = Path(sys.executable if getattr(sys, "frozen", False) else __file__)
 ASSETS = ENTRY.resolve().parents[1] / "assets" / "team-dashboard"
 FILES = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
          "/app.js": ("app.js", "text/javascript"), "/art.js": ("art.js", "text/javascript"),
+         "/artifacts.js": ("artifacts.js", "text/javascript"),
          "/examples.js": ("examples.js", "text/javascript"),
          "/task-map.js": ("task-map.js", "text/javascript"),
          "/views.js": ("views.js", "text/javascript")}
@@ -27,10 +31,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Keep project data and browser requests out of logs.
 
-    def send(self, code, body=b"", kind="application/json", tag=None):
+    def send(self, code, body=b"", kind="application/json", tag=None, *, stream=None, size=None):
         self.send_response(code)
-        self.send_header("Content-Type", kind + ("" if kind == "image/png" else "; charset=utf-8"))
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Type", kind + ("; charset=utf-8" if kind.startswith("text/") or
+                                                kind == "application/json" else ""))
+        self.send_header("Content-Length", str(len(body) if stream is None else size))
+        if stream is not None:
+            self.send_header("Content-Disposition", "attachment")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -40,7 +47,9 @@ class Handler(BaseHTTPRequestHandler):
         if tag:
             self.send_header("ETag", tag)
         self.end_headers()
-        if body:
+        if stream is not None:
+            shutil.copyfileobj(stream, self.wfile)
+        elif body:
             self.wfile.write(body)
 
     def json(self, code, value, tag=None):
@@ -72,11 +81,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403)
         team = self.server.team
         if self.command == "GET" and self.path == "/api/state":
-            tag = '"' + team.revision() + '"'
+            revision = team.revision()
+            data = self.server.snapshot(revision)
+            items = [describe(team, entry) for entry in data["artifacts"]]
+            tag = '"' + fingerprint([revision, items]) + '"'
             if self.headers.get("If-None-Match") == tag:
                 return self.send(304, tag=tag)
-            from team_examples import contributions
-            return self.json(200, contributions(team, team.read()), tag)
+            return self.json(200, dict(data, artifacts=items), tag)
+        if self.command == "GET" and self.path.startswith("/api/artifact/"):
+            result = open_registered(team, self.path.removeprefix("/api/artifact/"))
+            if result is None:
+                return self.send(404)
+            stream, item = result
+            with stream:
+                return self.send(200, kind=item["kind"], stream=stream, size=item["size"])
         if self.command == "GET" and self.path in ("/api/examples", "/api/examples/awards"):
             library = self.server.library
             tag = f'"{self.path}:{library.revision()}"'
@@ -122,9 +140,16 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def make_server(team, port=0, library=None):
-    from team_examples import Library
+    from team_examples import Library, contributions
+
+    @lru_cache(maxsize=1)
+    def snapshot(revision):
+        # Cache the parsed journal for this server only. Document metadata can change independently.
+        return contributions(team, team.read())
+
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.team = team
+    server.snapshot = snapshot
     server.library = library or Library()
     return server
 
@@ -199,7 +224,9 @@ def main():
             for option in question["options"]:
                 if option.get("image"):
                     team.preview(option["image"])
+        unavailable = [item["id"] for item in data["artifacts"] if not describe(team, item)["available"]]
         print(json.dumps({"project": data["project"], "chatId": team.chat_id, "mode": data["mode"],
+                          "artifacts": len(data["artifacts"]), "unavailableArtifacts": unavailable,
                           **{k: len(data[k]) for k in ("tasks", "agents", "links", "questions")}},
                          ensure_ascii=False))
         return

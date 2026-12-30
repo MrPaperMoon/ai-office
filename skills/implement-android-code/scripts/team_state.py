@@ -90,6 +90,15 @@ def validate(snapshot):
         require(not history or history[-1]["state"] == task["state"],
                 f"{key} — последний переход расходится с текущим состоянием.")
 
+    artifacts = set()
+    for item in records(snapshot, "artifacts"):
+        fields(item, "id title owner path", "version")
+        unique_id(item, artifacts)
+    for task in records(snapshot, "tasks"):
+        refs = task.get("artifactIds", [])
+        require(isinstance(refs, list) and all(isinstance(ref, str) and ref in artifacts for ref in refs)
+                and len(refs) == len(set(refs)), f"{task['id']} — проверьте ссылки на артефакты.")
+
     for agent in records(snapshot, "agents"):
         fields(agent, "name role task", "path activity state")
         require(agent["task"] in tasks, f"{agent['name']} — задача не найдена.")
@@ -190,7 +199,7 @@ def legacy(text, project):
                           "state": "unknown", "assignment": True}
     return {"project": project, "tasks": list(tasks.values()), "agents": list(agents.values()),
             "links": [link for link in links if link["from"] in tasks and link["to"] in tasks],
-            "questions": [], "mode": "legacy"}
+            "questions": [], "artifacts": [], "mode": "legacy"}
 
 
 def parse(text, project, *, chat_id=None):
@@ -210,7 +219,7 @@ def parse(text, project, *, chat_id=None):
     validate(snapshot)
     if "chatId" in snapshot and chat_id is not None:
         require(snapshot["chatId"] == chat_id, "ID чата в team.md не совпадает с каталогом.")
-    return {**{k: snapshot.get(k, []) for k in ("tasks", "agents", "links", "questions")},
+    return {**{k: snapshot.get(k, []) for k in ("tasks", "agents", "links", "questions", "artifacts")},
             "project": snapshot["project"], "mode": "project"}
 
 
@@ -323,11 +332,13 @@ class Team:
         if not path.exists():
             return {"mode": "empty", "project": self.root.name, "chatId": self.chat_id,
                     "tasks": [], "agents": [],
-                    "links": [], "questions": [], "updated": None}
+                    "links": [], "questions": [], "artifacts": [], "updated": None}
         require(path.is_file() and path.stat().st_nlink == 1 and path.stat().st_size <= MAX_DOCUMENT,
                 "Проверьте файл team.md. Максимальный размер 2 МБ.")
         data = parse(path.read_text(encoding="utf-8-sig"), self.root.name, chat_id=self.chat_id)
         data["chatId"] = self.chat_id
+        if self.chat_id is None:
+            data["artifacts"] = []
         data["updated"] = int(path.stat().st_mtime * 1000)
         for q in data["questions"]:
             q.pop("answer", None)

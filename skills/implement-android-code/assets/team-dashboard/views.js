@@ -2,9 +2,9 @@ import { avatar, ico, icon } from "./art.js";
 import { types } from "./task-map.js";
 
 export const pages = {
-  answers: "Решения", people: "Команда", board: "Доска", flow: "Зависимости", time: "Хронология",
+  answers: "Решения", people: "Команда", board: "Доска", flow: "Зависимости", time: "Хронология", artifacts: "Артефакты",
 };
-const short = { ...pages, flow: "Связи", time: "Время" };
+const short = { ...pages, flow: "Связи", time: "Время", artifacts: "Файлы" };
 const states = {
   ask: ["Ждёт вас", "Ждут вас"], work: ["В работе", "В работе"],
   block: ["Заблокировано", "Заблокированы"], answered: ["Ответ записан", "Ждут PO"],
@@ -52,6 +52,7 @@ export class Dashboard {
     this.now = Date.now();
     this.tasks = new Map(data.tasks.map(t => [t.id, t]));
     this.agents = data.agents.map((a, index) => ({...a, index}));
+    this.documents = new Map((data.artifacts || []).map(doc => [doc.id, doc]));
     this.questions = data.questions;
     this.pending = this.questions.filter(q => !q.answer);
     this.selected = this.tasks.get(view.task) || data.tasks[0];
@@ -96,7 +97,7 @@ export class Dashboard {
     const count = this.pending.length;
     const items = Object.entries(pages).map(([id, title]) => {
       const n = id === "answers" ? count : 0;
-      const label = `${icon(id)}<span class="menu-text">${title}</span>
+      const label = `${icon(id === "artifacts" ? "lib" : id)}<span class="menu-text">${title}</span>
         <span class="mini-menu">${short[id]}</span>${n ? badge(n) : ""}`;
       return button("nav", id, label, "menu-item",
         `aria-label="${title}${n ? ", ждут ответа " + n : ""}" ${this.view.page === id ? 'aria-current="page"' : ""}`);
@@ -374,6 +375,57 @@ export class Dashboard {
     return this.agentsFor(this.selected).find(a => a.index === this.view.agent) || this.agentsFor(this.selected)[0];
   }
 
+  artifactLinks(task) {
+    const links = (task.artifactIds || []).map(id => {
+      const doc = this.documents.get(id);
+      if (!doc) return "";
+      return button("artifact", id, `${ico("lib")}<span class="owner-meta"><b>${text(doc.title)}</b>
+        <span class="caption">${this.byline(doc)}</span></span>${ico("right")}`, "relation file-link");
+    }).join("");
+    return links ? `<div class="relations"><h3>Артефакты</h3>${links}</div>` : "";
+  }
+
+  byline(doc) {
+    const version = doc.version || (doc.updated ? clock(doc.updated, true) : "");
+    const missing = doc.available ? "" : "Файл недоступен";
+    return [doc.owner, version, missing].filter(Boolean).map(text).join(" · ");
+  }
+
+  artifacts() {
+    if (!this.documents.size) {
+      return panel(empty("lib", "Артефактов пока нет",
+        "Здесь появятся документы и сборки, которые PO добавит в журнал этого чата."), "intro");
+    }
+    const current = this.view.artifact ?? this.documents.keys().next().value;
+    const rows = [...this.documents.values()].map(doc => {
+      const count = this.data.tasks.filter(t => t.artifactIds?.includes(doc.id)).length;
+      const label = doc.available ? ico("lib") : ico("stop");
+      return button("artifact", doc.id, `${label}<span class="owner-meta">
+        <b>${text(doc.title)}</b><span class="caption">${this.byline(doc)}</span></span>
+        ${count ? badge(count) : ""}`, "file-row", pressed(current === doc.id));
+    }).join("");
+    const list = panel(head("Документы и сборки", badge(this.documents.size)) +
+      `<div class="file-list">${rows}</div>`, "list-pane");
+    const doc = this.documents.get(current);
+    const back = button("back", "", icon("back") + pages.artifacts, "back-mobile");
+    const download = doc?.available ? button("download", doc.id, ico("down") + "Скачать", "soft-action") : "";
+    const header = `<div class="pane-head">${back}<h3 class="desktop-title">Просмотр</h3>${download}</div>`;
+    if (!doc) {
+      return list + panel(header + empty("stop", "Документ удалён из журнала",
+        "Выберите другой артефакт этого чата."), "detail-pane");
+    }
+    const tasks = this.data.tasks.filter(t => t.artifactIds?.includes(doc.id)).map(t =>
+      button("task", t.id, ref(t) + text(t.title) + ico("right"), "file-task")).join("");
+    const preview = !doc.available ? tip("stop", "Файл недоступен. Проверьте путь и наличие файла у автора.")
+      : doc.kind === "application/octet-stream" ? tip("down", "Скачайте файл, чтобы открыть его на устройстве.")
+      : `<div class="file-preview" data-token="${text(doc.token)}" aria-live="polite">Загружаю файл…</div>`;
+    const size = doc.available ? ` · ${text(doc.name)} · ${doc.size.toLocaleString("ru-RU")} Б` : "";
+    return list + panel(header + `<div class="pane-inner">
+      <div><h2>${text(doc.title)}</h2><p class="body-copy">${this.byline(doc)}${size}</p></div>
+      ${tasks ? `<div class="file-tasks" aria-label="Связанные задачи">${tasks}</div>` : ""}
+      ${preview}</div>`, "detail-pane file-pane");
+  }
+
   detail() {
     const task = this.selected;
     const {page} = this.view;
@@ -413,6 +465,7 @@ export class Dashboard {
         ${page === "people" ? this.praise(a) : ""}
         ${question && !question.answer ? tip("answer", text(question.title)) : ""}${notice}
         ${facts ? `<div class="facts">${facts}</div>` : ""}
+        ${this.artifactLinks(task)}
         ${routes ? `<div class="relations">${routes}</div>` : ""}
         <div class="action-tail">${actions}</div>
       </div>`, "detail-pane");
@@ -420,6 +473,7 @@ export class Dashboard {
 
   body() {
     if (this.view.library) return this.examples();
+    if (this.view.page === "artifacts") return this.artifacts();
     if (this.view.page === "people" && !this.tasks.size) return panel(this.team(), "list-pane");
     if (!this.tasks.size) return this.intro();
     const page = this.view.page;

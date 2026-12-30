@@ -1,6 +1,7 @@
 import { Dashboard, pages, text } from "./views.js";
 import { TaskMap } from "./task-map.js";
 import { Examples } from "./examples.js";
+import { downloadArtifact, previewArtifact } from "./artifacts.js";
 
 const root = document.querySelector("#dashboard");
 const main = root.querySelector("main");
@@ -11,7 +12,7 @@ const route = location.hash.slice(1);
 const view = {
   page: route === "examples" ? "people" : Object.hasOwn(pages, route) ? route : null,
   library: route === "examples", examples: null, awards: null, example: null, libraryError: "",
-  task: null, agent: null, question: null, choice: null,
+  task: null, agent: null, artifact: null, question: null, choice: null,
   detail: false, editing: false, saving: false,
 };
 let ui, tag, requestId = 0, alertTimer, previewUrl;
@@ -30,7 +31,7 @@ function message(value, persistent = false) {
 }
 
 async function fetchLocal(url, options = {}) {
-  const res = await fetch(url, { ...options, signal: AbortSignal.timeout(8000),
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000), ...options,
     headers: { ...apiHeaders, ...options.headers } });
   if (res.ok || res.status === 304) return res;
   const body = await res.json().catch(() => ({}));
@@ -82,6 +83,7 @@ function render({reset = false, focus} = {}) {
   }
   taskMap.mount(main, ui.data.links, view.task);
   loadPreview();
+  previewArtifact(main, ui.documents, fetchLocal);
   if (target?.action) {
     const found = [...root.querySelectorAll("button")].find(el => el.dataset.action === target.action &&
       (target.id == null || el.dataset.id === String(target.id)) && el.getClientRects().length);
@@ -113,7 +115,7 @@ function apply(data, initial = false) {
     clearDraft();
   }
   view.question = q?.id;
-  if (ui && !ui.tasks.size && data.tasks.length && !view.library) view.page = null;
+  if (ui && !ui.tasks.size && data.tasks.length && !view.library && view.page !== "artifacts") view.page = null;
   if (ui && !initial && view.page === "people" && ui.selected) {
     const source = ui.selectedAgent()?.source;
     if (source) view.agent = data.agents.findIndex(a => a.source === source);
@@ -122,7 +124,7 @@ function apply(data, initial = false) {
   if (!data.tasks.some(t => t.id === view.task)) {
     view.task = data.agents[0]?.task || data.tasks[0]?.id;
     view.agent = null;
-    if (!view.library) view.detail = false;
+    if (!view.library && view.page !== "artifacts") view.detail = false;
   }
   if (view.page === "flow" && data.links.length && !data.links.some(l => [l.to,l.from].includes(view.task))) {
     view.task = data.links.find(l => l.type === "блокирует")?.to || data.links[0].to;
@@ -229,6 +231,19 @@ root.addEventListener("click", event => {
       focus = {action:"prepare", id};
       examples.refresh();
       break;
+    case "artifact":
+      view.page = "artifacts";
+      view.artifact = id;
+      view.detail = mobile;
+      reset = true;
+      announce.textContent = ui.documents.get(id)?.title || "Артефакт недоступен";
+      break;
+    case "download":
+      trigger.disabled = true;
+      downloadArtifact(ui.documents.get(id), fetchLocal)
+        .catch(() => message("Не удалось скачать файл. Проверьте актуальную версию."))
+        .finally(() => { trigger.disabled = false; });
+      return;
     case "agent":
       view.agent = Number(id);
       view.task = ui.agents[view.agent].task;
@@ -238,7 +253,7 @@ root.addEventListener("click", event => {
     case "task":
       view.agent = null;
       view.task = id;
-      if (view.page === "answers" || (action === "related" && view.page === "people" &&
+      if (view.page === "answers" || view.page === "artifacts" || (action === "related" && view.page === "people" &&
           !ui.data.agents.some(a => a.task === id))) {
         view.page = "board";
         reset = true;
@@ -275,7 +290,7 @@ root.addEventListener("click", event => {
     if (detail) detail.scrollTop = 0;
     announce.textContent = ui.selected.title;
   }
-  if (action === "related" || action === "back") {
+  if (action === "related" || action === "back" || (action === "artifact" && !mobile)) {
     const selected = main.querySelector('.list-pane [aria-pressed="true"]:not(.switch-key)');
     if (selected?.getClientRects().length) {
       if (view.page === "flow") taskMap.reveal(view.task);
